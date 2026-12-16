@@ -8,7 +8,15 @@ Estimates are the manager's own, with 20-30% buffer.
 
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
-| | | | | |
+| PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | | |
+| PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | | |
+| PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | | |
+| PR4 | Holiday labels | 1.5 h | | |
+| PR5 | Saved data and tasks | 4 h | | |
+| PR6 | Habits | 2 h | | |
+| PR7 | Focus timer | 3.5 h | | |
+| PR8 | Quote of the day (after PR7 merges) | 2 h | | |
+| Total | | 20.5 h agent time, no deadline | | |
 
 ## Conditions
 
@@ -16,7 +24,18 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 
 | PR | Condition |
 |----|-----------|
-| | |
+| PR2 | Today's column keeps its weekday and date and adds the `Today` label (for example `Today` above `Mon 21`), since PROJECT.md item 1 says every column shows the weekday. The christmas-week box passes when the first column shows `Today`, `Mon` and `21`, and the others read `Tue 22` to `Sun 27`. (Plan review r2 minor 1.) |
+| PR2 | The 390 px phone check in `look.spec.ts` sets the viewport width to 390 in every profile (Pixel 7 is 412 by default). (Plan review r2 minor 6.) |
+| PR2 | `stub-apis.mjs` and the verify drive ignore console errors that come only from an API request the scenario deliberately fails or hangs; every other console error still fails the box. (Plan review r2 minor 2.) |
+| PR5 | `look.spec.ts` (phone width, keyboard, focus ring, reduced motion) must also pass in all four profiles with a saved-data preset holding long task titles (60+ characters) and a carried-over task. Add the preset-driven run in this PR. (Plan review B1, section 2 item 9.) |
+| PR6 | `look.spec.ts` must also pass in all four profiles with a preset of 10 habits with long names (30+ characters) and ticked cells, in both the Habits view and the Plan Habits panel. (Plan review B1.) |
+| PR7 | `look.spec.ts` must also pass in all four profiles with a running timer and a recorded session, in both the Focus view and the Plan Focus panel. (Plan review B1.) |
+| PR7 | After the 25-minute completion and after `Finish task`, reload: the summary and the stored `sessions` must be unchanged. Also run the persistent-profile browser restart (as in PR5) once with a recorded session present: the summary must survive. (Plan review B3, section 2 item 7.) |
+| PR7 | PR7 may edit `src/ui/useNow.ts` (to tick every second while the timer runs) and `src/ui/App.tsx` or `src/ui/plan/PlanView.tsx` (so `Choose a task` opens the Focus view), even though the plan's file list omits them. (Plan review minor 1.) |
+| PR7 | The Live boxes run as one continuous drive in the order written, in one context per profile. The display rounds remaining time up to the second, so `18:42` holds under clock jitter. The unit test that serializes a running state starts it at 15 minutes elapsed. (Plan review r2 minors 3, 4.) |
+| PR8 | Hand out PR8 only after PR7 is merged, not beside it. Its boxes need the timer (all APIs fail/hang: timer works) and the Focus view (drive every feature). Its branch starts from a `main` that has PR6 and PR7. (Plan review B2.) |
+| PR8 | The all-APIs `hang` box also checks that no holiday label and no quote line show. (Plan review r2 minor 7.) |
+| PR2-PR8 | After-merge boxes: if the live URL arrives after several PRs merged, run each open after-merge box against the latest `main` deploy. If `gh api .../commits/<sha>/status` shows no Vercel status, use the latest successful production deployment of `main` instead (`gh api repos/KrisGosp/almanac/deployments`). (Plan review minor 4.) |
 
 ## For the plan review
 
@@ -32,7 +51,17 @@ Found but not fixed. Revisit after the MVP.
 
 | Found in | Issue | Severity | Decision |
 |----------|-------|----------|----------|
-| | | | |
+| Plan review r1 | PLAN.md table and graph still say PR8 can run beside PR7; the PR8 condition overrides it. | MINOR | Order fixed by condition; no replan. |
+| Plan review r1 | Design match checks tokens only; snow dots, rain white text and panel layout are not checked. | MINOR | Screenshots + "Look at when done". |
+| Plan review r1 | `launchPersistentContext` localStorage persistence in WebKit is unprobed. If WebKit cannot persist, the restart step may run in Chromium only; the lead must say so in the report. | MINOR | Accept per report. |
+| Plan review r1 | PR7 perf limit (1 s drift sampled each second) is near jitter. | MINOR | Watch in PR7 report. |
+| Plan review r1 | An unmapped current weather code may fail the whole forecast; `nowCondition` should be optional. | MINOR | Log. |
+| Plan review r1 | A carried-over task ticked done while the timer runs keeps the timer running. | MINOR | Log. |
+| Plan review r2 | Forecast is fetched once per load; a tab open past Sofia midnight shows a 7th column without forecast until reload. | MINOR | Log. |
+| Plan review r2 | Perf limits can fail a PR on noise. Perf boxes stay in the bar; a marginal miss gets one rerun before it counts. | MINOR | Judge in report review. |
+| Plan review r2 | Date-derived UI risks a hydration mismatch; will surface in PR2 via the console-error rule. | MINOR | Lead handles. |
+| Plan review r2 | Screenshots are git-ignored; report must give their local path. | MINOR | Check in report review. |
+| Plan review r1 | PR5 is the largest PR (data layer, store, all task behaviour). | MINOR | Watch time box. |
 
 ## Look at when done
 
@@ -51,3 +80,5 @@ Things a person should judge (how it looks and feels), with what the manager alr
 One line per event: plan approved, verdict for a PR, fix round opened, cut.
 
 - 2026-12-16: PROJECT.md in place (commit 0f1fc2d). MANAGER.md created. Handed off to planning.
+- 2026-12-16: Plan review round 1 (sonnet): 3 BLOCKING (look checks with data, PR8 needs PR7, sessions persistence), all solved as Conditions. Round 2 (fresh sonnet): PASS, minors added as Conditions or issues. Plan approved at commit 3ad7422. Estimates in schedule.
+- 2026-12-16: PR1 handed out (auto run). Vercel URL not yet needed; required before PR2's after-merge box.
