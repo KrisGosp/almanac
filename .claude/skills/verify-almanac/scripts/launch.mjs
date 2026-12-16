@@ -47,7 +47,7 @@ while (Date.now() < deadline) {
   }
   try {
     const response = await fetch(url);
-    if (response.ok && (await response.text()).includes("<h1")) {
+    if (response.ok && (await response.text()).includes("<title>Almanac</title>")) {
       console.log(`ready: ${url} pid ${pid} build ${state.buildId} head ${state.head}`);
       process.exit(0);
     }

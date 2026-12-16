@@ -20,7 +20,7 @@ node .claude/skills/verify-almanac/scripts/launch.mjs [--port 3418]
 - Refuses with exit 1 if this run already has a live server recorded, or if anything holds the port. It never reuses a server it did not start. Pick another `--port` instead of stopping someone else's process.
 - Runs `next build`, then starts `next start --hostname 127.0.0.1 --port <port>` detached, with output in `.verify/server.log`.
 - Records `{ pid, port, url, head, buildId, log, startedAt }` in `.verify/server.json`.
-- Ready when it prints `ready: http://127.0.0.1:<port> pid <pid> build <id> head <sha>`. It waits for `GET /` to return 200 with an `<h1`, not just an open port. Exit 1 with the log path if not ready in 60 s.
+- Ready when it prints `ready: http://127.0.0.1:<port> pid <pid> build <id> head <sha>`. It waits for `GET /` to return 200 with `<title>Almanac</title>`, not just an open port. The dates render only in the browser, so the server HTML has no `h1`. Exit 1 with the log path if not ready in 60 s.
 - Port 3417 belongs to `npm run e2e`. The default 3418 keeps the two apart, but see Gotchas.
 
 ## Doctor
@@ -34,7 +34,7 @@ Read-only. Exit 0 only when all four hold. Run it after Launch and whenever anyt
 - `process alive`: the recorded pid exists.
 - `port owned by our process`: the only listener on the port is the recorded pid.
 - `serving the recorded build`: `.next/BUILD_ID` still equals the launched build. A `next build` since Launch makes this fail, so relaunch after rebuilding.
-- `GET / returns the page`: HTTP 200 with an `<h1`.
+- `GET / returns the page`: HTTP 200 with `<title>Almanac</title>`.
 
 On `unhealthy`, run Cleanup, then Launch.
 
