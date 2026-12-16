@@ -42,13 +42,13 @@ test("at 390 px wide nothing is cut off and every control scrolls into view", as
 
 type Stop = { label: string; again: boolean; outlineStyle: string; outlineWidth: number } | null;
 
-test("Tab reaches every interactive element and each shows a focus ring of at least 2 px", async ({ page, browserName }) => {
+test("Tab reaches every interactive element and each shows a focus ring of at least 2 px", async ({ page }) => {
   await forEachView(page, async () => {
     await page.evaluate(() => Object.assign(window, { tabStops: new Set<Element>() }));
     await page.mouse.click(1, 1);
     const stops: NonNullable<Stop>[] = [];
     for (let presses = 0; presses < 200; presses++) {
-      await page.keyboard.press(tabKey(browserName));
+      await page.keyboard.press(tabKey(page));
       const stop: Stop = await page.evaluate(() => {
         const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
         const element = document.activeElement;

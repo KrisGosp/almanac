@@ -1,4 +1,4 @@
-import { tabKey } from "../../../../../tests/support/keyboard.mjs";
+import { tabKey, tabTo } from "../../../../../tests/support/keyboard.mjs";
 
 const christmasWeek = ["Today Mon 21", "Tue 22", "Wed 23", "Thu 24", "Fri 25", "Sat 26", "Sun 27"];
 const views = [
@@ -43,15 +43,6 @@ async function observeView(page) {
   };
 }
 
-async function tabTo(page, key, name) {
-  const target = page.getByRole("navigation", { name: "Views" }).getByRole("button", { name });
-  for (let presses = 0; presses < 20; presses++) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press(key);
-  }
-  throw new Error(`${key} never reached the ${name} button`);
-}
-
 async function driveLocal(ctx) {
   const { log, capture } = ctx;
   const checks = [];
@@ -78,13 +69,13 @@ async function driveLocal(ctx) {
   checks.push(["before-midnight first column becomes Today Tue 22 with 7 columns and no reload", after.headings[0] === "Today Tue 22" && after.headings.length === 7 && !after.reloaded]);
 
   const page = await openWeek(ctx, "christmas-week");
-  const key = tabKey(page.context().browser().browserType().name());
+  const nav = page.getByRole("navigation", { name: "Views" });
   for (const [how, act] of [
-    ["mouse", (button) => page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: button }).click()],
+    ["mouse", (button) => nav.getByRole("button", { name: button }).click()],
     [
-      `keyboard (${key}, Enter)`,
+      `keyboard (${tabKey(page)}, Enter)`,
       async (button) => {
-        await tabTo(page, key, button);
+        await tabTo(page, nav.getByRole("button", { name: button }));
         await page.keyboard.press("Enter");
       },
     ],

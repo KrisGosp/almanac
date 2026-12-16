@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { tabKey } from "../support/keyboard.mjs";
+import { tabTo } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
 let errors: string[];
@@ -56,26 +56,18 @@ async function expectView(page: Page, button: string, h1: string) {
   await expect(page.getByRole("navigation", { name: "Views" }).getByRole("button", { pressed: true })).toHaveText([button]);
 }
 
-async function tabTo(page: Page, key: string, name: string) {
-  const target = page.getByRole("navigation", { name: "Views" }).getByRole("button", { name });
-  for (let presses = 0; presses < 20; presses++) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press(key);
-  }
-  throw new Error(`${key} never reached the ${name} button`);
-}
-
-test("the view buttons switch views by mouse and by keyboard", async ({ page, browserName }) => {
+test("the view buttons switch views by mouse and by keyboard", async ({ page }) => {
   await stubApis(page, "christmas-week");
   await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Views" });
   await expectView(page, "Plan", "Week of 21 December");
 
   for (const [button, h1] of views) {
-    await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: button }).click();
+    await nav.getByRole("button", { name: button }).click();
     await expectView(page, button, h1);
   }
   for (const [button, h1] of views) {
-    await tabTo(page, tabKey(browserName), button);
+    await tabTo(page, nav.getByRole("button", { name: button }));
     await page.keyboard.press("Enter");
     await expectView(page, button, h1);
   }
