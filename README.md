@@ -20,7 +20,7 @@ npx playwright install chromium webkit
 | `npm run e2e` | Playwright in four profiles (Desktop Chrome, Pixel 7, Desktop Safari, iPhone 14) against `next build && next start` on port 3417. Fails if the port is taken. |
 | `npm run verify` | `eslint .`, `tsc --noEmit`, `npm test`, `npm run build`, `npm run e2e` |
 
-`tests/e2e/perf.spec.ts` sums the gzipped script bytes that `/` loads in Desktop Chrome and fails above 190,000. To compare a branch with `main`, measure `main` first and pass its total, for example `PERF_MAIN_BYTES=136439 npm run e2e`. The spec then also fails above that total plus 25,000.
+`tests/e2e/perf.spec.ts` sums the gzipped script bytes that `/` loads in Desktop Chrome and fails above 190,000. To compare a branch with `main`, measure `main` first and pass its total, for example `PERF_MAIN_BYTES=136439 npm run e2e`. The spec then also fails above that total plus 25,000. It also loads `/` 5 times with the real clock and fails if the median time from navigation start to 7 visible day columns is above 1,000 ms.
 
 ## Layout
 
