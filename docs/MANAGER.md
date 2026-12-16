@@ -8,7 +8,7 @@ Estimates are the manager's own, with 20-30% buffer.
 
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
-| PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | | |
+| PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | ~15 min lead (commit times) + review | VERIFIED, merged |
 | PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | | |
 | PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | | |
 | PR4 | Holiday labels | 1.5 h | | |
@@ -62,6 +62,9 @@ Found but not fixed. Revisit after the MVP.
 | Plan review r2 | Date-derived UI risks a hydration mismatch; will surface in PR2 via the console-error rule. | MINOR | Lead handles. |
 | Plan review r2 | Screenshots are git-ignored; report must give their local path. | MINOR | Check in report review. |
 | Plan review r1 | PR5 is the largest PR (data layer, store, all task behaviour). | MINOR | Watch time box. |
+| PR1 review | `src/app/icon.svg` is not in PR1's file list and the report doesn't mention it (it prevents a `/favicon.ico` 404 console error, explained in `features/page.md`). | MINOR | Accepted. |
+| PR1 review | `tests/architecture.test.ts` creates `src/**/__probe_<pid>` folders and removes them only in `afterAll`. If Vitest is killed partway through, the folders stay behind and break lint, tsc and the build. | MINOR | Log. Fix: sweep stale probe folders in `beforeAll` or ignore them in lint. |
+| PR1 review | `document`, `navigator` and `sessionStorage` are banned in `domain` but have no probe in the architecture test. | MINOR | Log. |
 
 ## Look at when done
 
@@ -82,3 +85,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-16: PROJECT.md in place (commit 0f1fc2d). MANAGER.md created. Handed off to planning.
 - 2026-12-16: Plan review round 1 (sonnet): 3 BLOCKING (look checks with data, PR8 needs PR7, sessions persistence), all solved as Conditions. Round 2 (fresh sonnet): PASS, minors added as Conditions or issues. Plan approved at commit 3ad7422. Estimates in schedule.
 - 2026-12-16: PR1 handed out (auto run). Vercel URL not yet needed; required before PR2's after-merge box.
+- 2026-12-16: PR1 report review (fresh sonnet, reran every box on a973595 including a fresh clone): VERIFIED, no BLOCKING findings, 3 minors added to the issue list. Head a973595, checked against main fb17ec3. Lead took ~15 min against a 2.5 h estimate.
+- 2026-12-16: PR1 merged (#1, merge commit 1a0d9b4). It has no after-merge boxes. No Vercel deployment on main yet, so the URL is still needed before PR2's after-merge box can run (the PR2-PR8 condition covers a late URL).
+- 2026-12-16: PR2 handed out (auto run), with its 3 conditions.
