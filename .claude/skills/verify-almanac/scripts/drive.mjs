@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, webkit } from "@playwright/test";
 import playwrightConfig from "../../../../playwright.config.ts";
+import { consoleErrors, stubApis } from "../../../../tests/support/stub-apis.mjs";
 import { arg, readState, root } from "./state.mjs";
 
 const drivesDir = join(dirname(fileURLToPath(import.meta.url)), "drives");
@@ -12,6 +13,7 @@ const features = readdirSync(drivesDir)
 
 const pr = arg("pr");
 const feature = arg("feature");
+const liveUrl = arg("url");
 if (!pr || !/^[\w.-]+$/.test(pr)) {
   console.error("missing or invalid --pr <label>, for example --pr pr1");
   process.exit(1);
@@ -20,17 +22,27 @@ if (!features.includes(feature)) {
   console.error(`unknown --feature ${feature}. Files in scripts/drives/: ${features.join(", ")}`);
   process.exit(1);
 }
-const state = readState();
-if (!state) {
-  console.error("no server recorded. Run launch.mjs, then doctor.mjs.");
+if (liveUrl !== undefined && !/^https?:\/\/[^/]+/.test(liveUrl)) {
+  console.error(`invalid --url ${liveUrl}, for example --url https://almanac.example.com`);
   process.exit(1);
 }
+const state = liveUrl ? null : readState();
+if (!liveUrl && !state) {
+  console.error("no server recorded. Run launch.mjs, then doctor.mjs, or pass --url <url>.");
+  process.exit(1);
+}
+const live = Boolean(liveUrl);
+const url = live ? liveUrl.replace(/\/+$/, "") : state.url;
+const notLaunched = "not recorded, --url drives a server Launch did not start";
 const { default: recipe } = await import(pathToFileURL(join(drivesDir, `${feature}.mjs`)).href);
 
 const outDir = join(root, "artifacts", "verify", pr);
 mkdirSync(outDir, { recursive: true });
 const transcript = join(outDir, `transcript-${feature}.md`);
-writeFileSync(transcript, `# verify-almanac ${pr}\n\n- url: ${state.url}\n- head: ${state.head}\n- build: ${state.buildId}\n- feature: ${feature}\n- at: ${new Date().toISOString()}\n`);
+writeFileSync(
+  transcript,
+  `# verify-almanac ${pr}\n\n- url: ${url}${live ? " (--url, live mode: real clock, real APIs)" : ""}\n- head: ${live ? notLaunched : state.head}\n- build: ${live ? notLaunched : state.buildId}\n- feature: ${feature}\n- at: ${new Date().toISOString()}\n`,
+);
 const log = (line) => {
   console.log(line);
   appendFileSync(transcript, line + "\n");
@@ -41,30 +53,34 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
   const slug = profile.toLowerCase().replaceAll(" ", "-");
   const browser = await (device.defaultBrowserType === "webkit" ? webkit : chromium).launch();
   try {
-    const context = await browser.newContext({ ...device });
-    context.setDefaultTimeout(5000);
-    const page = await context.newPage();
-    const errors = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    page.on("pageerror", (error) => errors.push(error.message));
+    const errorLists = [];
+    let lastPage;
+    const open = async ({ scenario, overrides } = {}) => {
+      const context = await browser.newContext({ ...device });
+      context.setDefaultTimeout(5000);
+      const page = await context.newPage();
+      errorLists.push(consoleErrors(page));
+      if (scenario) await stubApis(page, scenario, overrides);
+      lastPage = page;
+      return page;
+    };
 
     let captured = false;
     const capture = async () => {
-      writeFileSync(join(outDir, `${feature}-${slug}.aria.txt`), await page.locator("html").ariaSnapshot());
-      await page.screenshot({ path: join(outDir, `${feature}-${slug}.png`), fullPage: true });
+      writeFileSync(join(outDir, `${feature}-${slug}.aria.txt`), await lastPage.locator("html").ariaSnapshot());
+      await lastPage.screenshot({ path: join(outDir, `${feature}-${slug}.png`), fullPage: true });
       captured = true;
     };
 
     log(`\n## ${profile} (${device.defaultBrowserType}, ${device.viewport.width}x${device.viewport.height})\n`);
     let checks;
     try {
-      checks = await recipe(page, { url: state.url, log, capture });
+      checks = await recipe({ url, live, log, open, capture });
     } catch (error) {
       checks = [[`${feature} threw: ${error.message.split("\n")[0]}`, false]];
     }
-    if (!captured) await capture();
+    if (!captured && lastPage) await capture();
+    const errors = errorLists.flat();
     log(`- observed: ${JSON.stringify({ consoleErrors: errors })}`);
     checks.push(["no console errors", errors.length === 0]);
 

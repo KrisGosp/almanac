@@ -1,16 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
-test("the page shows Almanac in English with no console errors", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  page.on("pageerror", (error) => errors.push(error.message));
-
+test("the page shows the Almanac brand in English with no console errors", async ({ page }) => {
+  const errors = consoleErrors(page);
+  await stubApis(page, "christmas-week");
   await page.goto("/", { waitUntil: "networkidle" });
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page).toHaveTitle("Almanac");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(["Almanac"]);
+  await expect(page.getByRole("banner").getByText("Almanac", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

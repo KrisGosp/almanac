@@ -22,7 +22,7 @@ check("serving the recorded build", buildId === state.buildId, `.next/BUILD_ID $
 try {
   const response = await fetch(state.url);
   const html = await response.text();
-  check("GET / returns the page", response.ok && html.includes("<h1"), `HTTP ${response.status}`);
+  check("GET / returns the page", response.ok && html.includes("<title>Almanac</title>"), `HTTP ${response.status}`);
 } catch (error) {
   check("GET / returns the page", false, String(error));
 }
