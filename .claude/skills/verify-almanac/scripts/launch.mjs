@@ -1,8 +1,7 @@
-// Usage: node .claude/skills/verify-almanac/scripts/launch.mjs [--port 3418]
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { arg, gitHead, portIsFree, processIsAlive, readState, root, stateDir, writeState } from "./state.mjs";
+import { arg, gitHead, portIsFree, processIsAlive, readState, root, startProcessGroup, stateDir, writeState } from "./state.mjs";
 
 const port = Number(arg("port", "3418"));
 const url = `http://127.0.0.1:${port}`;
@@ -28,15 +27,9 @@ if (build.status !== 0) {
 const log = join(stateDir, "server.log");
 mkdirSync(stateDir, { recursive: true });
 const out = openSync(log, "w");
-const server = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-  cwd: root,
-  detached: true,
-  stdio: ["ignore", out, out],
-  windowsHide: true,
-});
-server.unref();
+const pid = startProcessGroup(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(port)], out);
 const state = {
-  pid: server.pid,
+  pid,
   port,
   url,
   head: gitHead(),
@@ -48,19 +41,17 @@ writeState(state);
 
 const deadline = Date.now() + 60_000;
 while (Date.now() < deadline) {
-  if (!processIsAlive(server.pid)) {
+  if (!processIsAlive(pid)) {
     console.error(`server exited during startup. See ${log}`);
     process.exit(1);
   }
   try {
     const response = await fetch(url);
     if (response.ok && (await response.text()).includes("<h1")) {
-      console.log(`ready: ${url} pid ${server.pid} build ${state.buildId} head ${state.head}`);
+      console.log(`ready: ${url} pid ${pid} build ${state.buildId} head ${state.head}`);
       process.exit(0);
     }
-  } catch {
-    // not listening yet
-  }
+  } catch {}
   await new Promise((resolve) => setTimeout(resolve, 250));
 }
 console.error(`not ready after 60 s. See ${log}. Run cleanup.mjs.`);

@@ -1,4 +1,3 @@
-// Usage: node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature <name>
 import { appendFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

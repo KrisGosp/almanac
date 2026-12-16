@@ -1,4 +1,3 @@
-// Usage: node .claude/skills/verify-almanac/scripts/doctor.mjs
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listeningPids, processIsAlive, readState, root } from "./state.mjs";

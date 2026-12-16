@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { dirname, join } from "node:path";
@@ -68,4 +68,18 @@ export function gitHead() {
 export function arg(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? fallback : process.argv[index + 1];
+}
+
+export function startProcessGroup(command, args, out) {
+  const child = spawn(command, args, { cwd: root, detached: true, stdio: ["ignore", out, out], windowsHide: true });
+  child.unref();
+  return child.pid;
+}
+
+export function stopProcessGroup(pid) {
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "inherit" });
+  } else {
+    process.kill(-pid, "SIGTERM");
+  }
 }
