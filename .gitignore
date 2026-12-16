@@ -1,0 +1,10 @@
+.kstack/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+artifacts/
+test-results/
+playwright-report/
+blob-report/
+.verify/
