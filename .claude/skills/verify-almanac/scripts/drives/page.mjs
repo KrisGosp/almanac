@@ -1,6 +1,7 @@
 const title = "Almanac";
 
-export default async function drivePage(page, { url, log, capture }) {
+export default async function drivePage({ url, live, log, open, capture }) {
+  const page = await open(live ? {} : { scenario: "christmas-week" });
   log(`- action: open ${url}/`);
   const response = await page.goto(url + "/", { waitUntil: "networkidle" });
   const observed = {

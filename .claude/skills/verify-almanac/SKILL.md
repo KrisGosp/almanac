@@ -41,23 +41,25 @@ On `unhealthy`, run Cleanup, then Launch.
 ## Drive
 
 ```
-node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature <name>
+node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature <name> [--url <url>]
 ```
 
 - `--pr` names the evidence folder, for example `pr1`. Required. Letters, digits, `.`, `_` and `-` only.
 - `--feature` names a recipe file, `scripts/drives/<name>.mjs`. One file per feature. Run `ls .claude/skills/verify-almanac/scripts/drives/` to see them. An unknown name exits 1 and lists the files.
-- Drives the server that Launch recorded, and exits 1 if there is none.
+- Without `--url`, drives the server that Launch recorded, and exits 1 if there is none.
+- `--url <url>` drives that URL instead, for example the live deploy. It needs no Launch, and the transcript's head and build lines say they are not recorded. Recipes see `ctx.live = true` and use the real clock and the real APIs.
 - Takes the profiles from `playwright.config.ts`, so it runs the same four as `npm run e2e`: `Desktop Chrome` and `Pixel 7` in Chromium, `Desktop Safari` and `iPhone 14` in WebKit. Each profile gets a fresh browser.
-- Collects `console` errors and `pageerror` events for the whole recipe and adds a `no console errors` check.
+- Collects `console` errors and `pageerror` events from every page the recipe opens and adds a `no console errors` check. An error from an API request that the scenario fails or hangs on purpose does not count.
 - Exit 0 only when every check passes in every profile. A failure prints `FAIL <check>` next to the observed values.
 
 ### Recipe contract
 
-A recipe is `scripts/drives/<name>.mjs` with a default export `async (page, ctx) => checks`.
+A recipe is `scripts/drives/<name>.mjs` with a default export `async (ctx) => checks`.
 
-- `page` is a fresh Playwright page in the profile's context. The recipe opens `ctx.url + "/"` itself.
-- `ctx.url` is the recorded server URL. `ctx.log(line)` writes to the console and the transcript. Log `- action: ...` before each user action and `- observed: <json>` after reading state.
-- `ctx.capture()` saves the screenshot and ARIA snapshot at the moment that proves the feature. If the recipe never calls it, Drive captures after the recipe returns.
+- `ctx.open({ scenario, overrides } = {})` returns a fresh page in a new context of the profile's browser, with the profile's device settings and a 5 s default timeout. With a `scenario` from `fixtures/scenarios.json`, it installs that scenario's clock and API stubs (`tests/support/stub-apis.mjs`), and `overrides` replaces single API responses, for example `{ openMeteo: "fail" }`. The recipe opens `ctx.url + "/"` itself.
+- `ctx.url` is the recorded server URL, or the `--url` value. `ctx.live` is `true` with `--url`. A live recipe opens with no scenario.
+- `ctx.log(line)` writes to the console and the transcript. Log `- action: ...` before each user action and `- observed: <json>` after reading state.
+- `ctx.capture()` saves the screenshot and ARIA snapshot of the page opened last, at the moment that proves the feature. If the recipe never calls it, Drive captures after the recipe returns.
 - `checks` is an array of `[name, ok]` pairs. A thrown error becomes one failed check.
 - Find elements by role and accessible name, and attributes such as `html[lang]`, never by position.
 

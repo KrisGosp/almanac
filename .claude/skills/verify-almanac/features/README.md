@@ -6,7 +6,7 @@ This folder is the maintained source for verifying what an Almanac user sees. It
 
 - Run Launch from [SKILL.md](../SKILL.md). The page is at the `url` that Launch prints, `http://127.0.0.1:3418` by default.
 - Doctor reports `healthy`.
-- Never drive an instance this run did not launch.
+- Never drive an instance this run did not launch, except a deployed URL passed with `--url`.
 - Each profile starts in a fresh browser with no stored data.
 
 ## Driving conventions
