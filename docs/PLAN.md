@@ -285,38 +285,38 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] Nothing. Branch from local `main`.
+- [x] Nothing. Branch from local `main`.
 
 **Files**
 
-- [ ] `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `.gitignore`, `README.md`
-- [ ] `src/app/layout.tsx`, `src/app/page.tsx`
-- [ ] `src/domain/README.md`, `src/platform/README.md`, `src/ui/README.md`, each stating its import rule
-- [ ] `tests/architecture.test.ts`, `tests/e2e/smoke.spec.ts`, `tests/e2e/perf.spec.ts`
-- [ ] `.claude/skills/verify-almanac/` (written by the skill below)
+- [x] `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `.gitignore`, `README.md`
+- [x] `src/app/layout.tsx`, `src/app/page.tsx`
+- [x] `src/domain/README.md`, `src/platform/README.md`, `src/ui/README.md`, each stating its import rule
+- [x] `tests/architecture.test.ts`, `tests/e2e/smoke.spec.ts`, `tests/e2e/perf.spec.ts`
+- [x] `.claude/skills/verify-almanac/` (written by the skill below)
 
 **Change**
 
-- [ ] Run the **architect** skill against [Folder structure](#folder-structure) and [Data shapes](#data-shapes), and create the four folders.
-- [ ] Set up Next.js, the [lint rules](#lint-rules), Vitest, Playwright with the four profiles, and `npm run verify`.
-- [ ] The page is the first runnable thing, so run `/pstack:create-verification-skill`. It writes `.claude/skills/verify-almanac/` with Launch, Doctor, Drive, Evidence, Cleanup, and `features/`. Launch builds and starts the production server on a port it owns, default 3418, and stops only that process. `drive.mjs` loads its recipe from `scripts/drives/<feature>.mjs`. `features/README.md` and `SKILL.md` say "one file per feature" and list no feature names, and `drive.mjs --feature` accepts any file in `scripts/drives/`.
+- [x] Run the **architect** skill against [Folder structure](#folder-structure) and [Data shapes](#data-shapes), and create the four folders.
+- [x] Set up Next.js, the [lint rules](#lint-rules), Vitest, Playwright with the four profiles, and `npm run verify`.
+- [x] The page is the first runnable thing, so run `/pstack:create-verification-skill`. It writes `.claude/skills/verify-almanac/` with Launch, Doctor, Drive, Evidence, Cleanup, and `features/`. Launch builds and starts the production server on a port it owns, default 3418, and stops only that process. `drive.mjs` loads its recipe from `scripts/drives/<feature>.mjs`. `features/README.md` and `SKILL.md` say "one file per feature" and list no feature names, and `drive.mjs --feature` accepts any file in `scripts/drives/`.
 
 **Result**
 
-- [ ] A local page with `lang="en"` and title `Almanac` shows the `h1` `Almanac`.
+- [x] A local page with `lang="en"` and title `Almanac` shows the `h1` `Almanac`.
 
 **Unit**
 
-- [ ] `npm run verify` exits 0 from a fresh `npm ci`.
-- [ ] `tests/architecture.test.ts` writes temporary probe files, lints them, and removes them. It expects an error for each of these: `domain` imports `ui`, `domain` imports `react`, `domain` reads `window`, `domain` reads `localStorage`, `domain` calls `fetch`, `platform` imports `ui`, `platform` imports `react`, `app` imports `platform`, `app` imports `domain`, and a file in `src/` outside the four folders. It expects no error for `ui` importing `domain` and `platform`, `app` importing `ui`, and `domain` using `Intl.DateTimeFormat`.
+- [x] `npm run verify` exits 0 from a fresh `npm ci`.
+- [x] `tests/architecture.test.ts` writes temporary probe files, lints them, and removes them. It expects an error for each of these: `domain` imports `ui`, `domain` imports `react`, `domain` reads `window`, `domain` reads `localStorage`, `domain` calls `fetch`, `platform` imports `ui`, `platform` imports `react`, `app` imports `platform`, `app` imports `domain`, and a file in `src/` outside the four folders. It expects no error for `ui` importing `domain` and `platform`, `app` importing `ui`, and `domain` using `Intl.DateTimeFormat`.
 
 **Live**
 
-- [ ] Follow `verify-almanac` end to end: Launch, Doctor, Drive the `page` feature, Cleanup. Pass when all four profiles show the `h1`, the title, and `lang="en"` with no console errors, the port is free afterwards, and the evidence files still exist.
+- [x] Follow `verify-almanac` end to end: Launch, Doctor, Drive the `page` feature, Cleanup. Pass when all four profiles show the `h1`, the title, and `lang="en"` with no console errors, the port is free afterwards, and the evidence files still exist.
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr). Baseline: none, `main` has no app. Record the PR1 number in the PR body.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr). Baseline: none, `main` has no app. Record the PR1 number in the PR body.
 
 ## PR2: the week
 
