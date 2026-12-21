@@ -1,16 +1,20 @@
+import { useMemo } from "react";
 import { dayParts, weekFrom, type SofiaDate } from "../../domain/dates";
+import { columnTasks } from "../../domain/tasks";
 import { holidayNames } from "../../domain/holidays";
 import type { DayForecast, Forecast } from "../../domain/weather";
 import { FocusPanel } from "../focus/FocusPanel";
 import { HabitsPanel } from "../habits/HabitsPanel";
 import type { Remote } from "../remote";
+import { useAlmanac, actions } from "../useAlmanac";
 import { useHolidays } from "../useHolidays";
 import { DayColumn } from "./DayColumn";
 
 export function PlanView({ today, forecast }: { today: SofiaDate; forecast: Remote<Forecast> }) {
   const { weekday, date, month } = dayParts(today);
-  const week = weekFrom(today);
+  const week = useMemo(() => weekFrom(today), [today]);
   const holidays = useHolidays(week);
+  const data = useAlmanac();
   const byDay = new Map<SofiaDate, DayForecast>(forecast.status === "ok" ? forecast.value.days.map((day) => [day.day, day]) : []);
   return (
     <>
@@ -21,7 +25,7 @@ export function PlanView({ today, forecast }: { today: SofiaDate; forecast: Remo
       {forecast.status === "failed" && <p role="status">Forecast unavailable</p>}
       <ol className="week" aria-label="This week">
         {week.map((day) => (
-          <DayColumn key={day} day={day} isToday={day === today} forecast={byDay.get(day)} holidays={holidayNames(holidays, day)} />
+          <DayColumn key={day} day={day} today={today} week={week} forecast={byDay.get(day)} holidays={holidayNames(holidays, day)} tasks={columnTasks(data, day, today)} actions={actions} />
         ))}
       </ol>
       <div className="panels">
