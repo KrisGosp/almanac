@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { chromium, devices, webkit } from "@playwright/test";
 
 const usage = "usage: npm run verify:live -- <url>   for example https://almanac.example.com";
@@ -16,6 +17,8 @@ const engines = [
 
 const forecastLine = /^(Clear|Cloudy|Rain|Snow), -?\d+° to -?\d+°$/;
 const headerWeather = /^Sofia, -?\d+° and (clear|cloudy|rain|snow)$/;
+const quoteLine = /^“.*\S.*” \S/s;
+const quoteByteLimit = 100_000;
 
 const week = (page) => page.getByRole("list", { name: "This week" }).getByRole("listitem");
 
@@ -71,6 +74,20 @@ const checks = [
       return { ok: JSON.stringify(shown) === JSON.stringify(expected), observed: { expected, shown } };
     },
   },
+  {
+    name: "a quote and its author show in the Plan view",
+    async run(page) {
+      const text = await page.locator(".habits-quote").innerText({ timeout: 10_000 });
+      return { ok: quoteLine.test(text), observed: text };
+    },
+  },
+  {
+    name: `one quote request per load, with a body of at most ${quoteByteLimit} gzipped bytes`,
+    async run(page, { quoteRequests }) {
+      const gzippedBytes = await Promise.all(quoteRequests.map(async (request) => gzipSync(await (await request.response()).body()).length));
+      return { ok: gzippedBytes.length === 1 && gzippedBytes[0] <= quoteByteLimit, observed: { requests: gzippedBytes.length, gzippedBytes, limit: quoteByteLimit } };
+    },
+  },
 ];
 
 async function settle(page) {
@@ -99,13 +116,15 @@ for (const { name: engine, launcher, profiles } of engines) {
       const errors = [];
       page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
       page.on("pageerror", (error) => errors.push(error.message));
+      const quoteRequests = [];
+      page.on("request", (request) => new URL(request.url()).hostname === "dummyjson.com" && quoteRequests.push(request));
       try {
         await page.goto(`${url}/`);
         await week(page).nth(6).waitFor({ timeout: 20_000 }).catch(() => {});
         await settle(page);
         for (const check of checks) {
           try {
-            const { ok, observed } = await check.run(page);
+            const { ok, observed } = await check.run(page, { quoteRequests });
             report(ok, check.name, observed);
           } catch (error) {
             report(false, check.name, `threw: ${error.message.split("\n")[0]}`);
