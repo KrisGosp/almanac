@@ -157,3 +157,37 @@ test("with 10 habits saved, each of 20 cell clicks changes its aria-pressed with
   console.log(`perf: 20 habit cell clicks with 10 habits on ${today}, click to aria-pressed change: ${rounded.join(", ")} ms, max ${Math.max(...rounded)} ms, limit 100`);
   expect(Math.max(...times)).toBeLessThanOrEqual(100);
 });
+
+test("with the real clock, the shown time stays within 1 s of 25:00 minus the real elapsed time, sampled every second for 60 s", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
+  test.setTimeout(120_000);
+  const today = sofiaDate(Date.now());
+  await stubForecast(page);
+  await stubNager(page);
+  await seedSaved(page, savedWith([{ title: "Perf focus", day: today }]));
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Focus", exact: true }).click();
+  await page.getByRole("combobox", { name: "Task" }).selectOption({ label: "Perf focus" });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+
+  const gaps = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const { startedAtMs } = JSON.parse(localStorage.getItem("almanac")!).timer;
+        const samples: number[] = [];
+        const id = setInterval(() => {
+          const [minutes, seconds] = document.querySelector('[role="timer"]')!.textContent!.split(":").map(Number);
+          samples.push(Math.abs(minutes * 60 + seconds - (1500 - (Date.now() - startedAtMs) / 1000)));
+          if (samples.length === 60) {
+            clearInterval(id);
+            resolve(samples);
+          }
+        }, 1000);
+      }),
+  );
+  const largest = Math.max(...gaps);
+  console.log(`perf: timer gap over 60 samples, 1 s apart, real clock: max ${largest.toFixed(3)} s, mean ${(gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length).toFixed(3)} s, limit 1`);
+  expect(gaps).toHaveLength(60);
+  expect(largest).toBeLessThanOrEqual(1);
+});
