@@ -55,12 +55,12 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
   try {
     const errorLists = [];
     let lastPage;
-    const open = async ({ scenario, overrides } = {}) => {
+    const open = async ({ scenario, overrides, saved } = {}) => {
       const context = await browser.newContext({ ...device });
       context.setDefaultTimeout(5000);
       const page = await context.newPage();
       errorLists.push(consoleErrors(page));
-      if (scenario) await stubApis(page, scenario, overrides);
+      if (scenario) await stubApis(page, scenario, overrides, { saved });
       lastPage = page;
       return page;
     };

@@ -3,21 +3,83 @@
     "clock": "2026-12-21T09:00:00+02:00",
     "apis": {
       "openMeteo": "open-meteo/2026-12-21.json",
-      "nager": { "2026": "nager/2026.json" }
+      "nager": {
+        "2026": "nager/2026.json"
+      }
     }
   },
   "new-year-week": {
     "clock": "2026-12-26T09:00:00+02:00",
     "apis": {
       "openMeteo": "open-meteo/2026-12-26.json",
-      "nager": { "2026": "nager/2026.json", "2027": "nager/2027.json" }
+      "nager": {
+        "2026": "nager/2026.json",
+        "2027": "nager/2027.json"
+      }
     }
   },
   "before-midnight": {
     "clock": "2026-12-21T23:59:30+02:00",
     "apis": {
       "openMeteo": "open-meteo/2026-12-21.json",
-      "nager": { "2026": "nager/2026.json" }
+      "nager": {
+        "2026": "nager/2026.json"
+      }
+    }
+  },
+  "saved": {
+    "long-titles": {
+      "version": 1,
+      "tasks": [
+        {
+          "id": "carried-1",
+          "title": "Finish the quarterly report for the neighbourhood association and email it to every board member",
+          "day": "2026-12-19",
+          "done": false
+        },
+        {
+          "id": "past-done",
+          "title": "Old finished chore that must not show anywhere",
+          "day": "2026-12-19",
+          "done": true
+        },
+        {
+          "id": "today-1",
+          "title": "Write the full year-end summary for the whole family and send it to everyone on the list",
+          "day": "2026-12-21",
+          "done": false
+        },
+        {
+          "id": "today-done",
+          "title": "Pay the electricity bill",
+          "day": "2026-12-21",
+          "done": true
+        },
+        {
+          "id": "tue-1",
+          "title": "Buy the tree and decorations and wrap every single present before the twenty-fourth of December",
+          "day": "2026-12-22",
+          "done": false
+        },
+        {
+          "id": "thu-1",
+          "title": "Supercalifragilisticexpialidocious_Pneumonoultramicroscopicsilicovolcanoconiosis_unbroken_token_title",
+          "day": "2026-12-24",
+          "done": false
+        },
+        {
+          "id": "sat-1",
+          "title": "Visit grandmother and bring the cake, the candles, the folding chairs and the big board game",
+          "day": "2026-12-26",
+          "done": false
+        }
+      ],
+      "habits": [],
+      "timer": {
+        "kind": "idle",
+        "taskId": null
+      },
+      "sessions": []
     }
   }
 }
