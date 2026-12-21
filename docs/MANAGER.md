@@ -15,7 +15,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR5 | Saved data and tasks | 4 h | ~14 min lead (loop log, commit times) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR6 | Habits | 2 h | ~18 min lead (loop log) + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR7 | Focus timer | 3.5 h | ~4 min resumed lead (loop log), first session not timed + review | VERIFIED, merged; after-merge box open (no URL) |
-| PR8 | Quote of the day (after PR7 merges) | 2 h | | |
+| PR8 | Quote of the day (after PR7 merges) | 2 h | ~14 min lead (loop log) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | Total | | 20.5 h agent time, no deadline | | |
 
 ## Conditions
@@ -93,6 +93,8 @@ Found but not fixed. Revisit after the MVP.
 | PR7 review | A task chosen but not started, then ticked in Plan, stays in the Focus picker with `Start` enabled until another task is chosen (`focusOf` in `src/domain/focus.ts`, `FocusView.tsx`). Rule 1 says the picker lists unfinished tasks. | MINOR | Log. Fix: read an idle timer on a done task as idle with no task. |
 | PR7 review | Keyboard focus drops to `body` after `Reset` (seen in Chromium); `Finish task` and `Choose a task` do not move focus either. | MINOR | Log. |
 | PR7 review | The focus drive's only screenshot shows the Plan view, not the Focus view. | MINOR | PR8 condition. |
+| PR8 review | No test checks that the quote's font is Instrument Sans (`.habits-quote`, `src/ui/habits/habits.css`). The rendering is correct; the line inherits it. | MINOR | Log. Fix: assert the first font family in `quote.spec.ts`. |
+| PR8 review | The report's perf, `verify:live` and token-failure results have no saved log, only the drive has a transcript. The reviewer reproduced them. | MINOR | Accepted. |
 
 ## Look at when done
 
@@ -105,6 +107,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 | PR5 | Tasks drag from the task text with no drag handle. The add field's label reads `Add a task, Tuesday 22 December`. Delete is a plain `Delete` button. | Reviewer ran the tasks drive in four profiles (51 checks); look.spec.ts passes with the long-titles preset (60+ and 90+ char titles, carried-over task). |
 | PR6 | Habit cells show no visible date (position, today ring and the label orient you). Habit rows follow the design tokens; the design canvas was not readable from the lead's session. | Reviewer ran the habits drive in four profiles (28 checks); look.spec.ts passes with 10 long-named habits (up to 65 chars, one unbroken) in Plan and Habits views. |
 | PR7 | How the Focus view and the Plan Focus panel look: big timer, accent progress bar, pill buttons. | Reviewer viewed the Plan view and Focus view on desktop and iPhone 14: nothing cut off. look.spec.ts passes with a running timer in four profiles. |
+| PR8 | How the quote line looks in the Plan habits panel. The text shows as DummyJSON sends it, including capitals such as `You'Re`. | Reviewer viewed the quote drive's 12 screenshots (Plan, Habits, Focus in four profiles): nothing cut off. The longest real quote (285 characters) wraps without overflow from 320 to 1280 px. |
 
 ## Cut or deferred
 
@@ -140,3 +143,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-22: PR7 report review (fresh sonnet, own worktree at 8ed87ed, reran `npm run verify`, the focus drive in four profiles, perf, main's bytes and every condition; all passed): VERIFIED, 5 minors added. Head 8ed87ed, checked against main c756ffa. The reviewer marked one finding BLOCKING (no test for the design tokens on the timer). The manager downgraded it: no box fails, nothing on the must-fix list ships, the rendering matches PROJECT.md, and the auto rules send an untested decision to the next PR as a condition.
 - 2026-12-22: PR7 merged (#7, merge commit d1c1249); main unchanged since the verdict. The remote branch is deleted; the local branch and worktree `../almanac-pr7` stay (they hold the lead's evidence). Its after-merge box stays open: still 0 deployments, no live URL.
 - 2026-12-22: PR8 handed out (auto run), the last MVP PR, with its PR8 conditions. After it merges, the open after-merge boxes of PR2-PR8 need the user to connect Vercel and give the live URL; the MVP is not done before they pass.
+- 2026-12-22: PR8 report review (fresh sonnet, own worktree at 1a3631b, reran `npm run verify`, the quote drive in four profiles, perf, main's bytes, `verify:live` against the local build and every condition; also all eight feature drives): VERIFIED, no BLOCKING findings, 2 minors added. Head 1a3631b, checked against main f1068c6. The lead took ~14 min against a 2 h estimate.
+- 2026-12-22: PR8 merged (#8, merge commit 8267ac1); main unchanged since the verdict. The remote branch is deleted; the local branch and worktree `../almanac-pr8` stay (they hold the lead's evidence).
+- 2026-12-22: Stopped (product-call). All eight MVP PRs are merged, but the after-merge boxes of PR2-PR8 cannot run: still 0 deployments, no live URL. The user must connect Vercel and give the production URL. The MVP is not done until those boxes pass against the latest `main` deploy.
