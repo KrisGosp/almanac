@@ -1,3 +1,5 @@
+import { App } from "../ui/App";
+
 export default function Home() {
-  return <h1>Almanac</h1>;
+  return <App />;
 }

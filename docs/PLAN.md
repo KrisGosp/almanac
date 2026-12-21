@@ -322,37 +322,37 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR1 merged.
+- [x] PR1 merged.
 
 **Files**
 
-- [ ] `src/domain/dates.ts`, `src/ui/App.tsx`, `src/ui/Header.tsx`, `src/ui/useNow.ts`, `src/ui/global.css`
-- [ ] `src/ui/plan/PlanView.tsx`, `src/ui/plan/DayColumn.tsx`
-- [ ] `src/ui/habits/HabitsView.tsx`, `src/ui/habits/HabitsPanel.tsx`, `src/ui/focus/FocusView.tsx`, `src/ui/focus/FocusPanel.tsx`. The views render their `h1` only and the panels render nothing. PR6 and PR7 fill them in.
-- [ ] `src/app/layout.tsx` (fonts, CSS), `src/app/page.tsx`
-- [ ] `fixtures/scenarios.json` (clocks only), `tests/support/stub-apis.mjs`
-- [ ] `tests/dates.test.ts`, `tests/e2e/week.spec.ts`, `tests/e2e/look.spec.ts`
-- [ ] `.claude/skills/verify-almanac/` (`features/week.md`, `scripts/drives/week.mjs`, scenario support in Drive)
+- [x] `src/domain/dates.ts`, `src/ui/App.tsx`, `src/ui/Header.tsx`, `src/ui/useNow.ts`, `src/ui/global.css`
+- [x] `src/ui/plan/PlanView.tsx`, `src/ui/plan/DayColumn.tsx`
+- [x] `src/ui/habits/HabitsView.tsx`, `src/ui/habits/HabitsPanel.tsx`, `src/ui/focus/FocusView.tsx`, `src/ui/focus/FocusPanel.tsx`. The views render their `h1` only and the panels render nothing. PR6 and PR7 fill them in.
+- [x] `src/app/layout.tsx` (fonts, CSS), `src/app/page.tsx`
+- [x] `fixtures/scenarios.json` (clocks only), `tests/support/stub-apis.mjs`
+- [x] `tests/dates.test.ts`, `tests/e2e/week.spec.ts`, `tests/e2e/look.spec.ts`
+- [x] `.claude/skills/verify-almanac/` (`features/week.md`, `scripts/drives/week.mjs`, scenario support in Drive)
 
 **Change**
 
-- [ ] Add the header, the three view buttons, the Plan `h1` and subtitle, and 7 day columns per [Page text](#page-text), with the design's fonts, colors, and layout. Columns have a white fill until PR3. Add the reduced-motion rule and the [look checks](#look-checks).
+- [x] Add the header, the three view buttons, the Plan `h1` and subtitle, and 7 day columns per [Page text](#page-text), with the design's fonts, colors, and layout. Columns have a white fill until PR3. Add the reduced-motion rule and the [look checks](#look-checks).
 
 **Result**
 
-- [ ] The Plan view shows today and the next 6 days by Sofia time, with today outlined and labelled `Today`. The view buttons switch views.
+- [x] The Plan view shows today and the next 6 days by Sofia time, with today outlined and labelled `Today`. The view buttons switch views.
 
 **Unit**
 
-- [ ] `tests/dates.test.ts`: `sofiaDate` gives `2026-12-21` for `2026-12-20T22:30Z` (00:30 in Sofia) and `2026-12-20` for `2026-12-20T21:30Z`. `weekFrom` crosses a month and a year end. A week across the October 2026 clock change has 7 distinct dates.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/dates.test.ts`: `sofiaDate` gives `2026-12-21` for `2026-12-20T22:30Z` (00:30 in Sofia) and `2026-12-20` for `2026-12-20T21:30Z`. `weekFrom` crosses a month and a year end. A week across the October 2026 clock change has 7 distinct dates.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`. Pass when the columns read `Today 21`, `Tue 22`, `Wed 23`, `Thu 24`, `Fri 25`, `Sat 26`, `Sun 27`, only the first has the outline, and the `h1` reads `Week of 21 December`.
-- [ ] Scenario `before-midnight`, then fast-forward 1 minute. Pass when the first column becomes `Today 22` with no reload.
-- [ ] Click `Habits`, then `Focus`, then `Plan` with the mouse, then again with Tab and Enter. Pass when each view's `h1` shows and only the current button has `aria-pressed="true"`.
-- [ ] Pass when `look.spec.ts` passes in all four profiles.
+- [x] Scenario `christmas-week`. Pass when the columns read `Today 21`, `Tue 22`, `Wed 23`, `Thu 24`, `Fri 25`, `Sat 26`, `Sun 27`, only the first has the outline, and the `h1` reads `Week of 21 December`.
+- [x] Scenario `before-midnight`, then fast-forward 1 minute. Pass when the first column becomes `Today 22` with no reload.
+- [x] Click `Habits`, then `Focus`, then `Plan` with the mouse, then again with Tab and Enter. Pass when each view's `h1` shows and only the current button has `aria-pressed="true"`.
+- [x] Pass when `look.spec.ts` passes in all four profiles.
 
 **Live** (after merge, against the live URL)
 
@@ -360,8 +360,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: time from navigation start until 7 columns are visible, median of 5 loads in Desktop Chrome. Baseline: `main` has no columns, so record the first number. Fail above 1,000 ms.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: time from navigation start until 7 columns are visible, median of 5 loads in Desktop Chrome. Baseline: `main` has no columns, so record the first number. Fail above 1,000 ms.
 
 ## PR3: Sofia forecast
 
