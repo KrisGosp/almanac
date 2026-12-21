@@ -52,13 +52,25 @@ let failed = 0;
 for (const { name: profile, use: device } of playwrightConfig.projects) {
   const slug = profile.toLowerCase().replaceAll(" ", "-");
   const browser = await (device.defaultBrowserType === "webkit" ? webkit : chromium).launch();
+  const persistent = [];
   try {
     const errorLists = [];
     let lastPage;
-    const open = async ({ scenario, overrides, saved } = {}) => {
-      const context = await browser.newContext({ ...device });
+    const open = async ({ scenario, overrides, saved, sameContextAs, profileDir } = {}) => {
+      let context;
+      let page;
+      if (sameContextAs) {
+        context = sameContextAs.context();
+        page = await context.newPage();
+      } else if (profileDir) {
+        context = await (device.defaultBrowserType === "webkit" ? webkit : chromium).launchPersistentContext(profileDir, { ...device });
+        persistent.push(context);
+        page = context.pages()[0] ?? (await context.newPage());
+      } else {
+        context = await browser.newContext({ ...device });
+        page = await context.newPage();
+      }
       context.setDefaultTimeout(5000);
-      const page = await context.newPage();
       errorLists.push(consoleErrors(page));
       if (scenario) await stubApis(page, scenario, overrides, { saved });
       lastPage = page;
@@ -75,7 +87,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
     log(`\n## ${profile} (${device.defaultBrowserType}, ${device.viewport.width}x${device.viewport.height})\n`);
     let checks;
     try {
-      checks = await recipe({ url, live, log, open, capture });
+      checks = await recipe({ url, live, profile, log, open, capture });
     } catch (error) {
       checks = [[`${feature} threw: ${error.message.split("\n")[0]}`, false]];
     }
@@ -90,6 +102,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
     }
     log(`- evidence: artifacts/verify/${pr}/${feature}-${slug}.png, ${feature}-${slug}.aria.txt`);
   } finally {
+    for (const context of persistent) await context.close().catch(() => {});
     await browser.close();
   }
 }
