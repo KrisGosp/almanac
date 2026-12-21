@@ -19,8 +19,9 @@ npx playwright install chromium webkit
 | `npm test` | Vitest, including the layer-boundary test |
 | `npm run e2e` | Playwright in four profiles (Desktop Chrome, Pixel 7, Desktop Safari, iPhone 14) against `next build && next start` on port 3417. Fails if the port is taken. |
 | `npm run verify` | `eslint .`, `tsc --noEmit`, `npm test`, `npm run build`, `npm run e2e` |
+| `npm run verify:live -- <url>` | `scripts/verify-live.mjs` against a deployed page with the real clock and APIs, in Chromium and WebKit. Exits 1 if any check fails. Screenshots go to `artifacts/verify-live/`. |
 
-`tests/e2e/perf.spec.ts` sums the gzipped script bytes that `/` loads in Desktop Chrome and fails above 190,000. To compare a branch with `main`, measure `main` first and pass its total, for example `PERF_MAIN_BYTES=136439 npm run e2e`. The spec then also fails above that total plus 25,000. It also loads `/` 5 times with the real clock and fails if the median time from navigation start to 7 visible day columns is above 1,000 ms.
+`tests/e2e/perf.spec.ts` sums the gzipped script bytes that `/` loads in Desktop Chrome and fails above 190,000. To compare a branch with `main`, measure `main` first and pass its total, for example `PERF_MAIN_BYTES=136439 npm run e2e`. The spec then also fails above that total plus 25,000. It also loads `/` 5 times with the real clock and fails if the median time from navigation start to 7 visible day columns is above 1,000 ms, or if any load asks Open-Meteo more than once. Both tests route `https://api.open-meteo.com/**` to `fixtures/open-meteo/2026-12-21.json`, so they never call the real API, and they use no mocked clock because that would fake `performance.now`.
 
 ## Layout
 
