@@ -544,37 +544,37 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR5 merged.
+- [x] PR5 merged.
 
 **Files**
 
-- [ ] `src/domain/focus.ts`
-- [ ] `src/ui/focus/FocusView.tsx`, `src/ui/focus/FocusPanel.tsx`, `src/ui/focus/useTimer.ts`
-- [ ] `tests/focus.test.ts`, `tests/e2e/focus.spec.ts`
-- [ ] `.claude/skills/verify-almanac/` (`features/focus.md`, `scripts/drives/focus.mjs`)
+- [x] `src/domain/focus.ts`
+- [x] `src/ui/focus/FocusView.tsx`, `src/ui/focus/FocusPanel.tsx`, `src/ui/focus/useTimer.ts`
+- [x] `tests/focus.test.ts`, `tests/e2e/focus.spec.ts`
+- [x] `.claude/skills/verify-almanac/` (`features/focus.md`, `scripts/drives/focus.mjs`)
 
 **Change**
 
-- [ ] Add the Focus view and the Plan Focus panel per [Behavior rules](#behavior-rules).
+- [x] Add the Focus view and the Plan Focus panel per [Behavior rules](#behavior-rules).
 
 **Result**
 
-- [ ] You can run a 25-minute timer for a task, pause it, reset it, and finish the task, and the view counts today's sessions.
+- [x] You can run a 25-minute timer for a task, pause it, reset it, and finish the task, and the view counts today's sessions.
 
 **Unit**
 
-- [ ] `tests/focus.test.ts`: Start at 0, pause at 10 minutes, wait 1 hour, start again, check at 5 more minutes. Pass when remaining is 10 minutes. Serialize the running state, parse it back, and check 3 minutes later. Pass when remaining is 7 minutes. Completion at 25 minutes records one session of 25 minutes with the right `endedAtMs`, and applying completion twice still gives one session. Finish at 12 minutes 40 seconds records 12 minutes and ticks the task. Finish at 30 seconds records nothing and ticks the task. Reset records nothing. A session that ends at 23:50 on 20 December counts for 20 December, not 21.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/focus.test.ts`: Start at 0, pause at 10 minutes, wait 1 hour, start again, check at 5 more minutes. Pass when remaining is 10 minutes. Serialize the running state, parse it back, and check 3 minutes later. Pass when remaining is 7 minutes. Completion at 25 minutes records one session of 25 minutes with the right `endedAtMs`, and applying completion twice still gives one session. Finish at 12 minutes 40 seconds records 12 minutes and ticks the task. Finish at 30 seconds records nothing and ticks the task. Reset records nothing. A session that ends at 23:50 on 20 December counts for 20 December, not 21.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles, mocked clock)
 
-- [ ] Scenario `christmas-week` with a task `Send Christmas cards`. Focus view, choose it, `Start`. Fast-forward 6:18. Pass when the timer reads `18:42`. `Pause`, fast-forward 10:00. Pass when it still reads `18:42`.
-- [ ] `Start`, fast-forward 2:00, reload. Pass when the timer reads `16:42` and runs.
-- [ ] Hide the page (emulate `visibilitychange` to hidden), fast-forward 20:00, show it. Pass when the timer is idle at `25:00` and the summary reads `1 session today, 25 min`.
-- [ ] `Start`, fast-forward 3:00, `Reset`. Pass when the timer reads `25:00` and the summary is unchanged.
-- [ ] `Start`, fast-forward 12:40, `Finish task`. Pass when the task is ticked in the Plan view and the summary reads `2 sessions today, 37 min`.
-- [ ] Plan view. Pass when the Focus panel shows the same timer and summary as the Focus view, and `Start` there starts it.
-- [ ] Delete the chosen task while the timer runs. Pass when the timer goes idle with no task and no session is added.
+- [x] Scenario `christmas-week` with a task `Send Christmas cards`. Focus view, choose it, `Start`. Fast-forward 6:18. Pass when the timer reads `18:42`. `Pause`, fast-forward 10:00. Pass when it still reads `18:42`.
+- [x] `Start`, fast-forward 2:00, reload. Pass when the timer reads `16:42` and runs.
+- [x] Hide the page (emulate `visibilitychange` to hidden), fast-forward 20:00, show it. Pass when the timer is idle at `25:00` and the summary reads `1 session today, 25 min`.
+- [x] `Start`, fast-forward 3:00, `Reset`. Pass when the timer reads `25:00` and the summary is unchanged.
+- [x] `Start`, fast-forward 12:40, `Finish task`. Pass when the task is ticked in the Plan view and the summary reads `2 sessions today, 37 min`.
+- [x] Plan view. Pass when the Focus panel shows the same timer and summary as the Focus view, and `Start` there starts it.
+- [x] Delete the chosen task while the timer runs. Pass when the timer goes idle with no task and no session is added.
 
 **Live** (after merge, against the live URL)
 
@@ -582,8 +582,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: largest gap between the shown time and `25:00` minus the real elapsed time, sampled every second for 60 seconds with the real clock in Desktop Chrome. Baseline: `main` has no timer, so record the first number. Fail above 1 second.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: largest gap between the shown time and `25:00` minus the real elapsed time, sampled every second for 60 seconds with the real clock in Desktop Chrome. Baseline: `main` has no timer, so record the first number. Fail above 1 second.
 
 ## PR8: quote of the day
 
