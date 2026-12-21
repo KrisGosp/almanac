@@ -502,34 +502,34 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR5 merged.
+- [x] PR5 merged.
 
 **Files**
 
-- [ ] `src/domain/habits.ts`
-- [ ] `src/ui/habits/HabitsView.tsx`, `src/ui/habits/HabitsPanel.tsx`, `src/ui/habits/HabitGrid.tsx`
-- [ ] `tests/habits.test.ts`, `tests/e2e/habits.spec.ts`
-- [ ] `.claude/skills/verify-almanac/` (`features/habits.md`, `scripts/drives/habits.mjs`)
+- [x] `src/domain/habits.ts`
+- [x] `src/ui/habits/HabitsView.tsx`, `src/ui/habits/HabitsPanel.tsx`, `src/ui/habits/HabitGrid.tsx`
+- [x] `tests/habits.test.ts`, `tests/e2e/habits.spec.ts`
+- [x] `.claude/skills/verify-almanac/` (`features/habits.md`, `scripts/drives/habits.mjs`)
 
 **Change**
 
-- [ ] Add the Habits view and the Plan Habits panel per [Behavior rules](#behavior-rules).
+- [x] Add the Habits view and the Plan Habits panel per [Behavior rules](#behavior-rules).
 
 **Result**
 
-- [ ] You can add and delete a habit, tick any of the last 28 days, and see the streak.
+- [x] You can add and delete a habit, tick any of the last 28 days, and see the streak.
 
 **Unit**
 
-- [ ] `tests/habits.test.ts`: with today `2026-12-21`, done days `19, 20, 21` give 3. Done days `19, 20` give 2. Done days `18, 19` give 0. No done days give 0. A streak that crosses a month end counts every day. Toggling a day twice leaves `doneDays` as it was.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/habits.test.ts`: with today `2026-12-21`, done days `19, 20, 21` give 3. Done days `19, 20` give 2. Done days `18, 19` give 0. No done days give 0. A streak that crosses a month end counts every day. Toggling a day twice leaves `doneDays` as it was.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`, Habits view. Add `Run`. Tick 19, 20, and 21 December. Pass when the streak reads `3 day streak` and the three cells have `aria-pressed="true"`.
-- [ ] Untick 21 December. Pass when the streak reads `2 day streak`. Reload. Pass when the grid and the streak are unchanged.
-- [ ] Plan view. Pass when the panel heading reads `Habits, last four weeks`, the grid matches the Habits view, and ticking a cell there updates the Habits view.
-- [ ] Delete `Run`. Pass when it is gone from both views and from the stored data.
+- [x] Scenario `christmas-week`, Habits view. Add `Run`. Tick 19, 20, and 21 December. Pass when the streak reads `3 day streak` and the three cells have `aria-pressed="true"`.
+- [x] Untick 21 December. Pass when the streak reads `2 day streak`. Reload. Pass when the grid and the streak are unchanged.
+- [x] Plan view. Pass when the panel heading reads `Habits, last four weeks`, the grid matches the Habits view, and ticking a cell there updates the Habits view.
+- [x] Delete `Run`. Pass when it is gone from both views and from the stored data.
 
 **Live** (after merge, against the live URL)
 
@@ -537,8 +537,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: time from a cell click until its `aria-pressed` changes, with 10 habits preset, over 20 clicks. Baseline: `main` has no grid, so record the first number. Fail if any click exceeds 100 ms.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: time from a cell click until its `aria-pressed` changes, with 10 habits preset, over 20 clicks. Baseline: `main` has no grid, so record the first number. Fail if any click exceeds 100 ms.
 
 ## PR7: focus timer
 
