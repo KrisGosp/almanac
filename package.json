@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build && npm run e2e",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
     "next": "16.5.2",

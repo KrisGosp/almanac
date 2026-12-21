@@ -65,6 +65,26 @@ A recipe is `scripts/drives/<name>.mjs` with a default export `async (ctx) => ch
 
 To add a feature, write `features/<name>.md` (see [features/README.md](features/README.md)) and `scripts/drives/<name>.mjs`, then run Drive with `--feature <name>`. Use `/pstack:maintain-verification-skill` for this.
 
+## Live target
+
+```
+npm run verify:live -- <url>
+```
+
+- Opens `<url>/` in Chromium (Desktop Chrome, Pixel 7) and WebKit (Desktop Safari, iPhone 14) with the real clock and the real APIs. It routes nothing and imports nothing from `src/`.
+- Waits up to 20 s for the header weather to settle, then prints each observed value with `PASS` or `FAIL`. Today's checks: 7 columns in `This week`, a forecast line on every column, a header that matches `Sofia, <t>° and <condition>`, and no console or page errors. Later PRs append theirs to the `checks` list in `scripts/verify-live.mjs`.
+- Saves a desktop and a phone screenshot per engine to `artifacts/verify-live/` (git-ignored).
+- Ends with `RESULT PASS` and exit 0, or `RESULT FAIL` and exit 1. A missing or invalid URL exits 1 with the usage line.
+- To rehearse it before a deploy, run Launch, then `npm run verify:live -- http://127.0.0.1:3418`, then Cleanup. The page then calls the real Open-Meteo.
+
+After a merge, check the deploy before you trust the run, so it does not test an old deploy.
+
+```
+gh api repos/KrisGosp/almanac/commits/<merge sha>/status
+```
+
+Pass when `state` is `success` for the Vercel deploy. Then run `npm run verify:live -- <production url>` and quote its observed lines. `drive.mjs --pr <label> --feature <name> --url <url>` does the per-feature version.
+
 ## Evidence
 
 Drive writes to `artifacts/verify/<pr>/`:

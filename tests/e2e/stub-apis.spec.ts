@@ -6,11 +6,13 @@ test("console errors skip only the API requests a scenario fails on purpose", as
   const errors = consoleErrors(page);
   await stubApis(page, "christmas-week", { openMeteo: "fail" });
   await page.goto("/");
+  await expect(page.getByRole("status")).toHaveText("Forecast unavailable");
 
-  const failedLoad = page.waitForEvent("console", (message) => message.type() === "error");
-  const status = await page.evaluate(() => fetch("https://api.open-meteo.com/v1/forecast").then((response) => response.status));
+  const probe = "https://api.open-meteo.com/v1/forecast";
+  const failedLoad = page.waitForEvent("console", (message) => message.type() === "error" && message.location().url === probe);
+  const status = await page.evaluate((url) => fetch(url).then((response) => response.status), probe);
   expect(status).toBe(500);
-  expect((await failedLoad).location().url).toBe("https://api.open-meteo.com/v1/forecast");
+  expect((await failedLoad).location().url).toBe(probe);
   expect(errors).toEqual([]);
 
   await page.evaluate(() => fetch("https://example.com/").catch(() => undefined));
