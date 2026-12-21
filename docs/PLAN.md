@@ -412,33 +412,33 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR3 merged.
+- [x] PR3 merged.
 
 **Files**
 
-- [ ] `src/domain/holidays.ts`, `src/ui/useHolidays.ts`, `src/ui/plan/DayColumn.tsx`, `src/ui/plan/PlanView.tsx`
-- [ ] `fixtures/nager/2026.json`, `fixtures/nager/2027.json`, `fixtures/scenarios.json`
-- [ ] `tests/holidays.test.ts`, `tests/e2e/holidays.spec.ts`, `scripts/verify-live.mjs`
-- [ ] `.claude/skills/verify-almanac/` (`features/holidays.md`, `scripts/drives/holidays.mjs`)
+- [x] `src/domain/holidays.ts`, `src/ui/useHolidays.ts`, `src/ui/plan/DayColumn.tsx`, `src/ui/plan/PlanView.tsx`
+- [x] `fixtures/nager/2026.json`, `fixtures/nager/2027.json`, `fixtures/scenarios.json`
+- [x] `tests/holidays.test.ts`, `tests/e2e/holidays.spec.ts`, `scripts/verify-live.mjs`
+- [x] `.claude/skills/verify-almanac/` (`features/holidays.md`, `scripts/drives/holidays.mjs`)
 
 **Change**
 
-- [ ] Fetch Nager.Date for each year the week touches and label each holiday on its day per [Behavior rules](#behavior-rules). Extend `verify:live` with the holiday check.
+- [x] Fetch Nager.Date for each year the week touches and label each holiday on its day per [Behavior rules](#behavior-rules). Extend `verify:live` with the holiday check.
 
 **Result**
 
-- [ ] Christmas week shows `Christmas Eve`, `Christmas Day`, and `Second day of Christmas` on their columns.
+- [x] Christmas week shows `Christmas Eve`, `Christmas Day`, and `Second day of Christmas` on their columns.
 
 **Unit**
 
-- [ ] `tests/holidays.test.ts`: `yearsOf` gives `[2026]` for the week of 21 December 2026 and `[2026, 2027]` for the week of 26 December 2026. With both fixtures, the week of 26 December 2026 gives `Second day of Christmas` on 26 December and `New Year's Day` on 1 January 2027. `holidayNames` gives two names for `2027-05-01`. `parseHolidays` rejects a body that is not an array.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/holidays.test.ts`: `yearsOf` gives `[2026]` for the week of 21 December 2026 and `[2026, 2027]` for the week of 26 December 2026. With both fixtures, the week of 26 December 2026 gives `Second day of Christmas` on 26 December and `New Year's Day` on 1 January 2027. `holidayNames` gives two names for `2027-05-01`. `parseHolidays` rejects a body that is not an array.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`. Pass when exactly three labels show, on Thu 24, Fri 25, and Sat 26, with the Nager names.
-- [ ] Scenario `new-year-week`. Pass when `Second day of Christmas` shows on 26 and `New Year's Day` shows on 1, and the page made one request for 2026 and one for 2027.
-- [ ] Holidays `fail` for both years. Pass when no label shows and the forecast still shows.
+- [x] Scenario `christmas-week`. Pass when exactly three labels show, on Thu 24, Fri 25, and Sat 26, with the Nager names.
+- [x] Scenario `new-year-week`. Pass when `Second day of Christmas` shows on 26 and `New Year's Day` shows on 1, and the page made one request for 2026 and one for 2027.
+- [x] Holidays `fail` for both years. Pass when no label shows and the forecast still shows.
 
 **Live** (after merge, against the live URL)
 
@@ -447,8 +447,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: Nager.Date requests per load. Fail above the number of years in the week.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: Nager.Date requests per load. Fail above the number of years in the week.
 
 ## PR5: saved data and tasks
 

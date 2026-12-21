@@ -19,6 +19,22 @@ const headerWeather = /^Sofia, -?\d+° and (clear|cloudy|rain|snow)$/;
 
 const week = (page) => page.getByRole("list", { name: "This week" }).getByRole("listitem");
 
+const sofiaDay = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+const weekDays = () => Array.from({ length: 7 }, (_, i) => sofiaDay(Date.now() + i * 86_400_000));
+
+async function expectedHolidays(days) {
+  const years = [...new Set(days.map((day) => day.slice(0, 4)))];
+  const names = new Map(days.map((day) => [day, []]));
+  for (const year of years) {
+    const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/BG`, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error(`Nager.Date ${year} answered ${response.status}`);
+    for (const { date, name } of await response.json()) names.get(date)?.push(name);
+  }
+  return days.map((day) => names.get(day));
+}
+
+const shownHolidays = (page) => week(page).evaluateAll((items) => items.map((item) => [...item.querySelectorAll(".holiday")].map((label) => label.textContent)));
+
 const checks = [
   {
     name: "7 day columns in the list This week",
@@ -39,6 +55,20 @@ const checks = [
     async run(page) {
       const text = await page.getByRole("banner").getByText(/^Sofia/).first().innerText();
       return { ok: headerWeather.test(text), observed: text };
+    },
+  },
+  {
+    name: "every holiday of the week is labelled on its day (Nager.Date names)",
+    async run(page) {
+      const expected = await expectedHolidays(weekDays());
+      let shown = await shownHolidays(page);
+      for (let wait = 0; wait < 20 && JSON.stringify(shown) !== JSON.stringify(expected); wait++) {
+        await page.waitForTimeout(500);
+        shown = await shownHolidays(page);
+      }
+      const named = expected.flat().filter((name) => /^(Christmas Eve|Christmas Day|Second day of Christmas)$/.test(name));
+      if (named.length > 0) console.log(`    christmas holidays in this week: ${named.join(", ")}`);
+      return { ok: JSON.stringify(shown) === JSON.stringify(expected), observed: { expected, shown } };
     },
   },
 ];
