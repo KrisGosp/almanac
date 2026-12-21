@@ -4,6 +4,8 @@ import { gzipSync } from "node:zlib";
 import { devices, expect, test, type Page, type Response } from "@playwright/test";
 import { sofiaDate, weekFrom } from "../../src/domain/dates";
 import { yearsOf } from "../../src/domain/holidays";
+import { savedWith } from "../support/almanac";
+import { seedSaved } from "../support/stub-apis.mjs";
 
 const budget = 190_000;
 const allowedGrowth = 25_000;
@@ -88,4 +90,38 @@ test("7 day columns show within 1,000 ms of navigation start, median of 5 fresh 
   expect(median).toBeLessThanOrEqual(1000);
   expect(Math.max(...requestCounts)).toBeLessThanOrEqual(1);
   expect(Math.max(...nagerCounts)).toBeLessThanOrEqual(yearsInWeek);
+});
+
+test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of Enter", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
+  const today = sofiaDate(Date.now());
+  const week = weekFrom(today);
+  const saved = savedWith(Array.from({ length: 200 }, (_, index) => ({ title: `Saved task number ${index + 1}`, day: week[index % 7] })));
+  await stubForecast(page);
+  await stubNager(page);
+  await seedSaved(page, saved);
+  await page.goto("/");
+  const input = page.getByRole("textbox", { name: /^Add a task, / }).first();
+  await expect(page.getByRole("checkbox")).toHaveCount(200);
+
+  await page.evaluate(() => {
+    const w = window as unknown as { enterAt: number; shownAt: number[] };
+    w.shownAt = [];
+    addEventListener("keydown", (event) => event.key === "Enter" && (w.enterAt = performance.now()), true);
+    new MutationObserver(() => {
+      if (w.enterAt && document.querySelectorAll("input[type=checkbox]").length > 200 + w.shownAt.length) {
+        w.shownAt.push(performance.now() - w.enterAt);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  for (let add = 0; add < 20; add++) {
+    await input.fill(`Perf task ${add}`);
+    await input.press("Enter");
+    await expect(page.getByRole("checkbox")).toHaveCount(201 + add);
+  }
+  const times = await page.evaluate(() => (window as unknown as { shownAt: number[] }).shownAt);
+  expect(times).toHaveLength(20);
+  const rounded = times.map((time) => Math.round(time * 10) / 10);
+  console.log(`perf: 20 adds with 200 tasks, Enter to new task in column: ${rounded.join(", ")} ms, max ${Math.max(...rounded)} ms, limit 100`);
+  expect(Math.max(...times)).toBeLessThanOrEqual(100);
 });

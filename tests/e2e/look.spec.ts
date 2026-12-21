@@ -2,18 +2,25 @@ import { expect, test, type Page } from "@playwright/test";
 import { tabKey } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
+const presets = [undefined, "long-titles"] as const;
+
 let errors: string[];
-test.beforeEach(async ({ page }) => {
-  errors = consoleErrors(page);
-  await stubApis(page, "christmas-week");
-});
+let expectedTasks = 0;
 test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
+async function setup(page: Page, preset: string | undefined) {
+  errors = consoleErrors(page);
+  expectedTasks = preset === undefined ? 0 : 6;
+  await stubApis(page, "christmas-week", {}, { saved: preset });
+}
+
 async function forEachView(page: Page, check: () => Promise<void>) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(expectedTasks);
+  if (expectedTasks > 0) await expect(page.getByText("Carried over")).toHaveCount(1);
   const nav = page.getByRole("navigation", { name: "Views" });
   const views = await nav.getByRole("button").allInnerTexts();
   expect(views.length).toBeGreaterThan(0);
@@ -24,74 +31,94 @@ async function forEachView(page: Page, check: () => Promise<void>) {
   }
 }
 
-test("at 390 px wide nothing is cut off and every control scrolls into view", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: page.viewportSize()!.height });
-  await forEachView(page, async () => {
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    for (const control of await page.locator("button, input, select").all()) {
-      await control.scrollIntoViewIfNeeded();
-      const box = await control.boundingBox();
-      const label = await control.evaluate((element) => element.outerHTML.slice(0, 80));
-      expect(box, label).not.toBeNull();
-      expect(box!.width * box!.height, label).toBeGreaterThan(0);
-      expect(box!.x, label).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width, label).toBeLessThanOrEqual(390);
-    }
-  });
-});
+type Stop = {
+  label: string;
+  again: boolean;
+  outlineStyle: string;
+  outlineWidth: number;
+} | null;
 
-type Stop = { label: string; again: boolean; outlineStyle: string; outlineWidth: number } | null;
-
-test("Tab reaches every interactive element and each shows a focus ring of at least 2 px", async ({ page }) => {
-  await forEachView(page, async () => {
-    await page.evaluate(() => Object.assign(window, { tabStops: new Set<Element>() }));
-    await page.mouse.click(1, 1);
-    const stops: NonNullable<Stop>[] = [];
-    for (let presses = 0; presses < 200; presses++) {
-      await page.keyboard.press(tabKey(page));
-      const stop: Stop = await page.evaluate(() => {
-        const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
-        const element = document.activeElement;
-        if (!element || element === document.body) return null;
-        const again = seen.has(element);
-        seen.add(element);
-        const style = getComputedStyle(element);
-        return { label: element.outerHTML.slice(0, 80), again, outlineStyle: style.outlineStyle, outlineWidth: parseFloat(style.outlineWidth) };
-      });
-      if (stop?.again) break;
-      if (stop) stops.push(stop);
-    }
-    expect(stops.length).toBeGreaterThan(0);
-    expect(stops.filter((stop) => stop.outlineStyle === "none" || stop.outlineWidth < 2)).toEqual([]);
-
-    const missed = await page.evaluate(() => {
-      const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
-      return [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")]
-        .filter((element) => element.checkVisibility() && !(element as HTMLButtonElement).disabled && !seen.has(element))
-        .map((element) => element.outerHTML.slice(0, 80));
+for (const preset of presets) {
+  const name = preset ?? "no saved data";
+  test(`${name}: at 390 px wide nothing is cut off and every control scrolls into view`, async ({ page }) => {
+    await setup(page, preset);
+    await page.setViewportSize({
+      width: 390,
+      height: page.viewportSize()!.height,
     });
-    expect(missed).toEqual([]);
+    await forEachView(page, async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+      for (const control of await page.locator("button, input, select").all()) {
+        await control.scrollIntoViewIfNeeded();
+        const box = await control.boundingBox();
+        const label = await control.evaluate((element) => element.outerHTML.slice(0, 80));
+        expect(box, label).not.toBeNull();
+        expect(box!.width * box!.height, label).toBeGreaterThan(0);
+        expect(box!.x, label).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width, label).toBeLessThanOrEqual(390);
+      }
+    });
   });
-});
 
-test("with reduced motion nothing transitions or animates after an interaction", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await forEachView(page, async () => {
-    const moving = await page.evaluate(() =>
-      [...document.querySelectorAll("*")].flatMap((element) =>
-        [null, "::before", "::after"].flatMap((pseudo) => {
-          const style = getComputedStyle(element, pseudo);
-          const durations = `${style.transitionDuration}, ${style.animationDuration}`.split(",").map((value) => value.trim());
-          return durations.every((value) => value === "0s") ? [] : [`${element.tagName.toLowerCase()}${pseudo ?? ""} ${style.transitionDuration} / ${style.animationDuration}`];
-        }),
-      ),
-    );
-    expect(moving).toEqual([]);
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  test(`${name}: Tab reaches every interactive element and each shows a focus ring of at least 2 px`, async ({ page }) => {
+    await setup(page, preset);
+    await forEachView(page, async () => {
+      await page.evaluate(() => Object.assign(window, { tabStops: new Set<Element>() }));
+      await page.mouse.click(1, 1);
+      const stops: NonNullable<Stop>[] = [];
+      for (let presses = 0; presses < 200; presses++) {
+        await page.keyboard.press(tabKey(page));
+        const stop: Stop = await page.evaluate(() => {
+          const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
+          const element = document.activeElement;
+          if (!element || element === document.body) return null;
+          const again = seen.has(element);
+          seen.add(element);
+          const style = getComputedStyle(element);
+          return {
+            label: element.outerHTML.slice(0, 80),
+            again,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: parseFloat(style.outlineWidth),
+          };
+        });
+        if (stop?.again) break;
+        if (stop) stops.push(stop);
+      }
+      expect(stops.length).toBeGreaterThan(0);
+      expect(stops.filter((stop) => stop.outlineStyle === "none" || stop.outlineWidth < 2)).toEqual([]);
+
+      const missed = await page.evaluate(() => {
+        const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
+        return [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+          .filter((element) => element.checkVisibility() && !(element as HTMLButtonElement).disabled && !seen.has(element))
+          .map((element) => element.outerHTML.slice(0, 80));
+      });
+      expect(missed).toEqual([]);
+    });
   });
-});
+
+  test(`${name}: with reduced motion nothing transitions or animates after an interaction`, async ({ page }) => {
+    await setup(page, preset);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await forEachView(page, async () => {
+      const moving = await page.evaluate(() =>
+        [...document.querySelectorAll("*")].flatMap((element) =>
+          [null, "::before", "::after"].flatMap((pseudo) => {
+            const style = getComputedStyle(element, pseudo);
+            const durations = `${style.transitionDuration}, ${style.animationDuration}`.split(",").map((value) => value.trim());
+            return durations.every((value) => value === "0s") ? [] : [`${element.tagName.toLowerCase()}${pseudo ?? ""} ${style.transitionDuration} / ${style.animationDuration}`];
+          }),
+        ),
+      );
+      expect(moving).toEqual([]);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+  });
+}
 
 test("at 1280 px the page uses design A's background, fonts and Today outline", async ({ page }) => {
+  await setup(page, undefined);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -106,8 +133,14 @@ test("at 1280 px the page uses design A's background, fonts and Today outline", 
       background: getComputedStyle(document.body).backgroundColor,
       h1,
       body,
-      checks: { h1: document.fonts.check(`800 40px "${h1}"`), body: document.fonts.check(`15px "${body}"`) },
-      faces: [...document.fonts].map((face) => ({ family: unquote(face.family), status: face.status })),
+      checks: {
+        h1: document.fonts.check(`800 40px "${h1}"`),
+        body: document.fonts.check(`15px "${body}"`),
+      },
+      faces: [...document.fonts].map((face) => ({
+        family: unquote(face.family),
+        status: face.status,
+      })),
       today: getComputedStyle(document.querySelector('[aria-current="date"]')!).boxShadow,
     };
   });
@@ -118,6 +151,9 @@ test("at 1280 px the page uses design A's background, fonts and Today outline", 
   expect(tokens.body).toMatch(/^[\W_]*Instrument[\W_]+Sans(?![\W_]*Fallback)/);
   expect(tokens.checks).toEqual({ h1: true, body: true });
   expect(tokens.faces).toContainEqual({ family: tokens.h1, status: "loaded" });
-  expect(tokens.faces).toContainEqual({ family: tokens.body, status: "loaded" });
+  expect(tokens.faces).toContainEqual({
+    family: tokens.body,
+    status: "loaded",
+  });
   expect(tokens.today).toBe("rgb(27, 34, 53) 0px 0px 0px 2px inset");
 });

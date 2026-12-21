@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { dayParts, type SofiaDate } from "../../domain/dates";
+import type { ColumnTask } from "../../domain/tasks";
 import type { Condition, DayForecast } from "../../domain/weather";
+import { AddTask } from "./AddTask";
+import { canDropTask, droppedTaskId, TaskItem, type TaskActions } from "./TaskItem";
 
 const icons: Record<Condition, ReactNode> = {
   clear: (
@@ -14,12 +17,41 @@ const icons: Record<Condition, ReactNode> = {
   snow: <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />,
 };
 
-const words: Record<Condition, string> = { clear: "Clear", cloudy: "Cloudy", rain: "Rain", snow: "Snow" };
+const words: Record<Condition, string> = {
+  clear: "Clear",
+  cloudy: "Cloudy",
+  rain: "Rain",
+  snow: "Snow",
+};
 
-export function DayColumn({ day, isToday, forecast, holidays }: { day: SofiaDate; isToday: boolean; forecast: DayForecast | undefined; holidays: readonly string[] }) {
-  const { weekdayShort, date } = dayParts(day);
+type Props = {
+  day: SofiaDate;
+  today: SofiaDate;
+  week: readonly SofiaDate[];
+  forecast: DayForecast | undefined;
+  holidays: readonly string[];
+  tasks: readonly ColumnTask[];
+  actions: TaskActions;
+};
+
+export function DayColumn({ day, today, week, forecast, holidays, tasks, actions }: Props) {
+  const isToday = day === today;
+  const { weekday, weekdayShort, date, month } = dayParts(day);
   return (
-    <li className="day" aria-current={isToday ? "date" : undefined} data-condition={forecast?.condition}>
+    <li
+      className="day"
+      aria-current={isToday ? "date" : undefined}
+      data-condition={forecast?.condition}
+      onDragOver={(event) => {
+        if (canDropTask(event)) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        const id = droppedTaskId(event);
+        if (!id) return;
+        event.preventDefault();
+        actions.move(id, day);
+      }}
+    >
       <h2>
         {isToday && <span className="today">Today</span>}
         {isToday && " "}
@@ -38,6 +70,12 @@ export function DayColumn({ day, isToday, forecast, holidays }: { day: SofiaDate
           <span>{`${words[forecast.condition]}, ${Math.round(forecast.minC)}° to ${Math.round(forecast.maxC)}°`}</span>
         </p>
       )}
+      <ul className="tasks" aria-label={`Tasks, ${weekday} ${date} ${month}`}>
+        {tasks.map(({ task, carried }) => (
+          <TaskItem key={task.id} task={task} shownOn={day} carried={carried} today={today} week={week} actions={actions} />
+        ))}
+      </ul>
+      <AddTask day={day} label={`Add a task, ${weekday} ${date} ${month}`} onAdd={actions.add} />
     </li>
   );
 }

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const fixtures = new URL("../../fixtures/", import.meta.url);
-const scenarios = JSON.parse(readFileSync(new URL("scenarios.json", fixtures), "utf8"));
+const { saved: savedPresets, ...scenarios } = JSON.parse(readFileSync(new URL("scenarios.json", fixtures), "utf8"));
 const apiOfHost = { "api.open-meteo.com": "openMeteo", "date.nager.at": "nager", "dummyjson.com": "dummyjson" };
 const localHosts = new Set(["127.0.0.1", "localhost"]);
 const cors = { "access-control-allow-origin": "*" };
@@ -22,11 +22,33 @@ export function consoleErrors(page) {
   return state.errors;
 }
 
-export async function stubApis(page, scenarioName, overrides = {}) {
+function savedText(saved) {
+  if (typeof saved === "string") {
+    if (!savedPresets[saved]) throw new Error(`unknown saved preset ${saved}. Known: ${Object.keys(savedPresets).join(", ")}`);
+    return JSON.stringify(savedPresets[saved]);
+  }
+  return typeof saved.raw === "string" ? saved.raw : JSON.stringify(saved);
+}
+
+export async function seedSaved(page, saved) {
+  await page.addInitScript(
+    ({ key, marker, text }) => {
+      try {
+        if (localStorage.getItem(marker) !== null) return;
+        localStorage.setItem(marker, "1");
+        localStorage.setItem(key, text);
+      } catch {}
+    },
+    { key: "almanac", marker: "almanac.test-seeded", text: savedText(saved) },
+  );
+}
+
+export async function stubApis(page, scenarioName, overrides = {}, { saved } = {}) {
   const scenario = scenarios[scenarioName];
   if (!scenario) throw new Error(`unknown scenario ${scenarioName}. Known: ${Object.keys(scenarios).join(", ")}`);
   const responses = { ...scenario.apis, ...overrides };
   const state = stateOf(page);
+  if (saved !== undefined) await seedSaved(page, saved);
   await page.clock.install({ time: scenario.clock });
   await page.route(
     (url) => !localHosts.has(url.hostname),
