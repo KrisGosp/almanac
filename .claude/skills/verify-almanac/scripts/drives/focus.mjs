@@ -57,14 +57,16 @@ async function driveLocal(ctx) {
 
   await button(page, "Start").click();
   await page.clock.fastForward("02:00");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()));
   await page.reload();
   await hydrated(page);
   await nav(page, "Focus").click();
   await shows(page, "16:42");
   const running = (await look(page)).storedTimer;
+  await page.clock.resume();
   await page.clock.fastForward("00:05");
   await shows(page, "16:37");
-  seen = await log(page, "Start, fast-forward 2:00, reload, open the Focus view, fast-forward 5 s");
+  seen = await log(page, "Start, fast-forward 2:00, pause the mocked clock, reload, open the Focus view, resume the clock, fast-forward 5 s");
   checks.push(["reload: the timer read 16:42 and runs", seen.timer === "16:37" && running.kind === "running" && seen.buttons.includes("Pause")]);
 
   await setHidden(page, true);

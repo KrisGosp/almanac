@@ -51,11 +51,15 @@ test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete,
 
   await button(page, "Start").click();
   await page.clock.fastForward("02:00");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()));
   await page.reload();
   await hydrated(page);
   await tab(page, "Focus").click();
   await expect(timer(page)).toHaveText("16:42");
   await expect(button(page, "Pause")).toBeVisible();
+  await page.clock.resume();
+  await page.clock.fastForward("00:05");
+  await expect(timer(page)).toHaveText("16:37");
   const running = (await stored(page)).timer;
   expect(running.kind).toBe("running");
   if (running.kind !== "running") return;
