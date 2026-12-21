@@ -11,7 +11,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | ~15 min lead (commit times) + review | VERIFIED, merged |
 | PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | ~26 min lead (commit times) + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | ~16 min lead (loop log) + review | VERIFIED, merged; after-merge boxes open (no URL) |
-| PR4 | Holiday labels | 1.5 h | | |
+| PR4 | Holiday labels | 1.5 h | ~25 min lead (loop log, one resume) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR5 | Saved data and tasks | 4 h | | |
 | PR6 | Habits | 2 h | | |
 | PR7 | Focus timer | 3.5 h | | |
@@ -72,6 +72,10 @@ Found but not fixed. Revisit after the MVP.
 | PR3 review | `src/ui/global.css` and `README.md` changed outside PR3's file list without a reason in the report (second time; see PR2). | MINOR | Accepted. Became a PR4 condition. |
 | PR3 review | `useForecast` caches one promise per page life, so a failed or timed-out forecast never retries until reload. Fits 'once per load'. | MINOR | Log. |
 | PR3 review | Unmapped current weather code rejects the whole forecast (already logged in plan review r1); confirmed in code. | MINOR | Log. |
+| PR4 review | Drive recipe and e2e `fail`/`hang` cases use `christmas-week` (one year), so 'both years fail' is not exercised; reviewer's own new-year-week run passed. | MINOR | Log. |
+| PR4 review | Author's transcript was recorded at main's head, not the PR head; reviewer's rerun at be5f3d7 passed. | MINOR | Accepted. |
+| PR4 review | `perf.spec.ts` holiday-request metric uses the real clock and may undercount in a two-year week; report calls it 'mocked week'. | MINOR | Log. |
+| PR4 review | `DayColumn.tsx` uses `key={name}` for holiday labels; duplicates on one day would collide. | MINOR | Log. |
 
 ## Look at when done
 
@@ -102,3 +106,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-21: PR3 report review (fresh sonnet, reran every pre-merge box in a fresh worktree at 1613490, plus verify:live against the local build): VERIFIED, no BLOCKING findings, 3 minors added. Head 1613490, checked against main 9efeb25. Lead took ~16 min against a 2.5 h estimate.
 - 2026-12-21: PR3 merged (#3, merge commit 157da80); main unchanged since the verdict. Its two after-merge boxes stay open: still no Vercel deployment (commit status pending, 0 deployments), so no live URL.
 - 2026-12-21: PR4 handed out (auto run), with a new condition: report every file outside its file list with a reason (repeated issue from PR2, PR3).
+- 2026-12-21: PR4 report review (fresh opus, reran every pre-merge box at be5f3d7, plus verify:live and rollover): VERIFIED, no BLOCKING findings, 4 minors added. Head be5f3d7, checked against main 6cbde80. The lead was killed once (out of memory) and resumed in its worktree; ~25 min against a 1.5 h estimate.
+- 2026-12-21: PR4 merged (#4, merge commit fa0d38d); main unchanged since the verdict. Its two after-merge boxes stay open: still no Vercel deployment, no live URL.
+- 2026-12-21: PR5 handed out (auto run), with its PR5 condition (look.spec with long-title and carried-over preset). No user inputs needed.
