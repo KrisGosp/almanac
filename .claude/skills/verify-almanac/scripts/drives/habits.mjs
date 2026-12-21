@@ -1,5 +1,6 @@
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const nav = (page, view) => page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: view, exact: true });
+const hydrated = (page) => page.getByRole("heading", { level: 1, name: /^Week of / }).waitFor();
 const cell = (page, name, label) => page.getByRole("button", { name: `${name}, ${label}`, exact: true });
 
 async function look(page) {
@@ -22,6 +23,7 @@ async function driveLocal(ctx) {
   ctx.log("\n### add, tick, untick, reload, plan, delete (christmas-week)");
   const page = await ctx.open({ scenario: "christmas-week" });
   await page.goto(ctx.url + "/");
+  await hydrated(page);
   await nav(page, "Habits").click();
   await page.getByRole("heading", { level: 1, name: "Habits" }).waitFor();
   const input = page.getByRole("textbox", { name: "Add a habit" });
@@ -39,6 +41,7 @@ async function driveLocal(ctx) {
   checks.push(["untick: 2 day streak and cells 25, 26 pressed", same(seen.streaks, ["2 day streak"]) && same(seen.pressed, [25, 26])]);
 
   await page.reload();
+  await hydrated(page);
   await nav(page, "Habits").click();
   await page.getByText("2 day streak").waitFor();
   seen = await log(page, "reload, open the Habits view");
@@ -72,6 +75,7 @@ async function driveLive(ctx) {
   const page = await ctx.open();
   ctx.log(`- action: open ${ctx.url}/ with the real clock and APIs`);
   await page.goto(ctx.url + "/");
+  await hydrated(page);
   await nav(page, "Habits").click();
   const name = `Drive check ${Date.now()}`;
   const input = page.getByRole("textbox", { name: "Add a habit" });
@@ -82,6 +86,7 @@ async function driveLive(ctx) {
   await today.click();
   await page.getByText("1 day streak").first().waitFor();
   await page.reload();
+  await hydrated(page);
   await nav(page, "Habits").click();
   await page.getByText(name).waitFor();
   const seen = await page.evaluate((title) => {

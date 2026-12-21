@@ -14,11 +14,13 @@ const tab = (page: Page, view: "Plan" | "Habits") => page.getByRole("navigation"
 const cell = (page: Page, label: string) => page.getByRole("button", { name: `Run, ${label}`, exact: true });
 const cells = (page: Page) => page.getByRole("list", { name: "Habits" }).getByRole("listitem").first().locator("button.habit-cell");
 const pressed = (page: Page) => cells(page).evaluateAll((buttons) => buttons.map((button, index) => (button.getAttribute("aria-pressed") === "true" ? index : -1)).filter((index) => index >= 0));
+const hydrated = (page: Page) => expect(page.getByRole("heading", { level: 1, name: "Week of 21 December" })).toBeVisible();
 const storedHabits = async (page: Page) => (await stored(page)).habits.map(({ name, doneDays }) => ({ name, doneDays }));
 
 test("add, tick, untick, reload, plan panel and delete", async ({ page }) => {
   await stubApis(page, "christmas-week");
   await page.goto("/");
+  await hydrated(page);
   await tab(page, "Habits").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Habits");
   await expect(page.getByText("No habits yet.", { exact: true })).toBeVisible();
@@ -48,6 +50,7 @@ test("add, tick, untick, reload, plan panel and delete", async ({ page }) => {
   await expect(page.getByText("2 day streak")).toBeVisible();
 
   await page.reload();
+  await hydrated(page);
   await tab(page, "Habits").click();
   await expect(page.getByText("2 day streak")).toBeVisible();
   expect(await pressed(page)).toEqual([25, 26]);
@@ -77,6 +80,7 @@ test("add, tick, untick, reload, plan panel and delete", async ({ page }) => {
 test("the Add button adds a habit", async ({ page }) => {
   await stubApis(page, "christmas-week");
   await page.goto("/");
+  await hydrated(page);
   await tab(page, "Habits").click();
   await page.getByRole("textbox", { name: "Add a habit" }).fill("  Read  ");
   await page.getByRole("button", { name: "Add", exact: true }).click();
