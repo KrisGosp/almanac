@@ -19,7 +19,6 @@ const headerWeather = /^Sofia, -?\d+° and (clear|cloudy|rain|snow)$/;
 
 const week = (page) => page.getByRole("list", { name: "This week" }).getByRole("listitem");
 
-// Each check returns { ok, observed }. Later PRs append theirs here.
 const checks = [
   {
     name: "7 day columns in the list This week",
