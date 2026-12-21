@@ -12,7 +12,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | ~26 min lead (commit times) + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | ~16 min lead (loop log) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR4 | Holiday labels | 1.5 h | ~25 min lead (loop log, one resume) + review | VERIFIED, merged; after-merge boxes open (no URL) |
-| PR5 | Saved data and tasks | 4 h | | |
+| PR5 | Saved data and tasks | 4 h | ~14 min lead (loop log, commit times) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR6 | Habits | 2 h | | |
 | PR7 | Focus timer | 3.5 h | | |
 | PR8 | Quote of the day (after PR7 merges) | 2 h | | |
@@ -76,6 +76,9 @@ Found but not fixed. Revisit after the MVP.
 | PR4 review | Author's transcript was recorded at main's head, not the PR head; reviewer's rerun at be5f3d7 passed. | MINOR | Accepted. |
 | PR4 review | `perf.spec.ts` holiday-request metric uses the real clock and may undercount in a two-year week; report calls it 'mocked week'. | MINOR | Log. |
 | PR4 review | `DayColumn.tsx` uses `key={name}` for holiday labels; duplicates on one day would collide. | MINOR | Log. |
+| PR5 review | `change()` in `src/ui/useAlmanac.ts` backs up unreadable saved text and replaces it with `emptyData` even when the action changes nothing (for example an empty-title add). Nothing is lost (backup first). | MINOR | Log. Fix: after the backup, skip the write when `apply(current) === current`. |
+| PR5 review | Report's `main` byte figure is PR4's, not remeasured; the byte test still passes against its limit. | MINOR | Accepted. |
+| PR5 review | Drag is tested only in Desktop Chrome and Desktop Safari (as the plan asks); no touch drag on phones, the `Move to day` select covers it. | MINOR | Log. |
 
 ## Look at when done
 
@@ -85,6 +88,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 |----|---------|-----------------|
 | PR2 | Today's `Today` tag pushes `Mon 21` about 33 px below the other dates. Phone: two columns per row, tall empty columns, full-width Sunday (follows the design). The h1 wraps to two lines at 390 px. | look.spec.ts passes in four profiles: no overflow at 390 px, focus rings, reduced motion, tokens. |
 | PR3 | On a rain column, today's ink outline is faint against the slate fill. Rain fill `#6A7B93` with white text is about 4.3:1 (follows the design, just under AA for small text). | Reviewer looked at the forecast screenshot: matches design A; computed fills and white rain text checked in four profiles. |
+| PR5 | Tasks drag from the task text with no drag handle. The add field's label reads `Add a task, Tuesday 22 December`. Delete is a plain `Delete` button. | Reviewer ran the tasks drive in four profiles (51 checks); look.spec.ts passes with the long-titles preset (60+ and 90+ char titles, carried-over task). |
 
 ## Cut or deferred
 
@@ -109,3 +113,7 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-21: PR4 report review (fresh opus, reran every pre-merge box at be5f3d7, plus verify:live and rollover): VERIFIED, no BLOCKING findings, 4 minors added. Head be5f3d7, checked against main 6cbde80. The lead was killed once (out of memory) and resumed in its worktree; ~25 min against a 1.5 h estimate.
 - 2026-12-21: PR4 merged (#4, merge commit fa0d38d); main unchanged since the verdict. Its two after-merge boxes stay open: still no Vercel deployment, no live URL.
 - 2026-12-21: PR5 handed out (auto run), with its PR5 condition (look.spec with long-title and carried-over preset). No user inputs needed.
+- 2026-12-21: The 11:32 manager run failed (exit 1, usage limit) before reviewing PR5; this run picks it up.
+- 2026-12-21: PR5 report review (fresh sonnet, own worktree at dfbb1e8, reran `npm run verify` and the tasks drive in four profiles, perf alone): VERIFIED, no BLOCKING findings, 3 minors added. Head dfbb1e8, checked against main 242f64c. The lead took ~14 min against a 4 h estimate.
+- 2026-12-21: The lead had not pushed. Manager pushed `pr5-tasks`, opened #5 and merged it (merge commit 7ad7377); main unchanged since the verdict. Its two after-merge boxes stay open: still 0 deployments, no live URL.
+- 2026-12-21: PR6 handed out (auto run), with its look condition (10 long habits preset) and the file-list reporting rule.
