@@ -164,6 +164,38 @@ main {
   letter-spacing: -0.03em;
 }
 
+.forecast {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-weight: 500;
+}
+
+.day[data-condition="clear"] {
+  background: #f9de9b;
+}
+
+.day[data-condition="cloudy"] {
+  background: #d5dee9;
+}
+
+.day[data-condition="rain"] {
+  background: #6a7b93;
+  color: #fff;
+}
+
+.day[data-condition="rain"] .weekday {
+  color: #fff;
+}
+
+.day[data-condition="snow"] {
+  background-color: #edf3fa;
+  background-image: radial-gradient(#b9cbe2 1.5px, transparent 2px);
+  background-size: 14px 14px;
+}
+
 .panels {
   display: flex;
   flex-wrap: wrap;

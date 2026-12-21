@@ -1,3 +1,6 @@
+import type { Forecast } from "../domain/weather";
+import type { Remote } from "./remote";
+
 const views = [
   { id: "plan", label: "Plan" },
   { id: "habits", label: "Habits" },
@@ -6,7 +9,10 @@ const views = [
 
 export type View = (typeof views)[number]["id"];
 
-export function Header({ view, onView }: { view: View; onView: (view: View) => void }) {
+type HeaderProps = { view: View; onView: (view: View) => void; forecast: Remote<Forecast> };
+
+export function Header({ view, onView, forecast }: HeaderProps) {
+  const weather = forecast.status === "ok" ? `Sofia, ${Math.round(forecast.value.nowC)}° and ${forecast.value.nowCondition}` : "Sofia";
   return (
     <header className="header">
       <div className="brand">Almanac</div>
@@ -17,7 +23,7 @@ export function Header({ view, onView }: { view: View; onView: (view: View) => v
           </button>
         ))}
       </nav>
-      <div className="weather">Sofia</div>
+      <div className="weather">{weather}</div>
     </header>
   );
 }
