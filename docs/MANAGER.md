@@ -14,7 +14,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR4 | Holiday labels | 1.5 h | ~25 min lead (loop log, one resume) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR5 | Saved data and tasks | 4 h | ~14 min lead (loop log, commit times) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR6 | Habits | 2 h | ~18 min lead (loop log) + review | VERIFIED, merged; after-merge box open (no URL) |
-| PR7 | Focus timer | 3.5 h | | |
+| PR7 | Focus timer | 3.5 h | ~4 min resumed lead (loop log), first session not timed + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR8 | Quote of the day (after PR7 merges) | 2 h | | |
 | Total | | 20.5 h agent time, no deadline | | |
 
@@ -38,6 +38,10 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | PR7 | Repeated issue (PR5, PR6): the lead did not push its branch. Push the branch and open a PR to main when the bar passes; do not merge. |
 | PR7 | Lesson from PR6: a persistent browser profile must not be cleaned up with `rmSync` (Windows `EPERM`). Put it in `testInfo.outputPath(...)` or the drive's artifacts folder. |
 | PR7 | File-list rule (as PR4-PR6): list every file from `git diff --name-only main...HEAD` outside PR7's file list, with a one-line reason each. |
+| PR8 | Section 6 names the timer font, the accent and white cards, but no test checks them on the focus timer. Add one (in `focus.spec.ts` or the token test, with the `focus-running` preset) for both the Focus view and the Plan panel: the `role="timer"` element's first font family is Bricolage Grotesque, `.focus-bar-fill` is `rgb(244, 185, 66)`, the card is `rgb(255, 255, 255)`. (PR7 review 1.) |
+| PR8 | In `tests/focus.test.ts` add a session ending `2026-12-21T00:30:00+02:00` that counts for the 21st, so a UTC date would fail. (PR7 review 2.) |
+| PR8 | The quote drive saves a screenshot of the Focus view as well as the Plan and Habits views, in desktop and phone profiles. (PR7 review 5; the plan's last after-merge box needs all three views.) |
+| PR8 | Push the branch and open a PR to main; do not merge. No `rmSync` on persistent profiles. File-list rule as PR4-PR7. |
 | PR4 | Repeated issue (PR2, PR3): files changed outside the PR's file list without a reason. The report must list every file from `git diff --name-only main...HEAD` that is not in PR4's file list, with a one-line reason each. |
 | PR2-PR8 | After-merge boxes: if the live URL arrives after several PRs merged, run each open after-merge box against the latest `main` deploy. If `gh api .../commits/<sha>/status` shows no Vercel status, use the latest successful production deployment of `main` instead (`gh api repos/KrisGosp/almanac/deployments`). (Plan review minor 4.) |
 
@@ -84,6 +88,11 @@ Found but not fixed. Revisit after the MVP.
 | PR5 review | Drag is tested only in Desktop Chrome and Desktop Safari (as the plan asks); no touch drag on phones, the `Move to day` select covers it. | MINOR | Log. |
 | PR6 review | `.claude/skills/verify-almanac/scripts/drives/tasks.mjs` still cleans its persistent profile with `rmSync`, which failed with `EPERM` on Windows in `saved.spec.ts` (fixed there in PR6). | MINOR | Log; PR7 condition avoids the pattern. Fix later the same way. |
 | PR6 review | Lead's live drive ran at 83b7000, not head 351bf57 (docs only between them); reviewer's rerun at 351bf57 passed. | MINOR | Accepted. |
+| PR7 review | No test covers the section 6 design tokens on the timer, progress bar and focus cards. The reviewer changed the font and accent and all 64 look and focus tests still passed. The shipped rendering is correct. | MINOR (reviewer said BLOCKING) | PR8 condition. |
+| PR7 review | The 23:50 unit case is the same date in UTC, so it does not pin the Sofia date. Code is correct. | MINOR | PR8 condition. |
+| PR7 review | A task chosen but not started, then ticked in Plan, stays in the Focus picker with `Start` enabled until another task is chosen (`focusOf` in `src/domain/focus.ts`, `FocusView.tsx`). Rule 1 says the picker lists unfinished tasks. | MINOR | Log. Fix: read an idle timer on a done task as idle with no task. |
+| PR7 review | Keyboard focus drops to `body` after `Reset` (seen in Chromium); `Finish task` and `Choose a task` do not move focus either. | MINOR | Log. |
+| PR7 review | The focus drive's only screenshot shows the Plan view, not the Focus view. | MINOR | PR8 condition. |
 
 ## Look at when done
 
@@ -95,6 +104,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 | PR3 | On a rain column, today's ink outline is faint against the slate fill. Rain fill `#6A7B93` with white text is about 4.3:1 (follows the design, just under AA for small text). | Reviewer looked at the forecast screenshot: matches design A; computed fills and white rain text checked in four profiles. |
 | PR5 | Tasks drag from the task text with no drag handle. The add field's label reads `Add a task, Tuesday 22 December`. Delete is a plain `Delete` button. | Reviewer ran the tasks drive in four profiles (51 checks); look.spec.ts passes with the long-titles preset (60+ and 90+ char titles, carried-over task). |
 | PR6 | Habit cells show no visible date (position, today ring and the label orient you). Habit rows follow the design tokens; the design canvas was not readable from the lead's session. | Reviewer ran the habits drive in four profiles (28 checks); look.spec.ts passes with 10 long-named habits (up to 65 chars, one unbroken) in Plan and Habits views. |
+| PR7 | How the Focus view and the Plan Focus panel look: big timer, accent progress bar, pill buttons. | Reviewer viewed the Plan view and Focus view on desktop and iPhone 14: nothing cut off. look.spec.ts passes with a running timer in four profiles. |
 
 ## Cut or deferred
 
@@ -127,3 +137,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-21: The lead had not pushed again (second time). Manager pushed `pr6-habits`, opened #6 and merged it (merge commit 3f449b0); main unchanged since the verdict. Its after-merge box stays open: still 0 deployments, no live URL.
 - 2026-12-21: PR7 handed out (auto run), with its four PR7 conditions plus three new ones: push and open a PR (repeated issue), no `rmSync` on persistent profiles, and the file-list rule.
 - 2026-12-22: The PR7 lead stopped before finishing: `pr7-focus` is on origin at 5c6d99d (last commit marked UNFINISHED WORK), with no report and no PR. Not a fix round and not a stop: the user's 2026-12-21 session checked the branch on macOS (lint, typecheck, unit, e2e and focus drive passed) and wrote a resume prompt. PR7 handed out again (auto run) to resume that branch with that prompt; what is left is the stability run, `npm run verify` with main's bytes, the ticked boxes, the report and the PR. Those results are not yet reviewed by the manager.
+- 2026-12-22: PR7 report review (fresh sonnet, own worktree at 8ed87ed, reran `npm run verify`, the focus drive in four profiles, perf, main's bytes and every condition; all passed): VERIFIED, 5 minors added. Head 8ed87ed, checked against main c756ffa. The reviewer marked one finding BLOCKING (no test for the design tokens on the timer). The manager downgraded it: no box fails, nothing on the must-fix list ships, the rendering matches PROJECT.md, and the auto rules send an untested decision to the next PR as a condition.
+- 2026-12-22: PR7 merged (#7, merge commit d1c1249); main unchanged since the verdict. The remote branch is deleted; the local branch and worktree `../almanac-pr7` stay (they hold the lead's evidence). Its after-merge box stays open: still 0 deployments, no live URL.
+- 2026-12-22: PR8 handed out (auto run), the last MVP PR, with its PR8 conditions. After it merges, the open after-merge boxes of PR2-PR8 need the user to connect Vercel and give the live URL; the MVP is not done before they pass.
