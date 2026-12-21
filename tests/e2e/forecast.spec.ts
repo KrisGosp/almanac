@@ -80,6 +80,7 @@ test("new-year-week maps the forecast to columns by date", async ({ page }) => {
   await expect(header(page).getByText(/^Sofia/)).toHaveText("Sofia, 0° and cloudy");
   await expect(forecastLines(page)).toHaveCount(7);
   await expect(columns(page).first()).toHaveAttribute("data-condition", "rain");
+  await expect(columns(page).first().getByText("Today", { exact: true })).toHaveCSS("color", "rgb(27, 34, 53)");
   await expect(columns(page).last()).toHaveAttribute("data-condition", "cloudy");
 });
 

@@ -146,6 +146,7 @@ main {
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--accent);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 600;
 }
