@@ -26,7 +26,7 @@ function getServerSnapshot(): AlmanacData {
   return emptyData;
 }
 
-function change(apply: (data: AlmanacData) => AlmanacData) {
+export function change(apply: (data: AlmanacData) => AlmanacData) {
   const raw = readRaw();
   let current = emptyData;
   if (raw !== null) {
@@ -38,7 +38,7 @@ function change(apply: (data: AlmanacData) => AlmanacData) {
   for (const listener of listeners) listener();
 }
 
-const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}` as TaskId;
+export const newId = <T extends string>() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}` as T;
 
 export const actions = {
   add: (title: string, day: SofiaDate) => change((data) => addTask(data, title, day, newId())),

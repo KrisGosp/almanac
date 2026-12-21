@@ -80,6 +80,103 @@
         "taskId": null
       },
       "sessions": []
+    },
+    "long-habits": {
+      "version": 1,
+      "tasks": [],
+      "habits": [
+        {
+          "id": "habit-0",
+          "name": "Run five kilometres before breakfast every day",
+          "doneDays": [
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "habit-1",
+          "name": "Read thirty pages of a paper book at night",
+          "doneDays": [
+            "2026-11-01",
+            "2026-12-20",
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "habit-2",
+          "name": "Stretch for ten minutes after getting up",
+          "doneDays": [
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
+          ]
+        },
+        {
+          "id": "habit-3",
+          "name": "Practise the guitar scales and one full song",
+          "doneDays": []
+        },
+        {
+          "id": "habit-4",
+          "name": "Write three pages in the morning journal",
+          "doneDays": [
+            "2026-11-24",
+            "2026-12-01",
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "habit-5",
+          "name": "Drink two litres of water through the day",
+          "doneDays": [
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-12",
+            "2026-12-20"
+          ]
+        },
+        {
+          "id": "habit-6",
+          "name": "Call a friend or a family member to catch up",
+          "doneDays": [
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "habit-7",
+          "name": "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit",
+          "doneDays": [
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "habit-8",
+          "name": "Cook a proper dinner at home instead of ordering",
+          "doneDays": [
+            "2026-12-05",
+            "2026-12-20"
+          ]
+        },
+        {
+          "id": "habit-9",
+          "name": "Walk to the market and carry the shopping home",
+          "doneDays": [
+            "2026-11-30",
+            "2026-12-14",
+            "2026-12-15"
+          ]
+        }
+      ],
+      "timer": {
+        "kind": "idle",
+        "taskId": null
+      },
+      "sessions": []
     }
   }
 }
