@@ -10,7 +10,7 @@ Estimates are the manager's own, with 20-30% buffer.
 |----|------|------------------------|--------|---------|
 | PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | ~15 min lead (commit times) + review | VERIFIED, merged |
 | PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | ~26 min lead (commit times) + review | VERIFIED, merged; after-merge box open (no URL) |
-| PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | | |
+| PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | ~16 min lead (loop log) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR4 | Holiday labels | 1.5 h | | |
 | PR5 | Saved data and tasks | 4 h | | |
 | PR6 | Habits | 2 h | | |
@@ -35,6 +35,7 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | PR7 | The Live boxes run as one continuous drive in the order written, in one context per profile. The display rounds remaining time up to the second, so `18:42` holds under clock jitter. The unit test that serializes a running state starts it at 15 minutes elapsed. (Plan review r2 minors 3, 4.) |
 | PR8 | Hand out PR8 only after PR7 is merged, not beside it. Its boxes need the timer (all APIs fail/hang: timer works) and the Focus view (drive every feature). Its branch starts from a `main` that has PR6 and PR7. (Plan review B2.) |
 | PR8 | The all-APIs `hang` box also checks that no holiday label and no quote line show. (Plan review r2 minor 7.) |
+| PR4 | Repeated issue (PR2, PR3): files changed outside the PR's file list without a reason. The report must list every file from `git diff --name-only main...HEAD` that is not in PR4's file list, with a one-line reason each. |
 | PR2-PR8 | After-merge boxes: if the live URL arrives after several PRs merged, run each open after-merge box against the latest `main` deploy. If `gh api .../commits/<sha>/status` shows no Vercel status, use the latest successful production deployment of `main` instead (`gh api repos/KrisGosp/almanac/deployments`). (Plan review minor 4.) |
 
 ## For the plan review
@@ -68,6 +69,9 @@ Found but not fixed. Revisit after the MVP.
 | PR2 review | Files outside PR2's list changed without a reason in the report: `README.md` and `tests/e2e/smoke.spec.ts` (others are explained). | MINOR | Accepted. |
 | PR2 review | PLAN.md's christmas-week box says `Today 21`; the shipped heading is `Today Mon 21`, as the PR2 condition requires. | MINOR | Accepted; condition governs. |
 | PR2 review | WebKit keyboard walk uses `Alt+Tab` on macOS and `Tab` elsewhere (`tests/support/keyboard.mjs`). Passes on both Windows and macOS. | MINOR | Log. |
+| PR3 review | `src/ui/global.css` and `README.md` changed outside PR3's file list without a reason in the report (second time; see PR2). | MINOR | Accepted. Became a PR4 condition. |
+| PR3 review | `useForecast` caches one promise per page life, so a failed or timed-out forecast never retries until reload. Fits 'once per load'. | MINOR | Log. |
+| PR3 review | Unmapped current weather code rejects the whole forecast (already logged in plan review r1); confirmed in code. | MINOR | Log. |
 
 ## Look at when done
 
@@ -76,6 +80,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 | PR | Look at | Already checked |
 |----|---------|-----------------|
 | PR2 | Today's `Today` tag pushes `Mon 21` about 33 px below the other dates. Phone: two columns per row, tall empty columns, full-width Sunday (follows the design). The h1 wraps to two lines at 390 px. | look.spec.ts passes in four profiles: no overflow at 390 px, focus rings, reduced motion, tokens. |
+| PR3 | On a rain column, today's ink outline is faint against the slate fill. Rain fill `#6A7B93` with white text is about 4.3:1 (follows the design, just under AA for small text). | Reviewer looked at the forecast screenshot: matches design A; computed fills and white rain text checked in four profiles. |
 
 ## Cut or deferred
 
@@ -94,3 +99,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-21: PR2 report review (fresh sonnet, reran every box on Windows at 13886df): VERIFIED, no BLOCKING findings, 3 minors added. Head 13886df, checked against main 616b5f9. Lead took ~26 min against a 2.5 h estimate.
 - 2026-12-21: PR2 merged (#2, merge commit 89934f3); main unchanged since the verdict. Its after-merge box stays open: still no Vercel deployment, so no live URL (the PR2-PR8 condition covers a late URL; the MVP is not done until it runs).
 - 2026-12-21: PR3 handed out (auto run). No PR3 conditions besides the PR2-PR8 after-merge rule.
+- 2026-12-21: PR3 report review (fresh sonnet, reran every pre-merge box in a fresh worktree at 1613490, plus verify:live against the local build): VERIFIED, no BLOCKING findings, 3 minors added. Head 1613490, checked against main 9efeb25. Lead took ~16 min against a 2.5 h estimate.
+- 2026-12-21: PR3 merged (#3, merge commit 157da80); main unchanged since the verdict. Its two after-merge boxes stay open: still no Vercel deployment (commit status pending, 0 deployments), so no live URL.
+- 2026-12-21: PR4 handed out (auto run), with a new condition: report every file outside its file list with a reason (repeated issue from PR2, PR3).
