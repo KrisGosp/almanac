@@ -9,7 +9,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
 | PR1 | Foundation: layers, lint boundaries, tests, `npm run verify`, `verify-almanac` skill | 2.5 h | ~15 min lead (commit times) + review | VERIFIED, merged |
-| PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | | |
+| PR2 | The week: shell, three views, 7 dated columns, Today, look checks | 2.5 h | ~26 min lead (commit times) + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | | |
 | PR4 | Holiday labels | 1.5 h | | |
 | PR5 | Saved data and tasks | 4 h | | |
@@ -65,6 +65,9 @@ Found but not fixed. Revisit after the MVP.
 | PR1 review | `src/app/icon.svg` is not in PR1's file list and the report doesn't mention it (it prevents a `/favicon.ico` 404 console error, explained in `features/page.md`). | MINOR | Accepted. |
 | PR1 review | `tests/architecture.test.ts` creates `src/**/__probe_<pid>` folders and removes them only in `afterAll`. If Vitest is killed partway through, the folders stay behind and break lint, tsc and the build. | MINOR | Log. Fix: sweep stale probe folders in `beforeAll` or ignore them in lint. |
 | PR1 review | `document`, `navigator` and `sessionStorage` are banned in `domain` but have no probe in the architecture test. | MINOR | Log. |
+| PR2 review | Files outside PR2's list changed without a reason in the report: `README.md` and `tests/e2e/smoke.spec.ts` (others are explained). | MINOR | Accepted. |
+| PR2 review | PLAN.md's christmas-week box says `Today 21`; the shipped heading is `Today Mon 21`, as the PR2 condition requires. | MINOR | Accepted; condition governs. |
+| PR2 review | WebKit keyboard walk uses `Alt+Tab` on macOS and `Tab` elsewhere (`tests/support/keyboard.mjs`). Passes on both Windows and macOS. | MINOR | Log. |
 
 ## Look at when done
 
@@ -72,7 +75,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 
 | PR | Look at | Already checked |
 |----|---------|-----------------|
-| | | |
+| PR2 | Today's `Today` tag pushes `Mon 21` about 33 px below the other dates. Phone: two columns per row, tall empty columns, full-width Sunday (follows the design). The h1 wraps to two lines at 390 px. | look.spec.ts passes in four profiles: no overflow at 390 px, focus rings, reduced motion, tokens. |
 
 ## Cut or deferred
 
@@ -88,3 +91,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-16: PR1 report review (fresh sonnet, reran every box on a973595 including a fresh clone): VERIFIED, no BLOCKING findings, 3 minors added to the issue list. Head a973595, checked against main fb17ec3. Lead took ~15 min against a 2.5 h estimate.
 - 2026-12-16: PR1 merged (#1, merge commit 1a0d9b4). It has no after-merge boxes. No Vercel deployment on main yet, so the URL is still needed before PR2's after-merge box can run (the PR2-PR8 condition covers a late URL).
 - 2026-12-16: PR2 handed out (auto run), with its 3 conditions.
+- 2026-12-21: PR2 report review (fresh sonnet, reran every box on Windows at 13886df): VERIFIED, no BLOCKING findings, 3 minors added. Head 13886df, checked against main 616b5f9. Lead took ~26 min against a 2.5 h estimate.
+- 2026-12-21: PR2 merged (#2, merge commit 89934f3); main unchanged since the verdict. Its after-merge box stays open: still no Vercel deployment, so no live URL (the PR2-PR8 condition covers a late URL; the MVP is not done until it runs).
+- 2026-12-21: PR3 handed out (auto run). No PR3 conditions besides the PR2-PR8 after-merge rule.
