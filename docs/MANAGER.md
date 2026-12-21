@@ -13,7 +13,7 @@ Estimates are the manager's own, with 20-30% buffer.
 | PR3 | Sofia forecast in header and columns, `verify:live` | 2.5 h | ~16 min lead (loop log) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR4 | Holiday labels | 1.5 h | ~25 min lead (loop log, one resume) + review | VERIFIED, merged; after-merge boxes open (no URL) |
 | PR5 | Saved data and tasks | 4 h | ~14 min lead (loop log, commit times) + review | VERIFIED, merged; after-merge boxes open (no URL) |
-| PR6 | Habits | 2 h | | |
+| PR6 | Habits | 2 h | ~18 min lead (loop log) + review | VERIFIED, merged; after-merge box open (no URL) |
 | PR7 | Focus timer | 3.5 h | | |
 | PR8 | Quote of the day (after PR7 merges) | 2 h | | |
 | Total | | 20.5 h agent time, no deadline | | |
@@ -35,6 +35,9 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | PR7 | The Live boxes run as one continuous drive in the order written, in one context per profile. The display rounds remaining time up to the second, so `18:42` holds under clock jitter. The unit test that serializes a running state starts it at 15 minutes elapsed. (Plan review r2 minors 3, 4.) |
 | PR8 | Hand out PR8 only after PR7 is merged, not beside it. Its boxes need the timer (all APIs fail/hang: timer works) and the Focus view (drive every feature). Its branch starts from a `main` that has PR6 and PR7. (Plan review B2.) |
 | PR8 | The all-APIs `hang` box also checks that no holiday label and no quote line show. (Plan review r2 minor 7.) |
+| PR7 | Repeated issue (PR5, PR6): the lead did not push its branch. Push the branch and open a PR to main when the bar passes; do not merge. |
+| PR7 | Lesson from PR6: a persistent browser profile must not be cleaned up with `rmSync` (Windows `EPERM`). Put it in `testInfo.outputPath(...)` or the drive's artifacts folder. |
+| PR7 | File-list rule (as PR4-PR6): list every file from `git diff --name-only main...HEAD` outside PR7's file list, with a one-line reason each. |
 | PR4 | Repeated issue (PR2, PR3): files changed outside the PR's file list without a reason. The report must list every file from `git diff --name-only main...HEAD` that is not in PR4's file list, with a one-line reason each. |
 | PR2-PR8 | After-merge boxes: if the live URL arrives after several PRs merged, run each open after-merge box against the latest `main` deploy. If `gh api .../commits/<sha>/status` shows no Vercel status, use the latest successful production deployment of `main` instead (`gh api repos/KrisGosp/almanac/deployments`). (Plan review minor 4.) |
 
@@ -79,6 +82,8 @@ Found but not fixed. Revisit after the MVP.
 | PR5 review | `change()` in `src/ui/useAlmanac.ts` backs up unreadable saved text and replaces it with `emptyData` even when the action changes nothing (for example an empty-title add). Nothing is lost (backup first). | MINOR | Log. Fix: after the backup, skip the write when `apply(current) === current`. |
 | PR5 review | Report's `main` byte figure is PR4's, not remeasured; the byte test still passes against its limit. | MINOR | Accepted. |
 | PR5 review | Drag is tested only in Desktop Chrome and Desktop Safari (as the plan asks); no touch drag on phones, the `Move to day` select covers it. | MINOR | Log. |
+| PR6 review | `.claude/skills/verify-almanac/scripts/drives/tasks.mjs` still cleans its persistent profile with `rmSync`, which failed with `EPERM` on Windows in `saved.spec.ts` (fixed there in PR6). | MINOR | Log; PR7 condition avoids the pattern. Fix later the same way. |
+| PR6 review | Lead's live drive ran at 83b7000, not head 351bf57 (docs only between them); reviewer's rerun at 351bf57 passed. | MINOR | Accepted. |
 
 ## Look at when done
 
@@ -89,6 +94,7 @@ Things a person should judge (how it looks and feels), with what the manager alr
 | PR2 | Today's `Today` tag pushes `Mon 21` about 33 px below the other dates. Phone: two columns per row, tall empty columns, full-width Sunday (follows the design). The h1 wraps to two lines at 390 px. | look.spec.ts passes in four profiles: no overflow at 390 px, focus rings, reduced motion, tokens. |
 | PR3 | On a rain column, today's ink outline is faint against the slate fill. Rain fill `#6A7B93` with white text is about 4.3:1 (follows the design, just under AA for small text). | Reviewer looked at the forecast screenshot: matches design A; computed fills and white rain text checked in four profiles. |
 | PR5 | Tasks drag from the task text with no drag handle. The add field's label reads `Add a task, Tuesday 22 December`. Delete is a plain `Delete` button. | Reviewer ran the tasks drive in four profiles (51 checks); look.spec.ts passes with the long-titles preset (60+ and 90+ char titles, carried-over task). |
+| PR6 | Habit cells show no visible date (position, today ring and the label orient you). Habit rows follow the design tokens; the design canvas was not readable from the lead's session. | Reviewer ran the habits drive in four profiles (28 checks); look.spec.ts passes with 10 long-named habits (up to 65 chars, one unbroken) in Plan and Habits views. |
 
 ## Cut or deferred
 
@@ -117,3 +123,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-21: PR5 report review (fresh sonnet, own worktree at dfbb1e8, reran `npm run verify` and the tasks drive in four profiles, perf alone): VERIFIED, no BLOCKING findings, 3 minors added. Head dfbb1e8, checked against main 242f64c. The lead took ~14 min against a 4 h estimate.
 - 2026-12-21: The lead had not pushed. Manager pushed `pr5-tasks`, opened #5 and merged it (merge commit 7ad7377); main unchanged since the verdict. Its two after-merge boxes stay open: still 0 deployments, no live URL.
 - 2026-12-21: PR6 handed out (auto run), with its look condition (10 long habits preset) and the file-list reporting rule.
+- 2026-12-21: PR6 report review (fresh sonnet, own worktree at 351bf57, reran `npm run verify`, the habits drive in four profiles, perf, look condition and file list): VERIFIED, no BLOCKING findings, 2 minors added. Head 351bf57, checked against main f2ba87b. The lead took ~18 min against a 2 h estimate.
+- 2026-12-21: The lead had not pushed again (second time). Manager pushed `pr6-habits`, opened #6 and merged it (merge commit 3f449b0); main unchanged since the verdict. Its after-merge box stays open: still 0 deployments, no live URL.
+- 2026-12-21: PR7 handed out (auto run), with its four PR7 conditions plus three new ones: push and open a PR (repeated issue), no `rmSync` on persistent profiles, and the file-list rule.
