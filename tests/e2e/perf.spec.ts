@@ -11,6 +11,7 @@ const budget = 190_000;
 const allowedGrowth = 25_000;
 const mainBytes = process.env.PERF_MAIN_BYTES;
 const forecastFixture = fileURLToPath(new URL("../../fixtures/open-meteo/2026-12-21.json", import.meta.url));
+const quotesFixture = fileURLToPath(new URL("../../fixtures/dummyjson/quotes.json", import.meta.url));
 
 async function stubNager(page: Page) {
   await page.route("https://date.nager.at/**", (route) => {
@@ -28,6 +29,12 @@ async function stubForecast(page: Page) {
   );
 }
 
+async function stubQuotes(page: Page, answer: "answered" | "held" = "answered") {
+  await page.route("https://dummyjson.com/**", (route) =>
+    answer === "held" ? undefined : route.fulfill({ path: quotesFixture, contentType: "application/json", headers: { "access-control-allow-origin": "*" } }),
+  );
+}
+
 test("the scripts / loads stay within the byte budget", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
   expect(mainBytes === undefined || /^\d+$/.test(mainBytes), `PERF_MAIN_BYTES must be a whole number, got ${mainBytes}`).toBe(true);
@@ -35,6 +42,7 @@ test("the scripts / loads stay within the byte budget", async ({ page }, testInf
 
   await stubForecast(page);
   await stubNager(page);
+  await stubQuotes(page);
   const scripts: Response[] = [];
   page.on("response", (response) => {
     if (response.request().resourceType() === "script") scripts.push(response);
@@ -49,48 +57,57 @@ test("the scripts / loads stay within the byte budget", async ({ page }, testInf
   expect(total).toBeLessThanOrEqual(limit);
 });
 
-test("7 day columns show within 1,000 ms of navigation start, median of 5 fresh loads", async ({ browser, baseURL }, testInfo) => {
-  test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
-  const times: number[] = [];
-  const requestCounts: number[] = [];
-  const nagerCounts: number[] = [];
-  const yearsInWeek = yearsOf(weekFrom(sofiaDate(Date.now()))).length;
-  for (let load = 0; load < 5; load++) {
-    const context = await browser.newContext({ ...devices["Desktop Chrome"], baseURL });
-    const page = await context.newPage();
-    await stubForecast(page);
-    await stubNager(page);
-    let requests = 0;
-    let nagerRequests = 0;
-    page.on("request", (request) => {
-      const host = new URL(request.url()).hostname;
-      if (host === "api.open-meteo.com") requests++;
-      if (host === "date.nager.at") nagerRequests++;
-    });
-    await page.goto("/", { waitUntil: "commit" });
-    const shown = await page.waitForFunction(
-      () => {
-        const week = document.querySelector('ol[aria-label="This week"]');
-        const visible = week ? [...week.querySelectorAll(":scope > li")].filter((column) => column.checkVisibility()) : [];
-        return visible.length === 7 && performance.now();
-      },
-      undefined,
-      { polling: "raf" },
-    );
-    times.push(Math.round((await shown.jsonValue()) as number));
-    await page.getByRole("list", { name: "This week" }).getByRole("listitem").first().getByRole("paragraph").waitFor();
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("date.nager.at")));
-    requestCounts.push(requests);
-    nagerCounts.push(nagerRequests);
-    await context.close();
-  }
-  const median = [...times].sort((a, b) => a - b)[2];
-  console.log(`perf: 7 columns visible at ${times.join(", ")} ms after navigation start, median ${median} ms, limit 1000; Open-Meteo requests per load ${requestCounts.join(", ")}, limit 1`);
-  console.log(`perf: Nager.Date requests per load ${nagerCounts.join(", ")}, limit ${yearsInWeek}`);
-  expect(median).toBeLessThanOrEqual(1000);
-  expect(Math.max(...requestCounts)).toBeLessThanOrEqual(1);
-  expect(Math.max(...nagerCounts)).toBeLessThanOrEqual(yearsInWeek);
-});
+for (const quotes of ["answered", "held"] as const) {
+  test(`7 day columns show within 1,000 ms of navigation start, median of 5 fresh loads, with the quote route ${quotes}`, async ({ browser, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
+    const times: number[] = [];
+    const requestCounts: number[] = [];
+    const nagerCounts: number[] = [];
+    const quoteCounts: number[] = [];
+    const yearsInWeek = yearsOf(weekFrom(sofiaDate(Date.now()))).length;
+    for (let load = 0; load < 5; load++) {
+      const context = await browser.newContext({ ...devices["Desktop Chrome"], baseURL });
+      const page = await context.newPage();
+      await stubForecast(page);
+      await stubNager(page);
+      await stubQuotes(page, quotes);
+      let requests = 0;
+      let nagerRequests = 0;
+      let quoteRequests = 0;
+      page.on("request", (request) => {
+        const host = new URL(request.url()).hostname;
+        if (host === "api.open-meteo.com") requests++;
+        if (host === "date.nager.at") nagerRequests++;
+        if (host === "dummyjson.com") quoteRequests++;
+      });
+      await page.goto("/", { waitUntil: "commit" });
+      const shown = await page.waitForFunction(
+        () => {
+          const week = document.querySelector('ol[aria-label="This week"]');
+          const visible = week ? [...week.querySelectorAll(":scope > li")].filter((column) => column.checkVisibility()) : [];
+          return visible.length === 7 && performance.now();
+        },
+        undefined,
+        { polling: "raf" },
+      );
+      times.push(Math.round((await shown.jsonValue()) as number));
+      await page.getByRole("list", { name: "This week" }).getByRole("listitem").first().getByRole("paragraph").waitFor();
+      await page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("date.nager.at")));
+      await expect(page.locator(".habits-quote")).toHaveCount(quotes === "answered" ? 1 : 0);
+      requestCounts.push(requests);
+      nagerCounts.push(nagerRequests);
+      quoteCounts.push(quoteRequests);
+      await context.close();
+    }
+    const median = [...times].sort((a, b) => a - b)[2];
+    console.log(`perf: quote route ${quotes}, 7 columns visible at ${times.join(", ")} ms after navigation start, median ${median} ms, limit 1000; Open-Meteo requests per load ${requestCounts.join(", ")}, limit 1`);
+    console.log(`perf: Nager.Date requests per load ${nagerCounts.join(", ")}, limit ${yearsInWeek}; quote requests per load ${quoteCounts.join(", ")}, limit 1`);
+    expect(median).toBeLessThanOrEqual(1000);
+    expect(Math.max(...requestCounts)).toBeLessThanOrEqual(1);
+    expect(Math.max(...nagerCounts)).toBeLessThanOrEqual(yearsInWeek);
+    expect(quoteCounts).toEqual([1, 1, 1, 1, 1]);
+  });
+}
 
 test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of Enter", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
@@ -99,6 +116,7 @@ test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of
   const saved = savedWith(Array.from({ length: 200 }, (_, index) => ({ title: `Saved task number ${index + 1}`, day: week[index % 7] })));
   await stubForecast(page);
   await stubNager(page);
+  await stubQuotes(page);
   await seedSaved(page, saved);
   await page.goto("/");
   const input = page.getByRole("textbox", { name: /^Add a task, / }).first();
@@ -132,6 +150,7 @@ test("with 10 habits saved, each of 20 cell clicks changes its aria-pressed with
   const saved = { ...savedWith([]), habits: Array.from({ length: 10 }, (_, index) => ({ id: `habit-${index}`, name: `Perf habit ${index + 1}`, doneDays: [] })) };
   await stubForecast(page);
   await stubNager(page);
+  await stubQuotes(page);
   await seedSaved(page, saved);
   await page.goto("/");
   const habits = page.getByRole("list", { name: "Habits" });
@@ -164,6 +183,7 @@ test("with the real clock, the shown time stays within 1 s of 25:00 minus the re
   const today = sofiaDate(Date.now());
   await stubForecast(page);
   await stubNager(page);
+  await stubQuotes(page);
   await seedSaved(page, savedWith([{ title: "Perf focus", day: today }]));
   await page.goto("/");
   await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Focus", exact: true }).click();

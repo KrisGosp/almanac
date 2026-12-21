@@ -589,34 +589,34 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR6 merged.
+- [x] PR6 merged.
 
 **Files**
 
-- [ ] `src/domain/quote.ts`, `src/ui/useQuote.ts`, `src/ui/habits/HabitsPanel.tsx`
-- [ ] `fixtures/dummyjson/quotes.json`, `fixtures/scenarios.json`
-- [ ] `tests/quote.test.ts`, `tests/e2e/quote.spec.ts`, `scripts/verify-live.mjs`
-- [ ] `.claude/skills/verify-almanac/` (`features/quote.md`, `scripts/drives/quote.mjs`)
+- [x] `src/domain/quote.ts`, `src/ui/useQuote.ts`, `src/ui/habits/HabitsPanel.tsx`
+- [x] `fixtures/dummyjson/quotes.json`, `fixtures/scenarios.json`
+- [x] `tests/quote.test.ts`, `tests/e2e/quote.spec.ts`, `scripts/verify-live.mjs`
+- [x] `.claude/skills/verify-almanac/` (`features/quote.md`, `scripts/drives/quote.mjs`)
 
 **Change**
 
-- [ ] Fetch the quotes once per load and show the day's quote in the Plan Habits panel header per [Behavior rules](#behavior-rules).
+- [x] Fetch the quotes once per load and show the day's quote in the Plan Habits panel header per [Behavior rules](#behavior-rules).
 
 **Result**
 
-- [ ] The Plan view shows a quote and its author that stay the same all day and change the next day.
+- [x] The Plan view shows a quote and its author that stay the same all day and change the next day.
 
 **Unit**
 
-- [ ] `tests/quote.test.ts`: with the 5-quote fixture, 09:00 and 23:59 Sofia on 21 December give the same quote, 00:00 on 22 December gives the next one, and the index wraps after 5 days. An empty list gives `undefined`. `parseQuotes` rejects a body with no `quotes` array.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/quote.test.ts`: with the 5-quote fixture, 09:00 and 23:59 Sofia on 21 December give the same quote, 00:00 on 22 December gives the next one, and the index wraps after 5 days. An empty list gives `undefined`. `parseQuotes` rejects a body with no `quotes` array.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`. Pass when the quote and author equal the fixture quote that `quoteOfDay` picks for `2026-12-21`.
-- [ ] Reload. Pass when the quote is unchanged. Scenario `before-midnight`, fast-forward 1 minute. Pass when the quote changes to the next fixture quote.
-- [ ] Quotes `fail`. Pass when no quote line shows and the habits panel still shows.
-- [ ] All three APIs `fail` together, then all three `hang`. Pass each time when tasks, habits, and the timer work, and the page shows 7 columns.
+- [x] Scenario `christmas-week`. Pass when the quote and author equal the fixture quote that `quoteOfDay` picks for `2026-12-21`.
+- [x] Reload. Pass when the quote is unchanged. Scenario `before-midnight`, fast-forward 1 minute. Pass when the quote changes to the next fixture quote.
+- [x] Quotes `fail`. Pass when no quote line shows and the habits panel still shows.
+- [x] All three APIs `fail` together, then all three `hang`. Pass each time when tasks, habits, and the timer work, and the page shows 7 columns.
 
 **Live** (after merge, against the live URL)
 
@@ -626,9 +626,9 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: gzipped bytes of the quote response per load. Baseline: 61,164 bytes, measured on 2026-12-16. Fail above 100,000 bytes or more than one request per load.
-- [ ] Rerun the PR2 column probe with the quote route held. Fail above 1,000 ms.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: gzipped bytes of the quote response per load. Baseline: 61,164 bytes, measured on 2026-12-16. Fail above 100,000 bytes or more than one request per load.
+- [x] Rerun the PR2 column probe with the quote route held. Fail above 1,000 ms.
 
 ## Kept out
 

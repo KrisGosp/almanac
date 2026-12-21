@@ -176,4 +176,10 @@ describe("todaySummary", () => {
     expect(todaySummary(data, day("2026-12-20"))).toBe("1 session today, 25 min");
     expect(todaySummary(data, today)).toBe("No sessions today");
   });
+
+  it("counts a session that ended at 00:30 on 21 December for 21 December, not 20", () => {
+    const data = { ...base(), sessions: [session(Date.parse("2026-12-21T00:30:00+02:00"), 25)] };
+    expect(todaySummary(data, today)).toBe("1 session today, 25 min");
+    expect(todaySummary(data, day("2026-12-20"))).toBe("No sessions today");
+  });
 });

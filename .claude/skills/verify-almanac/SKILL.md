@@ -59,7 +59,7 @@ A recipe is `scripts/drives/<name>.mjs` with a default export `async (ctx) => ch
 - `ctx.open({ scenario, overrides } = {})` returns a fresh page in a new context of the profile's browser, with the profile's device settings and a 5 s default timeout. With a `scenario` from `fixtures/scenarios.json`, it installs that scenario's clock and API stubs (`tests/support/stub-apis.mjs`), and `overrides` replaces single API responses, for example `{ openMeteo: "fail" }`. `saved` presets the `almanac` key (a name from the `saved` map in `fixtures/scenarios.json`, an `AlmanacData` object, or `{ raw: "<text>" }`). `sameContextAs: page` opens a second page in that page's context, and `profileDir` opens a persistent profile. `ctx.profile` is the profile name. The recipe opens `ctx.url + "/"` itself.
 - `ctx.url` is the recorded server URL, or the `--url` value. `ctx.live` is `true` with `--url`. A live recipe opens with no scenario.
 - `ctx.log(line)` writes to the console and the transcript. Log `- action: ...` before each user action and `- observed: <json>` after reading state.
-- `ctx.capture()` saves the screenshot and ARIA snapshot of the page opened last, at the moment that proves the feature. If the recipe never calls it, Drive captures after the recipe returns.
+- `ctx.capture(suffix)` saves the screenshot and ARIA snapshot of the page opened last, at the moment that proves the feature. It finishes running CSS transitions first. The suffix is optional and goes at the end of the file name, so a recipe can save several views, for example `ctx.capture("habits")`. A second call with the same suffix, or a second call with none, overwrites the first. If the recipe never calls it, Drive captures after the recipe returns.
 - `checks` is an array of `[name, ok]` pairs. A thrown error becomes one failed check.
 - Find elements by role and accessible name, and attributes such as `html[lang]`, never by position.
 
@@ -72,10 +72,10 @@ npm run verify:live -- <url>
 ```
 
 - Opens `<url>/` in Chromium (Desktop Chrome, Pixel 7) and WebKit (Desktop Safari, iPhone 14) with the real clock and the real APIs. It routes nothing and imports nothing from `src/`.
-- Waits up to 20 s for the header weather to settle, then prints each observed value with `PASS` or `FAIL`. Today's checks: 7 columns in `This week`, a forecast line on every column, a header that matches `Sofia, <t>° and <condition>`, a label for every holiday Nager.Date lists for the week (the script fetches Nager.Date itself and prints the Christmas names when they fall in the week), and no console or page errors. Later PRs append theirs to the `checks` list in `scripts/verify-live.mjs`.
+- Waits up to 20 s for the header weather to settle, then prints each observed value with `PASS` or `FAIL`. Today's checks: 7 columns in `This week`, a forecast line on every column, a header that matches `Sofia, <t>° and <condition>`, a label for every holiday Nager.Date lists for the week (the script fetches Nager.Date itself and prints the Christmas names when they fall in the week), a quote and its author in the Plan view, exactly one quote request per load with a body of at most 100,000 gzipped bytes, and no console or page errors. Later PRs append theirs to the `checks` list in `scripts/verify-live.mjs`.
 - Saves a desktop and a phone screenshot per engine to `artifacts/verify-live/` (git-ignored).
 - Ends with `RESULT PASS` and exit 0, or `RESULT FAIL` and exit 1. A missing or invalid URL exits 1 with the usage line.
-- To rehearse it before a deploy, run Launch, then `npm run verify:live -- http://127.0.0.1:3418`, then Cleanup. The page then calls the real Open-Meteo.
+- To rehearse it before a deploy, run Launch, then `npm run verify:live -- http://127.0.0.1:3418`, then Cleanup. The page then calls the real Open-Meteo, Nager.Date and DummyJSON.
 
 After a merge, check the deploy before you trust the run, so it does not test an old deploy.
 
@@ -92,6 +92,7 @@ Drive writes to `artifacts/verify/<pr>/`:
 - `transcript-<feature>.md`: url, git head, build id, then per profile each action, the observed values as JSON, each check as `PASS` or `FAIL`, and a final `RESULT PASS` or `RESULT FAIL`.
 - `<feature>-<profile>.png`: full-page screenshot, with `<profile>` as `desktop-chrome`, `pixel-7`, `desktop-safari` or `iphone-14`.
 - `<feature>-<profile>.aria.txt`: ARIA snapshot of the page.
+- `<feature>-<profile>-<suffix>.png` and `.aria.txt`: the same pair for each `ctx.capture(suffix)`, for example `quote-pixel-7-habits.png`. The `evidence` line of each profile in the transcript lists the files that the run saved.
 
 Proof standards:
 
