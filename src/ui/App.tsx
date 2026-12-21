@@ -18,7 +18,7 @@ export function App() {
     <div className="app">
       <Header view={view} onView={setView} forecast={forecast} />
       <main>
-        {view === "plan" && today !== null && <PlanView today={today} forecast={forecast} />}
+        {view === "plan" && today !== null && <PlanView today={today} forecast={forecast} onChooseTask={() => setView("focus")} />}
         {view === "habits" && <HabitsView />}
         {view === "focus" && <FocusView />}
       </main>

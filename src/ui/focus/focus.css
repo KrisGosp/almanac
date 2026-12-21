@@ -1,0 +1,115 @@
+.focus-card,
+.focus-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.focus-card {
+  max-width: 520px;
+}
+
+.focus-panel {
+  flex: 1 1 280px;
+}
+
+.focus-panel h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.focus-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.focus-pick select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sub);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.focus-task {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.focus-none {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+.focus-time {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--page);
+  overflow: hidden;
+}
+
+.focus-bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.focus-summary {
+  margin: 0;
+  color: var(--sub);
+}
+
+.focus-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-primary,
+.focus-secondary {
+  padding: 10px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.focus-primary {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.focus-secondary {
+  background: transparent;
+  color: var(--ink);
+}
+
+.focus-buttons button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

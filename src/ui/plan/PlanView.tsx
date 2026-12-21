@@ -10,7 +10,7 @@ import { useAlmanac, actions } from "../useAlmanac";
 import { useHolidays } from "../useHolidays";
 import { DayColumn } from "./DayColumn";
 
-export function PlanView({ today, forecast }: { today: SofiaDate; forecast: Remote<Forecast> }) {
+export function PlanView({ today, forecast, onChooseTask }: { today: SofiaDate; forecast: Remote<Forecast>; onChooseTask: () => void }) {
   const { weekday, date, month } = dayParts(today);
   const week = useMemo(() => weekFrom(today), [today]);
   const holidays = useHolidays(week);
@@ -38,7 +38,7 @@ export function PlanView({ today, forecast }: { today: SofiaDate; forecast: Remo
         ))}
       </ol>
       <div className="panels">
-        <FocusPanel />
+        <FocusPanel onChooseTask={onChooseTask} />
         <HabitsPanel />
       </div>
     </>
