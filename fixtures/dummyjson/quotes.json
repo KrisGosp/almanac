@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "id": 1,
+      "quote": "Your heart is the size of an ocean. Go find yourself in its hidden depths.",
+      "author": "Rumi"
+    },
+    {
+      "id": 7,
+      "quote": "If You Are Out To Describe The Truth, Leave Elegance To The Tailor.",
+      "author": "Albert Einstein"
+    },
+    {
+      "id": 16,
+      "quote": "One Of The Greatest Diseases Is To Be Nobody To Anybody.",
+      "author": "Mother Teresa"
+    },
+    {
+      "id": 147,
+      "quote": "The Roots Of Education Are Bitter, But The Fruit Is Sweet.",
+      "author": "Aristotle"
+    },
+    {
+      "id": 181,
+      "quote": "Success is not achieved by winning all the time. Real success comes when we rise after we fall. Some mountains are higher than others. Some roads steeper than the next. There are hardships and setbacks but you cannot let them stop you. Even on the steepest road you must not turn back.",
+      "author": "Muhammad Ali"
+    }
+  ],
+  "total": 5,
+  "skip": 0,
+  "limit": 5
+}
