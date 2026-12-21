@@ -1,7 +1,4 @@
 import { chromium, expect, test, webkit } from "@playwright/test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 import { addField, days, stored, storedTasks, tasksIn } from "../support/almanac";
 
@@ -34,7 +31,7 @@ test("three tasks survive a reload", async ({ page }) => {
 
 test("three tasks survive closing the browser and reopening the same profile", async ({}, testInfo) => {
   const { defaultBrowserType, baseURL, ...device } = testInfo.project.use;
-  const profile = mkdtempSync(join(tmpdir(), "almanac-profile-"));
+  const profile = testInfo.outputPath("profile");
   const launch = async () => {
     const context = await (defaultBrowserType === "webkit" ? webkit : chromium).launchPersistentContext(profile, { ...device, baseURL });
     const page = context.pages()[0] ?? (await context.newPage());
@@ -43,25 +40,21 @@ test("three tasks survive closing the browser and reopening the same profile", a
     await page.goto("/");
     return { context, page, pageErrors };
   };
-  try {
-    const first = await launch();
-    for (const title of titles) {
-      await addField(first.page, "Tue").fill(title);
-      await addField(first.page, "Tue").press("Enter");
-      await expect(tasksIn(first.page, "Tue").filter({ hasText: title })).toHaveCount(1);
-    }
-    expect(first.pageErrors).toEqual([]);
-    await first.context.close();
-
-    const second = await launch();
-    await expect(shown(second.page)).toHaveCount(3);
-    for (const title of titles) await expect(tasksIn(second.page, "Tue").getByRole("checkbox", { name: title })).toBeVisible();
-    expect(await storedTasks(second.page)).toHaveLength(3);
-    expect(second.pageErrors).toEqual([]);
-    await second.context.close();
-  } finally {
-    rmSync(profile, { recursive: true, force: true });
+  const first = await launch();
+  for (const title of titles) {
+    await addField(first.page, "Tue").fill(title);
+    await addField(first.page, "Tue").press("Enter");
+    await expect(tasksIn(first.page, "Tue").filter({ hasText: title })).toHaveCount(1);
   }
+  expect(first.pageErrors).toEqual([]);
+  await first.context.close();
+
+  const second = await launch();
+  await expect(shown(second.page)).toHaveCount(3);
+  for (const title of titles) await expect(tasksIn(second.page, "Tue").getByRole("checkbox", { name: title })).toBeVisible();
+  expect(await storedTasks(second.page)).toHaveLength(3);
+  expect(second.pageErrors).toEqual([]);
+  await second.context.close();
 });
 
 test("saved text that is not valid is copied to a backup before the first write", async ({ page }) => {
