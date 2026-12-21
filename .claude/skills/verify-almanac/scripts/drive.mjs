@@ -77,11 +77,12 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
       return page;
     };
 
-    let captured = false;
-    const capture = async () => {
-      writeFileSync(join(outDir, `${feature}-${slug}.aria.txt`), await lastPage.locator("html").ariaSnapshot());
-      await lastPage.screenshot({ path: join(outDir, `${feature}-${slug}.png`), fullPage: true });
-      captured = true;
+    const evidence = new Set();
+    const capture = async (suffix) => {
+      const name = [feature, slug, suffix].filter(Boolean).join("-");
+      writeFileSync(join(outDir, `${name}.aria.txt`), await lastPage.locator("html").ariaSnapshot());
+      await lastPage.screenshot({ path: join(outDir, `${name}.png`), fullPage: true, animations: "disabled" });
+      evidence.add(`${name}.png`).add(`${name}.aria.txt`);
     };
 
     log(`\n## ${profile} (${device.defaultBrowserType}, ${device.viewport.width}x${device.viewport.height})\n`);
@@ -91,7 +92,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
     } catch (error) {
       checks = [[`${feature} threw: ${error.message.split("\n")[0]}`, false]];
     }
-    if (!captured && lastPage) await capture();
+    if (evidence.size === 0 && lastPage) await capture();
     const errors = errorLists.flat();
     log(`- observed: ${JSON.stringify({ consoleErrors: errors })}`);
     checks.push(["no console errors", errors.length === 0]);
@@ -100,7 +101,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
       log(`- ${ok ? "PASS" : "FAIL"} ${name}`);
       if (!ok) failed++;
     }
-    log(`- evidence: artifacts/verify/${pr}/${feature}-${slug}.png, ${feature}-${slug}.aria.txt`);
+    log(`- evidence: ${evidence.size === 0 ? "none" : `artifacts/verify/${pr}/${[...evidence].join(", ")}`}`);
   } finally {
     for (const context of persistent) await context.close().catch(() => {});
     await browser.close();
