@@ -33,7 +33,8 @@ export async function stubApis(page, scenarioName, overrides = {}) {
     async (route) => {
       const url = route.request().url();
       const api = apiOfHost[new URL(url).hostname];
-      const response = api && responses[api];
+      const configured = api && responses[api];
+      const response = typeof configured === "object" ? configured[new URL(url).pathname.match(/\/(\d{4})\//)?.[1]] : configured;
       if (response === "fail" || response === "hang") state.deliberate.add(url);
       if (response === "hang") return;
       if (response === "fail") return route.fulfill({ status: 500, headers: cors, body: "" });

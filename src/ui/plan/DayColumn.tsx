@@ -16,7 +16,7 @@ const icons: Record<Condition, ReactNode> = {
 
 const words: Record<Condition, string> = { clear: "Clear", cloudy: "Cloudy", rain: "Rain", snow: "Snow" };
 
-export function DayColumn({ day, isToday, forecast }: { day: SofiaDate; isToday: boolean; forecast: DayForecast | undefined }) {
+export function DayColumn({ day, isToday, forecast, holidays }: { day: SofiaDate; isToday: boolean; forecast: DayForecast | undefined; holidays: readonly string[] }) {
   const { weekdayShort, date } = dayParts(day);
   return (
     <li className="day" aria-current={isToday ? "date" : undefined} data-condition={forecast?.condition}>
@@ -25,6 +25,11 @@ export function DayColumn({ day, isToday, forecast }: { day: SofiaDate; isToday:
         {isToday && " "}
         <span className="weekday">{weekdayShort}</span> <span className="date">{date}</span>
       </h2>
+      {holidays.map((name) => (
+        <span className="holiday" key={name}>
+          {name}
+        </span>
+      ))}
       {forecast && (
         <p className="forecast">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
