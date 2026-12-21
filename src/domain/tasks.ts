@@ -25,11 +25,17 @@ export function toggleTask(data: AlmanacData, id: TaskId, today: SofiaDate): Alm
 }
 
 export function removeTask(data: AlmanacData, id: TaskId): AlmanacData {
-  return withTasks(data, data.tasks.filter((task) => task.id !== id));
+  return withTasks(
+    data,
+    data.tasks.filter((task) => task.id !== id),
+  );
 }
 
 export function moveTask(data: AlmanacData, id: TaskId, day: SofiaDate): AlmanacData {
-  return withTasks(data, data.tasks.map((task) => (task.id === id ? { ...task, day } : task)));
+  return withTasks(
+    data,
+    data.tasks.map((task) => (task.id === id ? { ...task, day } : task)),
+  );
 }
 
 export function columnTasks(data: AlmanacData, day: SofiaDate, today: SofiaDate): readonly ColumnTask[] {

@@ -19,7 +19,11 @@ describe("parseData", () => {
   });
 
   it("accepts each timer kind", () => {
-    for (const timer of [{ kind: "idle", taskId: null }, { kind: "idle", taskId: "t1" }, { kind: "paused", taskId: "t1", bankedMs: 5 }]) {
+    for (const timer of [
+      { kind: "idle", taskId: null },
+      { kind: "idle", taskId: "t1" },
+      { kind: "paused", taskId: "t1", bankedMs: 5 },
+    ]) {
       expect(parseData({ ...full, timer })).toEqual({ ...full, timer });
     }
   });

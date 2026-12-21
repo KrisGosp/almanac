@@ -25,7 +25,16 @@ export function PlanView({ today, forecast }: { today: SofiaDate; forecast: Remo
       {forecast.status === "failed" && <p role="status">Forecast unavailable</p>}
       <ol className="week" aria-label="This week">
         {week.map((day) => (
-          <DayColumn key={day} day={day} today={today} week={week} forecast={byDay.get(day)} holidays={holidayNames(holidays, day)} tasks={columnTasks(data, day, today)} actions={actions} />
+          <DayColumn
+            key={day}
+            day={day}
+            today={today}
+            week={week}
+            forecast={byDay.get(day)}
+            holidays={holidayNames(holidays, day)}
+            tasks={columnTasks(data, day, today)}
+            actions={actions}
+          />
         ))}
       </ol>
       <div className="panels">

@@ -5,9 +5,7 @@ export type HabitId = string & { readonly brand: "HabitId" };
 export type Task = { id: TaskId; title: string; day: SofiaDate; done: boolean };
 export type Habit = { id: HabitId; name: string; doneDays: readonly SofiaDate[] };
 export type Timer =
-  | { kind: "idle"; taskId: TaskId | null }
-  | { kind: "running"; taskId: TaskId; startedAtMs: number; bankedMs: number }
-  | { kind: "paused"; taskId: TaskId; bankedMs: number };
+  { kind: "idle"; taskId: TaskId | null } | { kind: "running"; taskId: TaskId; startedAtMs: number; bankedMs: number } | { kind: "paused"; taskId: TaskId; bankedMs: number };
 export type Session = { taskId: TaskId; endedAtMs: number; minutes: number };
 export type AlmanacData = {
   version: 1;

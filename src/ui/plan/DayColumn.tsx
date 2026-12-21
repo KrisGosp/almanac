@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import type { TaskId } from "../../domain/data";
 import { dayParts, type SofiaDate } from "../../domain/dates";
 import type { ColumnTask } from "../../domain/tasks";
 import type { Condition, DayForecast } from "../../domain/weather";
 import { AddTask } from "./AddTask";
-import { TASK_DRAG_TYPE, TaskItem, type TaskActions } from "./TaskItem";
+import { canDropTask, droppedTaskId, TaskItem, type TaskActions } from "./TaskItem";
 
 const icons: Record<Condition, ReactNode> = {
   clear: (
@@ -18,9 +17,22 @@ const icons: Record<Condition, ReactNode> = {
   snow: <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" />,
 };
 
-const words: Record<Condition, string> = { clear: "Clear", cloudy: "Cloudy", rain: "Rain", snow: "Snow" };
+const words: Record<Condition, string> = {
+  clear: "Clear",
+  cloudy: "Cloudy",
+  rain: "Rain",
+  snow: "Snow",
+};
 
-type Props = { day: SofiaDate; today: SofiaDate; week: readonly SofiaDate[]; forecast: DayForecast | undefined; holidays: readonly string[]; tasks: readonly ColumnTask[]; actions: TaskActions };
+type Props = {
+  day: SofiaDate;
+  today: SofiaDate;
+  week: readonly SofiaDate[];
+  forecast: DayForecast | undefined;
+  holidays: readonly string[];
+  tasks: readonly ColumnTask[];
+  actions: TaskActions;
+};
 
 export function DayColumn({ day, today, week, forecast, holidays, tasks, actions }: Props) {
   const isToday = day === today;
@@ -31,13 +43,13 @@ export function DayColumn({ day, today, week, forecast, holidays, tasks, actions
       aria-current={isToday ? "date" : undefined}
       data-condition={forecast?.condition}
       onDragOver={(event) => {
-        if (event.dataTransfer.types.includes(TASK_DRAG_TYPE)) event.preventDefault();
+        if (canDropTask(event)) event.preventDefault();
       }}
       onDrop={(event) => {
-        const id = event.dataTransfer.getData(TASK_DRAG_TYPE);
+        const id = droppedTaskId(event);
         if (!id) return;
         event.preventDefault();
-        actions.move(id as TaskId, day);
+        actions.move(id, day);
       }}
     >
       <h2>

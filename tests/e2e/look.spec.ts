@@ -20,8 +20,7 @@ async function forEachView(page: Page, check: () => Promise<void>) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("checkbox")).toHaveCount(expectedTasks);
-  if (expectedTasks > 0)
-    await expect(page.getByText("Carried over")).toHaveCount(1);
+  if (expectedTasks > 0) await expect(page.getByText("Carried over")).toHaveCount(1);
   const nav = page.getByRole("navigation", { name: "Views" });
   const views = await nav.getByRole("button").allInnerTexts();
   expect(views.length).toBeGreaterThan(0);
@@ -41,24 +40,18 @@ type Stop = {
 
 for (const preset of presets) {
   const name = preset ?? "no saved data";
-  test(`${name}: at 390 px wide nothing is cut off and every control scrolls into view`, async ({
-    page,
-  }) => {
+  test(`${name}: at 390 px wide nothing is cut off and every control scrolls into view`, async ({ page }) => {
     await setup(page, preset);
     await page.setViewportSize({
       width: 390,
       height: page.viewportSize()!.height,
     });
     await forEachView(page, async () => {
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(390);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
       for (const control of await page.locator("button, input, select").all()) {
         await control.scrollIntoViewIfNeeded();
         const box = await control.boundingBox();
-        const label = await control.evaluate((element) =>
-          element.outerHTML.slice(0, 80),
-        );
+        const label = await control.evaluate((element) => element.outerHTML.slice(0, 80));
         expect(box, label).not.toBeNull();
         expect(box!.width * box!.height, label).toBeGreaterThan(0);
         expect(box!.x, label).toBeGreaterThanOrEqual(0);
@@ -67,21 +60,16 @@ for (const preset of presets) {
     });
   });
 
-  test(`${name}: Tab reaches every interactive element and each shows a focus ring of at least 2 px`, async ({
-    page,
-  }) => {
+  test(`${name}: Tab reaches every interactive element and each shows a focus ring of at least 2 px`, async ({ page }) => {
     await setup(page, preset);
     await forEachView(page, async () => {
-      await page.evaluate(() =>
-        Object.assign(window, { tabStops: new Set<Element>() }),
-      );
+      await page.evaluate(() => Object.assign(window, { tabStops: new Set<Element>() }));
       await page.mouse.click(1, 1);
       const stops: NonNullable<Stop>[] = [];
       for (let presses = 0; presses < 200; presses++) {
         await page.keyboard.press(tabKey(page));
         const stop: Stop = await page.evaluate(() => {
-          const seen = (window as unknown as { tabStops: Set<Element> })
-            .tabStops;
+          const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
           const element = document.activeElement;
           if (!element || element === document.body) return null;
           const again = seen.has(element);
@@ -98,34 +86,19 @@ for (const preset of presets) {
         if (stop) stops.push(stop);
       }
       expect(stops.length).toBeGreaterThan(0);
-      expect(
-        stops.filter(
-          (stop) => stop.outlineStyle === "none" || stop.outlineWidth < 2,
-        ),
-      ).toEqual([]);
+      expect(stops.filter((stop) => stop.outlineStyle === "none" || stop.outlineWidth < 2)).toEqual([]);
 
       const missed = await page.evaluate(() => {
         const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
-        return [
-          ...document.querySelectorAll(
-            "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
-          ),
-        ]
-          .filter(
-            (element) =>
-              element.checkVisibility() &&
-              !(element as HTMLButtonElement).disabled &&
-              !seen.has(element),
-          )
+        return [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+          .filter((element) => element.checkVisibility() && !(element as HTMLButtonElement).disabled && !seen.has(element))
           .map((element) => element.outerHTML.slice(0, 80));
       });
       expect(missed).toEqual([]);
     });
   });
 
-  test(`${name}: with reduced motion nothing transitions or animates after an interaction`, async ({
-    page,
-  }) => {
+  test(`${name}: with reduced motion nothing transitions or animates after an interaction`, async ({ page }) => {
     await setup(page, preset);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await forEachView(page, async () => {
@@ -133,29 +106,18 @@ for (const preset of presets) {
         [...document.querySelectorAll("*")].flatMap((element) =>
           [null, "::before", "::after"].flatMap((pseudo) => {
             const style = getComputedStyle(element, pseudo);
-            const durations =
-              `${style.transitionDuration}, ${style.animationDuration}`
-                .split(",")
-                .map((value) => value.trim());
-            return durations.every((value) => value === "0s")
-              ? []
-              : [
-                  `${element.tagName.toLowerCase()}${pseudo ?? ""} ${style.transitionDuration} / ${style.animationDuration}`,
-                ];
+            const durations = `${style.transitionDuration}, ${style.animationDuration}`.split(",").map((value) => value.trim());
+            return durations.every((value) => value === "0s") ? [] : [`${element.tagName.toLowerCase()}${pseudo ?? ""} ${style.transitionDuration} / ${style.animationDuration}`];
           }),
         ),
       );
       expect(moving).toEqual([]);
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(
-        0,
-      );
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     });
   });
 }
 
-test("at 1280 px the page uses design A's background, fonts and Today outline", async ({
-  page,
-}) => {
+test("at 1280 px the page uses design A's background, fonts and Today outline", async ({ page }) => {
   await setup(page, undefined);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
@@ -163,10 +125,8 @@ test("at 1280 px the page uses design A's background, fonts and Today outline", 
   await page.evaluate(() => document.fonts.ready);
 
   const tokens = await page.evaluate(() => {
-    const unquote = (family: string) =>
-      family.trim().replace(/^["']|["']$/g, "");
-    const firstFamily = (element: Element) =>
-      unquote(getComputedStyle(element).fontFamily.split(",")[0]);
+    const unquote = (family: string) => family.trim().replace(/^["']|["']$/g, "");
+    const firstFamily = (element: Element) => unquote(getComputedStyle(element).fontFamily.split(",")[0]);
     const h1 = firstFamily(document.querySelector("h1")!);
     const body = firstFamily(document.body);
     return {
@@ -181,18 +141,13 @@ test("at 1280 px the page uses design A's background, fonts and Today outline", 
         family: unquote(face.family),
         status: face.status,
       })),
-      today: getComputedStyle(document.querySelector('[aria-current="date"]')!)
-        .boxShadow,
+      today: getComputedStyle(document.querySelector('[aria-current="date"]')!).boxShadow,
     };
   });
-  console.log(
-    `fonts: h1 "${tokens.h1}", body "${tokens.body}", faces ${JSON.stringify(tokens.faces)}`,
-  );
+  console.log(`fonts: h1 "${tokens.h1}", body "${tokens.body}", faces ${JSON.stringify(tokens.faces)}`);
 
   expect(tokens.background).toBe("rgb(230, 236, 243)");
-  expect(tokens.h1).toMatch(
-    /^[\W_]*Bricolage[\W_]+Grotesque(?![\W_]*Fallback)/,
-  );
+  expect(tokens.h1).toMatch(/^[\W_]*Bricolage[\W_]+Grotesque(?![\W_]*Fallback)/);
   expect(tokens.body).toMatch(/^[\W_]*Instrument[\W_]+Sans(?![\W_]*Fallback)/);
   expect(tokens.checks).toEqual({ h1: true, body: true });
   expect(tokens.faces).toContainEqual({ family: tokens.h1, status: "loaded" });

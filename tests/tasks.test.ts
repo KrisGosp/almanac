@@ -57,7 +57,10 @@ describe("addTask, moveTask, removeTask", () => {
   });
 
   it("moving sets day and leaves done alone", () => {
-    expect(moveTask(withTasks(task("a", "2026-12-22", true), task("b", "2026-12-22")), id("a"), day("2026-12-24")).tasks).toEqual([task("a", "2026-12-24", true), task("b", "2026-12-22")]);
+    expect(moveTask(withTasks(task("a", "2026-12-22", true), task("b", "2026-12-22")), id("a"), day("2026-12-24")).tasks).toEqual([
+      task("a", "2026-12-24", true),
+      task("b", "2026-12-22"),
+    ]);
   });
 
   it("removes only the named task and leaves the rest of the data alone", () => {

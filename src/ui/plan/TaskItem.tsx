@@ -1,8 +1,16 @@
-import { memo } from "react";
+import { memo, type DragEvent } from "react";
 import type { TaskId, Task } from "../../domain/data";
 import { dayParts, type SofiaDate } from "../../domain/dates";
 
-export const TASK_DRAG_TYPE = "application/x-almanac-task";
+const DRAG_TYPE = "text/plain";
+const DRAG_PREFIX = "almanac-task:";
+
+export const canDropTask = (event: DragEvent) => event.dataTransfer.types.includes(DRAG_TYPE);
+
+export function droppedTaskId(event: DragEvent): TaskId | undefined {
+  const text = event.dataTransfer.getData(DRAG_TYPE);
+  return text.startsWith(DRAG_PREFIX) ? (text.slice(DRAG_PREFIX.length) as TaskId) : undefined;
+}
 
 export type TaskActions = {
   add: (title: string, day: SofiaDate) => void;
@@ -11,14 +19,28 @@ export type TaskActions = {
   move: (id: TaskId, day: SofiaDate) => void;
 };
 
-export const TaskItem = memo(function TaskItem({ task, shownOn, carried, today, week, actions }: { task: Task; shownOn: SofiaDate; carried: boolean; today: SofiaDate; week: readonly SofiaDate[]; actions: TaskActions }) {
+export const TaskItem = memo(function TaskItem({
+  task,
+  shownOn,
+  carried,
+  today,
+  week,
+  actions,
+}: {
+  task: Task;
+  shownOn: SofiaDate;
+  carried: boolean;
+  today: SofiaDate;
+  week: readonly SofiaDate[];
+  actions: TaskActions;
+}) {
   return (
     <li
       className="task"
       data-done={task.done}
       draggable
       onDragStart={(event) => {
-        event.dataTransfer.setData(TASK_DRAG_TYPE, task.id);
+        event.dataTransfer.setData(DRAG_TYPE, `${DRAG_PREFIX}${task.id}`);
         event.dataTransfer.effectAllowed = "move";
       }}
     >
