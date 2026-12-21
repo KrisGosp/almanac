@@ -185,3 +185,26 @@ test("a recorded session survives closing the browser and reopening the same pro
   expect(second.pageErrors).toEqual([]);
   await second.context.close();
 });
+
+test("the timer, the progress bar and the card use design A's font, accent and white in the Focus view and the Plan panel", async ({ page }) => {
+  await stubApis(page, "christmas-week", {}, { saved: "focus-running" });
+  await page.goto("/");
+  await hydrated(page);
+  for (const [view, card] of [
+    ["Focus", ".focus-card"],
+    ["Plan", ".focus-panel"],
+  ] as const) {
+    await tab(page, view).click();
+    await expect(page.locator(card).getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    const tokens = await page.locator(card).evaluate((element) => ({
+      timerFont: getComputedStyle(element.querySelector('[role="timer"]')!).fontFamily.split(",")[0],
+      barFill: getComputedStyle(element.querySelector(".focus-bar-fill")!).backgroundColor,
+      card: getComputedStyle(element).backgroundColor,
+    }));
+    expect.soft(tokens, `${view} view, ${card}`).toEqual({
+      timerFont: expect.stringMatching(/^[\W_]*Bricolage[\W_]+Grotesque(?![\W_]*Fallback)/),
+      barFill: "rgb(244, 185, 66)",
+      card: "rgb(255, 255, 255)",
+    });
+  }
+});
