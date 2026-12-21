@@ -1,0 +1,187 @@
+import { chromium, expect, test, webkit, type Page } from "@playwright/test";
+import type { AlmanacData } from "../../src/domain/data";
+import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
+import { addField, savedWith, stored, tasksIn } from "../support/almanac";
+
+let errors: string[];
+test.beforeEach(({ page }) => {
+  errors = consoleErrors(page);
+});
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+const tab = (page: Page, view: "Plan" | "Habits" | "Focus") => page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: view, exact: true });
+const hydrated = (page: Page) => expect(page.getByRole("heading", { level: 1, name: "Week of 21 December" })).toBeVisible();
+const timer = (page: Page) => page.getByRole("timer");
+const summary = (page: Page, text: string) => expect(page.getByText(text, { exact: true })).toBeVisible();
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const cards = { title: "Send Christmas cards", day: "2026-12-21" };
+const at = (text: string) => Date.parse(text);
+
+async function setHidden(page: Page, hidden: boolean) {
+  await page.evaluate((value) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (value ? "hidden" : "visible") });
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+}
+
+test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete, in order", async ({ page }) => {
+  await stubApis(page, "christmas-week", {}, { saved: savedWith([cards]) });
+  await page.goto("/");
+  await hydrated(page);
+  await tab(page, "Focus").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Focus");
+  await expect(timer(page)).toHaveText("25:00");
+  await summary(page, "No sessions today");
+  await expect(button(page, "Start")).toBeDisabled();
+  await page.getByRole("combobox", { name: "Task" }).selectOption({ label: cards.title });
+
+  await button(page, "Start").click();
+  await page.clock.fastForward("06:18");
+  await expect(timer(page)).toHaveText("18:42");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "25");
+  await expect(page.getByRole("combobox", { name: "Task" })).toBeDisabled();
+  await button(page, "Pause").click();
+  await page.clock.fastForward("10:00");
+  await expect(timer(page)).toHaveText("18:42");
+  await expect(button(page, "Start")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Task" })).toBeDisabled();
+
+  await button(page, "Start").click();
+  await page.clock.fastForward("02:00");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()));
+  await page.reload();
+  await hydrated(page);
+  await tab(page, "Focus").click();
+  await expect(timer(page)).toHaveText("16:42");
+  await expect(button(page, "Pause")).toBeVisible();
+  await page.clock.resume();
+  await page.clock.fastForward("00:05");
+  await expect(timer(page)).toHaveText("16:37");
+  const running = (await stored(page)).timer;
+  expect(running.kind).toBe("running");
+  if (running.kind !== "running") return;
+
+  await setHidden(page, true);
+  await page.clock.fastForward("20:00");
+  await setHidden(page, false);
+  await expect(button(page, "Start")).toBeVisible();
+  await expect(timer(page)).toHaveText("25:00");
+  await summary(page, "1 session today, 25 min");
+  const afterCompletion = (await stored(page)).sessions;
+  expect(afterCompletion).toEqual([{ taskId: running.taskId, endedAtMs: running.startedAtMs + 25 * 60_000 - running.bankedMs, minutes: 25 }]);
+  expect((await stored(page)).timer).toEqual({ kind: "idle", taskId: running.taskId });
+
+  await page.reload();
+  await hydrated(page);
+  await tab(page, "Focus").click();
+  await expect(timer(page)).toHaveText("25:00");
+  await summary(page, "1 session today, 25 min");
+  expect((await stored(page)).sessions).toEqual(afterCompletion);
+
+  await button(page, "Start").click();
+  await page.clock.fastForward("03:00");
+  await button(page, "Reset").click();
+  await expect(timer(page)).toHaveText("25:00");
+  await summary(page, "1 session today, 25 min");
+  expect((await stored(page)).sessions).toEqual(afterCompletion);
+
+  await button(page, "Start").click();
+  await page.clock.fastForward("12:40");
+  await button(page, "Finish task").click();
+  await summary(page, "2 sessions today, 37 min");
+  await expect(timer(page)).toHaveText("25:00");
+  const afterFinish = (await stored(page)).sessions;
+  expect(afterFinish).toHaveLength(2);
+  expect(afterFinish[1].minutes).toBe(12);
+  expect((await stored(page)).timer).toEqual({ kind: "idle", taskId: null });
+  await tab(page, "Plan").click();
+  await expect(page.getByRole("checkbox", { name: cards.title })).toBeChecked();
+
+  await page.reload();
+  await hydrated(page);
+  await summary(page, "2 sessions today, 37 min");
+  expect((await stored(page)).sessions).toEqual(afterFinish);
+
+  await addField(page, "Mon").fill("Write the letters");
+  await addField(page, "Mon").press("Enter");
+  await expect(button(page, "Choose a task")).toBeVisible();
+  await button(page, "Choose a task").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Focus");
+  const choices = await page.getByRole("combobox", { name: "Task" }).locator("option").allInnerTexts();
+  expect(choices).toEqual(["Choose a task", "Write the letters"]);
+  await page.getByRole("combobox", { name: "Task" }).selectOption({ label: "Write the letters" });
+  const view = { timer: await timer(page).innerText(), summary: await page.locator(".focus-summary").innerText() };
+  await tab(page, "Plan").click();
+  await expect(page.getByRole("heading", { level: 2, name: "Focus" })).toBeVisible();
+  await expect(timer(page)).toHaveText(view.timer);
+  await expect(page.locator(".focus-summary")).toHaveText(view.summary);
+  await expect(page.locator(".focus-task")).toHaveText("Write the letters");
+  await button(page, "Start").click();
+  await expect(button(page, "Pause")).toBeVisible();
+  expect((await stored(page)).timer.kind).toBe("running");
+  await page.clock.fastForward("01:00");
+  await expect(timer(page)).toHaveText("24:00");
+
+  await tasksIn(page, "Mon").filter({ hasText: "Write the letters" }).getByRole("button", { name: "Delete" }).click();
+  await expect(button(page, "Choose a task")).toBeVisible();
+  await expect(timer(page)).toHaveText("25:00");
+  await summary(page, "2 sessions today, 37 min");
+  expect((await stored(page)).sessions).toEqual(afterFinish);
+  await tab(page, "Focus").click();
+  await expect(page.getByRole("combobox", { name: "Task" })).toHaveValue("");
+  await expect(button(page, "Start")).toBeDisabled();
+});
+
+test("a session that ended while the page was closed is recorded once, even with two pages open", async ({ context, page }) => {
+  const startedAtMs = at("2026-12-21T08:20:00+02:00");
+  const saved: AlmanacData = { ...savedWith([cards]), timer: { kind: "running", taskId: "seed-0" as never, startedAtMs, bankedMs: 0 } };
+  const other = await context.newPage();
+  const otherErrors = consoleErrors(other);
+  await stubApis(page, "christmas-week", {}, { saved });
+  await stubApis(other, "christmas-week", {}, { saved });
+  await Promise.all([page.goto("/"), other.goto("/")]);
+  for (const view of [page, other]) {
+    await hydrated(view);
+    await expect(button(view, "Start")).toBeVisible();
+    await summary(view, "1 session today, 25 min");
+  }
+  expect((await stored(page)).sessions).toEqual([{ taskId: "seed-0", endedAtMs: startedAtMs + 25 * 60_000, minutes: 25 }]);
+  expect(otherErrors).toEqual([]);
+});
+
+test("a recorded session survives closing the browser and reopening the same profile", async ({}, testInfo) => {
+  const { defaultBrowserType, baseURL, ...device } = testInfo.project.use;
+  const profile = testInfo.outputPath("profile");
+  const session = { taskId: "seed-0", endedAtMs: at("2026-12-21T08:00:00+02:00"), minutes: 25 };
+  const saved = { ...savedWith([cards]), sessions: [session] } as unknown as AlmanacData;
+  const launch = async () => {
+    const context = await (defaultBrowserType === "webkit" ? webkit : chromium).launchPersistentContext(profile, { ...device, baseURL });
+    const page = context.pages()[0] ?? (await context.newPage());
+    const pageErrors = consoleErrors(page);
+    await stubApis(page, "christmas-week", {}, { saved });
+    await page.goto("/");
+    await hydrated(page);
+    await tab(page, "Focus").click();
+    return { context, page, pageErrors };
+  };
+  const first = await launch();
+  await summary(first.page, "1 session today, 25 min");
+  await first.page.getByRole("combobox", { name: "Task" }).selectOption({ label: cards.title });
+  await button(first.page, "Start").click();
+  await first.page.clock.fastForward("30:00");
+  await expect(button(first.page, "Start")).toBeVisible();
+  await summary(first.page, "2 sessions today, 50 min");
+  const before = (await stored(first.page)).sessions;
+  expect(before).toHaveLength(2);
+  expect(first.pageErrors).toEqual([]);
+  await first.context.close();
+
+  const second = await launch();
+  await summary(second.page, "2 sessions today, 50 min");
+  expect((await stored(second.page)).sessions).toEqual(before);
+  expect(second.pageErrors).toEqual([]);
+  await second.context.close();
+});
