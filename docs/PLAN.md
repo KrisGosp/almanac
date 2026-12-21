@@ -367,36 +367,36 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR2 merged.
+- [x] PR2 merged.
 
 **Files**
 
-- [ ] `src/domain/weather.ts`, `src/platform/http.ts`, `src/ui/remote.ts`, `src/ui/useForecast.ts`
-- [ ] `src/ui/Header.tsx`, `src/ui/plan/PlanView.tsx`, `src/ui/plan/DayColumn.tsx`
-- [ ] `fixtures/open-meteo/2026-12-21.json`, `fixtures/open-meteo/2026-12-26.json`, `fixtures/scenarios.json`
-- [ ] `tests/weather.test.ts`, `tests/http.test.ts`, `tests/e2e/forecast.spec.ts`
-- [ ] `scripts/verify-live.mjs`, `package.json` (`verify:live`)
-- [ ] `.claude/skills/verify-almanac/` (`features/forecast.md`, `scripts/drives/forecast.mjs`, Live target section)
+- [x] `src/domain/weather.ts`, `src/platform/http.ts`, `src/ui/remote.ts`, `src/ui/useForecast.ts`
+- [x] `src/ui/Header.tsx`, `src/ui/plan/PlanView.tsx`, `src/ui/plan/DayColumn.tsx`
+- [x] `fixtures/open-meteo/2026-12-21.json`, `fixtures/open-meteo/2026-12-26.json`, `fixtures/scenarios.json`
+- [x] `tests/weather.test.ts`, `tests/http.test.ts`, `tests/e2e/forecast.spec.ts`
+- [x] `scripts/verify-live.mjs`, `package.json` (`verify:live`)
+- [x] `.claude/skills/verify-almanac/` (`features/forecast.md`, `scripts/drives/forecast.mjs`, Live target section)
 
 **Change**
 
-- [ ] Fetch the forecast once per load with the URL from PROJECT.md section 6, and show it in the header and each column per [Behavior rules](#behavior-rules). Add `npm run verify:live -- <url>`.
+- [x] Fetch the forecast once per load with the URL from PROJECT.md section 6, and show it in the header and each column per [Behavior rules](#behavior-rules). Add `npm run verify:live -- <url>`.
 
 **Result**
 
-- [ ] Each column shows its condition icon, words, and temperatures with the matching fill. The header shows the current temperature and condition.
+- [x] Each column shows its condition icon, words, and temperatures with the matching fill. The header shows the current temperature and condition.
 
 **Unit**
 
-- [ ] `tests/weather.test.ts`: every code from 0 to 99 maps per PROJECT.md section 6. Codes 0 and 1 give clear. Codes 2, 3, 45, and 48 give cloudy. Codes 51 to 67, 80 to 82, and 95 to 99 give rain. Codes 71 to 77, 85, and 86 give snow. Every other code gives `undefined`. `parseForecast` reads both fixtures and rejects a body with a missing `daily.time`.
-- [ ] `tests/http.test.ts`: `getJson` returns `undefined` for a 500, for invalid JSON, for a network error, and after 8,000 ms of no answer with fake timers.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/weather.test.ts`: every code from 0 to 99 maps per PROJECT.md section 6. Codes 0 and 1 give clear. Codes 2, 3, 45, and 48 give cloudy. Codes 51 to 67, 80 to 82, and 95 to 99 give rain. Codes 71 to 77, 85, and 86 give snow. Every other code gives `undefined`. `parseForecast` reads both fixtures and rejects a body with a missing `daily.time`.
+- [x] `tests/http.test.ts`: `getJson` returns `undefined` for a 500, for invalid JSON, for a network error, and after 8,000 ms of no answer with fake timers.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`. Pass when the columns show `Cloudy`, `Snow`, `Snow`, `Clear`, `Clear`, `Cloudy`, `Rain` with the fixture temperatures, each fill's computed color matches [Behavior rules](#behavior-rules), and the header reads `Sofia, <t>° and cloudy` with the fixture's current temperature.
-- [ ] Forecast `fail`. Pass when 7 columns show with no condition, exactly one `Forecast unavailable` line shows, and the header reads `Sofia`.
-- [ ] Forecast `hang`, then fast-forward 9 seconds. Pass when the columns show before the fast-forward and `Forecast unavailable` shows after it.
+- [x] Scenario `christmas-week`. Pass when the columns show `Cloudy`, `Snow`, `Snow`, `Clear`, `Clear`, `Cloudy`, `Rain` with the fixture temperatures, each fill's computed color matches [Behavior rules](#behavior-rules), and the header reads `Sofia, <t>° and cloudy` with the fixture's current temperature.
+- [x] Forecast `fail`. Pass when 7 columns show with no condition, exactly one `Forecast unavailable` line shows, and the header reads `Sofia`.
+- [x] Forecast `hang`, then fast-forward 9 seconds. Pass when the columns show before the fast-forward and `Forecast unavailable` shows after it.
 
 **Live** (after merge, against the live URL)
 
@@ -405,8 +405,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Rerun the PR2 column probe on `main`, then on the branch with the forecast stub. Fail above 1,000 ms. Fail if a load makes more than one Open-Meteo request.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Rerun the PR2 column probe on `main`, then on the branch with the forecast stub. Fail above 1,000 ms. Fail if a load makes more than one Open-Meteo request.
 
 ## PR4: holiday labels
 
