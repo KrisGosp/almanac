@@ -125,3 +125,35 @@ test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of
   console.log(`perf: 20 adds with 200 tasks, Enter to new task in column: ${rounded.join(", ")} ms, max ${Math.max(...rounded)} ms, limit 100`);
   expect(Math.max(...times)).toBeLessThanOrEqual(100);
 });
+
+test("with 10 habits saved, each of 20 cell clicks changes its aria-pressed within 100 ms", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
+  const today = sofiaDate(Date.now());
+  const saved = { ...savedWith([]), habits: Array.from({ length: 10 }, (_, index) => ({ id: `habit-${index}`, name: `Perf habit ${index + 1}`, doneDays: [] })) };
+  await stubForecast(page);
+  await stubNager(page);
+  await seedSaved(page, saved);
+  await page.goto("/");
+  const habits = page.getByRole("list", { name: "Habits" });
+  await expect(habits.getByRole("listitem")).toHaveCount(10);
+  const cells = habits.locator("button.habit-cell");
+  await expect(cells).toHaveCount(280);
+
+  await page.evaluate(() => {
+    const w = window as unknown as { clickAt: number; pressedAfter: number[] };
+    w.pressedAfter = [];
+    addEventListener("click", () => (w.clickAt = performance.now()), true);
+    new MutationObserver((records) => {
+      if (records.some((record) => record.type === "attributes" && record.attributeName === "aria-pressed")) w.pressedAfter.push(performance.now() - w.clickAt);
+    }).observe(document.body, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
+  });
+  for (let click = 0; click < 20; click++) {
+    await cells.nth(click * 13 + 5).click();
+    await expect(habits.locator('button[aria-pressed="true"]')).toHaveCount(click + 1);
+  }
+  const times = await page.evaluate(() => (window as unknown as { pressedAfter: number[] }).pressedAfter);
+  expect(times).toHaveLength(20);
+  const rounded = times.map((time) => Math.round(time * 10) / 10);
+  console.log(`perf: 20 habit cell clicks with 10 habits on ${today}, click to aria-pressed change: ${rounded.join(", ")} ms, max ${Math.max(...rounded)} ms, limit 100`);
+  expect(Math.max(...times)).toBeLessThanOrEqual(100);
+});

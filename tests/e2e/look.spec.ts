@@ -2,31 +2,45 @@ import { expect, test, type Page } from "@playwright/test";
 import { tabKey } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
-const presets = [undefined, "long-titles"] as const;
+type Preset = { saved: string | undefined; tasks: number; habits: number; tickedCells: number; longName?: string };
+const presets: Preset[] = [
+  { saved: undefined, tasks: 0, habits: 0, tickedCells: 0 },
+  { saved: "long-titles", tasks: 6, habits: 0, tickedCells: 0 },
+  { saved: "long-habits", tasks: 0, habits: 10, tickedCells: 26, longName: "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit" },
+];
 
 let errors: string[];
-let expectedTasks = 0;
+let expected: Preset;
 test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-async function setup(page: Page, preset: string | undefined) {
+async function setup(page: Page, preset: Preset) {
   errors = consoleErrors(page);
-  expectedTasks = preset === undefined ? 0 : 6;
-  await stubApis(page, "christmas-week", {}, { saved: preset });
+  expected = preset;
+  await stubApis(page, "christmas-week", {}, { saved: preset.saved });
+}
+
+async function checkHabits(page: Page, view: string) {
+  if (expected.habits === 0 || (view !== "Plan" && view !== "Habits")) return;
+  const habits = page.getByRole("list", { name: "Habits" });
+  await expect(habits.getByRole("listitem")).toHaveCount(expected.habits);
+  await expect(habits.locator('button[aria-pressed="true"]')).toHaveCount(expected.tickedCells);
+  await expect(habits.getByText(expected.longName!)).toBeVisible();
 }
 
 async function forEachView(page: Page, check: () => Promise<void>) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("checkbox")).toHaveCount(expectedTasks);
-  if (expectedTasks > 0) await expect(page.getByText("Carried over")).toHaveCount(1);
+  await expect(page.getByRole("checkbox")).toHaveCount(expected.tasks);
+  if (expected.tasks > 0) await expect(page.getByText("Carried over")).toHaveCount(1);
   const nav = page.getByRole("navigation", { name: "Views" });
   const views = await nav.getByRole("button").allInnerTexts();
   expect(views.length).toBeGreaterThan(0);
   for (const view of views) {
     await nav.getByRole("button", { name: view, exact: true }).click();
     await expect(nav.getByRole("button", { pressed: true })).toHaveText([view]);
+    await checkHabits(page, view);
     await check();
   }
 }
@@ -39,7 +53,7 @@ type Stop = {
 } | null;
 
 for (const preset of presets) {
-  const name = preset ?? "no saved data";
+  const name = preset.saved ?? "no saved data";
   test(`${name}: at 390 px wide nothing is cut off and every control scrolls into view`, async ({ page }) => {
     await setup(page, preset);
     await page.setViewportSize({
@@ -48,15 +62,17 @@ for (const preset of presets) {
     });
     await forEachView(page, async () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-      for (const control of await page.locator("button, input, select").all()) {
-        await control.scrollIntoViewIfNeeded();
-        const box = await control.boundingBox();
-        const label = await control.evaluate((element) => element.outerHTML.slice(0, 80));
-        expect(box, label).not.toBeNull();
-        expect(box!.width * box!.height, label).toBeGreaterThan(0);
-        expect(box!.x, label).toBeGreaterThanOrEqual(0);
-        expect(box!.x + box!.width, label).toBeLessThanOrEqual(390);
-      }
+      const problems = await page.evaluate(() =>
+        [...document.querySelectorAll("button, input, select")].flatMap((control) => {
+          control.scrollIntoView({ block: "nearest", inline: "nearest" });
+          const box = control.getBoundingClientRect();
+          const label = control.outerHTML.slice(0, 80);
+          if (box.width * box.height <= 0) return [`${label} has no area`];
+          if (box.x < 0 || box.x + box.width > 390) return [`${label} spans ${box.x} to ${box.x + box.width}`];
+          return [];
+        }),
+      );
+      expect(problems).toEqual([]);
     });
   });
 
@@ -66,7 +82,7 @@ for (const preset of presets) {
       await page.evaluate(() => Object.assign(window, { tabStops: new Set<Element>() }));
       await page.mouse.click(1, 1);
       const stops: NonNullable<Stop>[] = [];
-      for (let presses = 0; presses < 200; presses++) {
+      for (let presses = 0; presses < 500; presses++) {
         await page.keyboard.press(tabKey(page));
         const stop: Stop = await page.evaluate(() => {
           const seen = (window as unknown as { tabStops: Set<Element> }).tabStops;
@@ -118,7 +134,7 @@ for (const preset of presets) {
 }
 
 test("at 1280 px the page uses design A's background, fonts and Today outline", async ({ page }) => {
-  await setup(page, undefined);
+  await setup(page, presets[0]);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
