@@ -454,39 +454,39 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Depends on**
 
-- [ ] PR4 merged.
+- [x] PR4 merged.
 
 **Files**
 
-- [ ] `src/domain/data.ts`, `src/domain/tasks.ts`, `src/platform/storage.ts`, `src/ui/useAlmanac.ts`
-- [ ] `src/ui/plan/DayColumn.tsx`, `src/ui/plan/TaskItem.tsx`, `src/ui/plan/AddTask.tsx`, `src/ui/plan/PlanView.tsx`
-- [ ] `fixtures/scenarios.json` (saved-data presets)
-- [ ] `tests/data.test.ts`, `tests/tasks.test.ts`, `tests/e2e/tasks.spec.ts`, `tests/e2e/saved.spec.ts`
-- [ ] `.claude/skills/verify-almanac/` (`features/tasks.md`, `scripts/drives/tasks.mjs`, a way to preset localStorage)
+- [x] `src/domain/data.ts`, `src/domain/tasks.ts`, `src/platform/storage.ts`, `src/ui/useAlmanac.ts`
+- [x] `src/ui/plan/DayColumn.tsx`, `src/ui/plan/TaskItem.tsx`, `src/ui/plan/AddTask.tsx`, `src/ui/plan/PlanView.tsx`
+- [x] `fixtures/scenarios.json` (saved-data presets)
+- [x] `tests/data.test.ts`, `tests/tasks.test.ts`, `tests/e2e/tasks.spec.ts`, `tests/e2e/saved.spec.ts`
+- [x] `.claude/skills/verify-almanac/` (`features/tasks.md`, `scripts/drives/tasks.mjs`, a way to preset localStorage)
 
 **Change**
 
-- [ ] Add the whole version 1 `AlmanacData` shape and the store per [Data shapes](#data-shapes), and the task rules per [Behavior rules](#behavior-rules).
+- [x] Add the whole version 1 `AlmanacData` shape and the store per [Data shapes](#data-shapes), and the task rules per [Behavior rules](#behavior-rules).
 
 **Result**
 
-- [ ] You can add, tick, untick, delete, and move tasks, and they survive a reload and a browser restart.
+- [x] You can add, tick, untick, delete, and move tasks, and they survive a reload and a browser restart.
 
 **Unit**
 
-- [ ] `tests/tasks.test.ts`: with today `2026-12-21`, an unfinished task on `2026-12-19` shows in today's column as carried over. A done task on `2026-12-19` shows nowhere. Ticking the carried-over task sets `day` to `2026-12-21`. Moving sets `day`. An empty title adds nothing.
-- [ ] `tests/data.test.ts`: `parseData` accepts `emptyData` and a full example, and rejects a wrong version, a task with no id, and a non-object. `parseData(JSON.parse(JSON.stringify(x)))` equals `x`.
-- [ ] `npm run verify` exits 0.
+- [x] `tests/tasks.test.ts`: with today `2026-12-21`, an unfinished task on `2026-12-19` shows in today's column as carried over. A done task on `2026-12-19` shows nowhere. Ticking the carried-over task sets `day` to `2026-12-21`. Moving sets `day`. An empty title adds nothing.
+- [x] `tests/data.test.ts`: `parseData` accepts `emptyData` and a full example, and rejects a wrong version, a task with no id, and a non-object. `parseData(JSON.parse(JSON.stringify(x)))` equals `x`.
+- [x] `npm run verify` exits 0.
 
 **Live** (with `verify-almanac`, local production build, four profiles)
 
-- [ ] Scenario `christmas-week`. Add `Buy the tree` to Tue with the keyboard. Tick it, untick it, move it to Thu with `Move to day`, then delete it. Pass when each step shows in the page and in the parsed `almanac` key.
-- [ ] Desktop Chrome and Desktop Safari: drag a task from Mon to Sat. Pass when it shows under Sat and its stored `day` is `2026-12-26`.
-- [ ] Add three tasks, reload. Pass when all three show. Then close the browser and reopen it with the same persistent profile (`launchPersistentContext`). Pass when all three still show.
-- [ ] Scenario `before-midnight` with an unfinished task on today. Fast-forward 1 minute. Pass when the task shows under the new `Today` with `Carried over`.
-- [ ] Preset `almanac` to `{not json`. Load, add a task. Pass when `almanac.backup.<ms>` holds `{not json` and `almanac` holds the new task.
-- [ ] Open two pages in one context. Add a task in each. Pass when both pages show both tasks and the key holds both.
-- [ ] All three APIs `fail`. Pass when adding, ticking, and moving a task still work.
+- [x] Scenario `christmas-week`. Add `Buy the tree` to Tue with the keyboard. Tick it, untick it, move it to Thu with `Move to day`, then delete it. Pass when each step shows in the page and in the parsed `almanac` key.
+- [x] Desktop Chrome and Desktop Safari: drag a task from Mon to Sat. Pass when it shows under Sat and its stored `day` is `2026-12-26`.
+- [x] Add three tasks, reload. Pass when all three show. Then close the browser and reopen it with the same persistent profile (`launchPersistentContext`). Pass when all three still show.
+- [x] Scenario `before-midnight` with an unfinished task on today. Fast-forward 1 minute. Pass when the task shows under the new `Today` with `Carried over`.
+- [x] Preset `almanac` to `{not json`. Load, add a task. Pass when `almanac.backup.<ms>` holds `{not json` and `almanac` holds the new task.
+- [x] Open two pages in one context. Add a task in each. Pass when both pages show both tasks and the key holds both.
+- [x] All three APIs `fail`. Pass when adding, ticking, and moving a task still work.
 
 **Live** (after merge, against the live URL)
 
@@ -495,8 +495,8 @@ Every perf box includes this probe. `tests/e2e/perf.spec.ts` (PR1) loads `/` in 
 
 **Perf**
 
-- [ ] Script bytes per [the rule](#perf-rule-for-every-pr).
-- [ ] Metric: time from Enter to the new task in the column, with 200 tasks preset, measured by an in-page timer over 20 adds. Baseline: `main` has no tasks, so record the first number. Fail if any add exceeds 100 ms.
+- [x] Script bytes per [the rule](#perf-rule-for-every-pr).
+- [x] Metric: time from Enter to the new task in the column, with 200 tasks preset, measured by an in-page timer over 20 adds. Baseline: `main` has no tasks, so record the first number. Fail if any add exceeds 100 ms.
 
 ## PR6: habits
 
