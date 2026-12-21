@@ -2,10 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { tabKey } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
-type Preset = { saved: string | undefined; tasks: number; habits: number; tickedCells: number; longName?: string };
+type Preset = { saved: string | undefined; tasks: number; habits: number; tickedCells: number; longName?: string; timerRunning?: boolean };
 const presets: Preset[] = [
   { saved: undefined, tasks: 0, habits: 0, tickedCells: 0 },
   { saved: "long-titles", tasks: 6, habits: 0, tickedCells: 0 },
+  { saved: "focus-running", tasks: 2, habits: 0, tickedCells: 0, timerRunning: true },
   { saved: "long-habits", tasks: 0, habits: 10, tickedCells: 26, longName: "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit" },
 ];
 
@@ -29,6 +30,13 @@ async function checkHabits(page: Page, view: string) {
   await expect(habits.getByText(expected.longName!)).toBeVisible();
 }
 
+async function checkFocus(page: Page, view: string) {
+  if (!expected.timerRunning || (view !== "Plan" && view !== "Focus")) return;
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^\d\d:\d\d$/);
+  await expect(page.getByText("1 session today, 25 min", { exact: true })).toBeVisible();
+}
+
 async function forEachView(page: Page, check: () => Promise<void>) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -41,6 +49,7 @@ async function forEachView(page: Page, check: () => Promise<void>) {
     await nav.getByRole("button", { name: view, exact: true }).click();
     await expect(nav.getByRole("button", { pressed: true })).toHaveText([view]);
     await checkHabits(page, view);
+    await checkFocus(page, view);
     await check();
   }
 }

@@ -177,6 +177,37 @@
         "taskId": null
       },
       "sessions": []
+    },
+    "focus-running": {
+      "version": 1,
+      "tasks": [
+        {
+          "id": "carried-1",
+          "title": "Reply to Aunt Maria",
+          "day": "2026-12-19",
+          "done": false
+        },
+        {
+          "id": "cards",
+          "title": "Send Christmas cards",
+          "day": "2026-12-21",
+          "done": false
+        }
+      ],
+      "habits": [],
+      "timer": {
+        "kind": "running",
+        "taskId": "cards",
+        "startedAtMs": 1797836220000,
+        "bankedMs": 0
+      },
+      "sessions": [
+        {
+          "taskId": "cards",
+          "endedAtMs": 1797831000000,
+          "minutes": 25
+        }
+      ]
     }
   }
 }
