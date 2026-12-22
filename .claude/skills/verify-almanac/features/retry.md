@@ -1,6 +1,6 @@
 # Retry
 
-A failed or timed-out forecast, holiday or quote request is tried again by itself, 30 s after the first failure, 2 min after the second, and 10 min after every later one. When a try succeeds, the data appears and the `Forecast unavailable` line goes, without a reload. The page also tries at once when the browser comes online and when the tab becomes visible. A hidden tab asks for nothing. At midnight in Sofia the page asks for a new forecast, and until the answer comes the columns keep the forecasts they have.
+A failed or timed-out forecast, holiday or quote request is tried again by itself, 30 s after the first failure, 2 min after the second, and 10 min after every later one. When a try succeeds, the data appears and the `Forecast unavailable` line goes, without a reload. The page also tries at once when the browser comes online and when the tab becomes visible. A hidden tab asks for nothing. A failed forecast of a past day is not tried again, also when the computer slept past midnight. At midnight in Sofia the page asks for a new forecast, and until the answer comes the columns keep the forecasts they have.
 
 ## Sub-features
 
