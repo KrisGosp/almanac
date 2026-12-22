@@ -9,7 +9,7 @@ const cors = { "access-control-allow-origin": "*" };
 
 const pages = new WeakMap();
 function stateOf(page) {
-  if (!pages.has(page)) pages.set(page, { errors: [], deliberate: new Set() });
+  if (!pages.has(page)) pages.set(page, { errors: [], deliberate: new Set(), asked: new Map() });
   return pages.get(page);
 }
 
@@ -44,6 +44,15 @@ export async function seedSaved(page, saved) {
   );
 }
 
+/** The answer for this request: the next one of a list, whose last answer repeats, or the only one. */
+function nextAnswer({ asked }, url, configured) {
+  const byYear = typeof configured === "object" && !Array.isArray(configured);
+  const answers = [byYear ? configured[new URL(url).pathname.match(/\/(\d{4})\//)?.[1]] : configured].flat();
+  const before = asked.get(url) ?? 0;
+  asked.set(url, before + 1);
+  return answers[Math.min(before, answers.length - 1)];
+}
+
 export async function stubApis(page, scenarioName, overrides = {}, { saved } = {}) {
   const scenario = scenarios[scenarioName];
   if (!scenario) throw new Error(`unknown scenario ${scenarioName}. Known: ${Object.keys(scenarios).join(", ")}`);
@@ -56,11 +65,11 @@ export async function stubApis(page, scenarioName, overrides = {}, { saved } = {
     async (route) => {
       const url = route.request().url();
       const api = apiOfHost[new URL(url).hostname];
-      const configured = api && responses[api];
-      const response = typeof configured === "object" ? configured[new URL(url).pathname.match(/\/(\d{4})\//)?.[1]] : configured;
-      if (response === "fail" || response === "hang") state.deliberate.add(url);
+      const answer = nextAnswer(state, url, api && responses[api]);
+      const response = answer === "fail" ? 500 : answer;
+      if (response === "hang" || response >= 400) state.deliberate.add(url);
       if (response === "hang") return;
-      if (response === "fail") return route.fulfill({ status: 500, headers: cors, body: "" });
+      if (typeof response === "number") return route.fulfill({ status: response, headers: cors, body: "" });
       if (response) return route.fulfill({ path: fileURLToPath(new URL(response, fixtures)), contentType: "application/json", headers: cors });
       state.errors.push(`aborted ${api ? "unconfigured API" : "external"} request: ${url}`);
       return route.abort();
