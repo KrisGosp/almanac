@@ -75,3 +75,4 @@ Things a person should judge (how it looks and feels), with what the manager alr
 One line per event: plan approved, verdict for a PR, fix round opened, cut.
 
 - 2026-12-22: Batch 2 PROJECT.md approved by the user, as written (no task editing). Three review rounds, the last one PASS (details in `docs/mvp/MANAGER.md`). MVP documents moved to `docs/mvp/`. Next: planning. There is no plan for this batch yet.
+- 2026-12-22: Auto run. No `docs/PLAN.md` for batch 2, so handed off to a planning session (Multi-phase plan, PR9 onwards, with the directive above). No user input needed.
