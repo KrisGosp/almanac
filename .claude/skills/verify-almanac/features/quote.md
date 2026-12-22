@@ -1,6 +1,6 @@
 # Quote
 
-The Plan view shows the quote of the day and its author in the head of the habits panel, after the heading `Habits, last four weeks`. The line reads `“<quote>” <author>`. It stays the same all day and changes at midnight in Sofia. The page asks DummyJSON once per load. While the quotes load, and when they fail or hang, no quote line shows and the rest of the page works. The Habits and Focus views never show the quote.
+The Plan view shows the quote of the day and its author in the head of the habits panel, after the heading `Habits, last four weeks`. The line reads `“<quote>” <author>`. It stays the same all day and changes at midnight in Sofia. The page asks DummyJSON for the quotes, and not again once it has them. While the quotes load, and when they fail or hang, no quote line shows and the rest of the page works. [Retry](retry.md) covers what follows a failure. The Habits and Focus views never show the quote.
 
 ## Sub-features
 

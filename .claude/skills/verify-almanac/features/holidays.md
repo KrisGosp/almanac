@@ -1,6 +1,6 @@
 # Holidays
 
-Each of the 7 day columns lists the Bulgarian public holidays that fall on its day, one label each, with the English Nager.Date name. The page asks Nager.Date once for each year the week touches. When a year fails or hangs, its days show no label and the forecast and columns are unaffected.
+Each of the 7 day columns lists the Bulgarian public holidays that fall on its day, one label each, with the English Nager.Date name. The page asks Nager.Date for each year the week touches, and not again once it has the answer. When a year fails or hangs, its days show no label until a retry succeeds, and the forecast and columns are unaffected. [Retry](retry.md) covers the retries.
 
 ## Sub-features
 
@@ -13,7 +13,7 @@ Each of the 7 day columns lists the Bulgarian public holidays that fall on its d
 ## How to get to it (user POV)
 
 - Open `/`. Labels appear in the Plan view under each day heading.
-- Click `Habits` and back to `Plan`. The labels stay and the page makes no new request.
+- Click `Habits` and back to `Plan`. The labels stay and the page makes no new request, unless the holidays failed.
 
 ## Driving it with drive.mjs
 
