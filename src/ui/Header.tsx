@@ -1,5 +1,4 @@
-import type { Forecast } from "../domain/weather";
-import type { Remote } from "./remote";
+import type { LatestForecast } from "./useForecast";
 
 const views = [
   { id: "plan", label: "Plan" },
@@ -9,13 +8,12 @@ const views = [
 
 export type View = (typeof views)[number]["id"];
 
-type HeaderProps = { view: View; onView: (view: View) => void; forecast: Remote<Forecast> };
+type HeaderProps = { view: View; onView: (view: View) => void; forecast: LatestForecast };
 
-function weatherText(forecast: Remote<Forecast>) {
-  if (forecast.status !== "ok") return "Sofia";
-  const { nowC, nowCondition } = forecast.value;
-  const temperature = `Sofia, ${Math.round(nowC)}°`;
-  return nowCondition ? `${temperature} and ${nowCondition}` : temperature;
+function weatherText({ status, latest }: LatestForecast) {
+  if (status === "failed" || !latest) return "Sofia";
+  const temperature = `Sofia, ${Math.round(latest.nowC)}°`;
+  return latest.nowCondition ? `${temperature} and ${latest.nowCondition}` : temperature;
 }
 
 export function Header({ view, onView, forecast }: HeaderProps) {

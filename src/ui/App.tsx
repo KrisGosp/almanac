@@ -12,8 +12,8 @@ import { useNow } from "./useNow";
 export function App() {
   const [view, setView] = useState<View>("plan");
   const now = useNow();
-  const forecast = useForecast();
   const today = now === null ? null : sofiaDate(now);
+  const forecast = useForecast(today);
   return (
     <div className="app">
       <Header view={view} onView={setView} forecast={forecast} />

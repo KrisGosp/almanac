@@ -2,20 +2,20 @@ import { useMemo } from "react";
 import { dayParts, weekFrom, type SofiaDate } from "../../domain/dates";
 import { columnTasks } from "../../domain/tasks";
 import { holidayNames } from "../../domain/holidays";
-import type { DayForecast, Forecast } from "../../domain/weather";
+import type { DayForecast } from "../../domain/weather";
 import { FocusPanel } from "../focus/FocusPanel";
 import { HabitsPanel } from "../habits/HabitsPanel";
-import type { Remote } from "../remote";
 import { useAlmanac, actions } from "../useAlmanac";
+import type { LatestForecast } from "../useForecast";
 import { useHolidays } from "../useHolidays";
 import { DayColumn } from "./DayColumn";
 
-export function PlanView({ today, forecast, onChooseTask }: { today: SofiaDate; forecast: Remote<Forecast>; onChooseTask: () => void }) {
+export function PlanView({ today, forecast, onChooseTask }: { today: SofiaDate; forecast: LatestForecast; onChooseTask: () => void }) {
   const { weekday, date, month } = dayParts(today);
   const week = useMemo(() => weekFrom(today), [today]);
   const holidays = useHolidays(week);
   const data = useAlmanac();
-  const byDay = new Map<SofiaDate, DayForecast>(forecast.status === "ok" ? forecast.value.days.map((day) => [day.day, day]) : []);
+  const byDay = new Map<SofiaDate, DayForecast>(forecast.latest?.days.map((day) => [day.day, day]));
   return (
     <>
       <div className="plan-title">
