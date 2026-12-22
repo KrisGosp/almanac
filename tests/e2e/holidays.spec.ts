@@ -15,6 +15,8 @@ const labels = (page: Page) => page.locator(".holiday");
 const header = (page: Page) => page.getByRole("banner");
 
 const weekLines = ["Cloudy, -1° to 6°", "Snow, -4° to 1°", "Snow, -6° to 0°", "Clear, -4° to 4°", "Clear, -2° to 7°", "Cloudy, 0° to 5°", "Rain, 3° to 7°"];
+const newYearLines = ["Rain, -1° to 3°", "Cloudy, 0° to 4°", "Cloudy, -1° to 3°", "Snow, -2° to 1°", "Clear, -4° to 0°", "Rain, -1° to 2°", "Cloudy, 0° to 3°"];
+const bothYears = ["https://date.nager.at/api/v3/PublicHolidays/2026/BG", "https://date.nager.at/api/v3/PublicHolidays/2027/BG"];
 
 function columnLabels(page: Page) {
   return columns(page).evaluateAll((items) => items.map((item) => [...item.querySelectorAll(".holiday")].map((label) => label.textContent)));
@@ -54,16 +56,20 @@ test("new-year-week labels 26 December and 1 January from two requests, one per 
 
   await expect(labels(page)).toHaveCount(2);
   expect(await columnLabels(page)).toEqual([["Second day of Christmas"], [], [], [], [], [], ["New Year's Day"]]);
-  expect([...requests].sort()).toEqual(["https://date.nager.at/api/v3/PublicHolidays/2026/BG", "https://date.nager.at/api/v3/PublicHolidays/2027/BG"]);
+  expect([...requests].sort()).toEqual(bothYears);
 });
 
 test("a failed Nager.Date shows no label and leaves the forecast, columns and header alone", async ({ page }) => {
-  await stubApis(page, "christmas-week", { nager: "fail" });
+  const requests = nagerRequests(page);
+  await stubApis(page, "new-year-week", { nager: "fail" });
+  const answers = Promise.all(bothYears.map((url) => page.waitForResponse(url)));
   await page.goto("/");
+  expect((await answers).map((answer) => answer.status())).toEqual([500, 500]);
+  expect([...requests].sort()).toEqual(bothYears);
 
   await expect(columns(page)).toHaveCount(7);
-  await expect(forecastLines(page)).toHaveText(weekLines);
-  await expect(header(page).getByText(/^Sofia/)).toHaveText("Sofia, 1° and cloudy");
+  await expect(forecastLines(page)).toHaveText(newYearLines);
+  await expect(header(page).getByText(/^Sofia/)).toHaveText("Sofia, 0° and cloudy");
   await expect(labels(page)).toHaveCount(0);
   await expect(page.getByRole("status")).toHaveCount(0);
 });
