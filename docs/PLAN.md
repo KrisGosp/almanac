@@ -249,24 +249,24 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 **Change**
 
-- [ ] `quote.spec.ts` checks that the first font family of `.habits-quote` is Instrument Sans.
-- [ ] The test and the drive for failing holidays use `new-year-week`, which has two years. The holiday-request count leaves the timing test and becomes a test with the mocked clock.
-- [ ] The architecture test has probes for `document`, `navigator` and `sessionStorage` in `domain`. Before it starts, it removes every `__probe_*` folder in `src/` and its layer folders.
-- [ ] `ctx.outDir` gives a drive its evidence folder. The `tasks` drive puts its persistent profile in a new folder there for each run and deletes nothing.
-- [ ] The `page` drive waits for the banner. Console errors in transcripts and in `verify:live` end with their URL.
+- [x] `quote.spec.ts` checks that the first font family of `.habits-quote` is Instrument Sans.
+- [x] The test and the drive for failing holidays use `new-year-week`, which has two years. The holiday-request count leaves the timing test and becomes a test with the mocked clock.
+- [x] The architecture test has probes for `document`, `navigator` and `sessionStorage` in `domain`. Before it starts, it removes every `__probe_*` folder in `src/` and its layer folders.
+- [x] `ctx.outDir` gives a drive its evidence folder. The `tasks` drive puts its persistent profile in a new folder there for each run and deletes nothing.
+- [x] The `page` drive waits for the banner. Console errors in transcripts and in `verify:live` end with their URL.
 
 **Out of scope.** Any file in `src/`. New stub features, which come with the PR that needs them.
 
 **Boxes**
 
-- [ ] **Row 9 (a).** Set `font-family: serif` on `.habits-quote` in `habits.css` and run `npx playwright test tests/e2e/quote.spec.ts`. The new test fails. Put the file back, and it passes.
-- [ ] **Row 9 (b).** `npx playwright test tests/e2e/holidays.spec.ts tests/e2e/perf.spec.ts` passes. The failing-holidays test sees one request for 2026 and one for 2027, both answered with an error. The count test calls `stubApis` with a scenario clock.
-- [ ] **Row 9 (c).** `mkdir src/domain/__probe_1`, then `npm test` exits 0 and `ls src/domain` shows no `__probe_1`. The output lists probes for `document`, `navigator` and `sessionStorage`.
-- [ ] **Row 9 (d).** `grep -n rmSync .claude/skills/verify-almanac/scripts/drives/tasks.mjs` finds nothing. Two runs of the `tasks` drive in a row both pass.
-- [ ] **Row 9 (e).** In `src/ui/useForecast.ts` change the host to `api.open-meteo.invalid`. Run Launch with `--port 3419`, then the `page` drive with `--url http://127.0.0.1:3419`. The drive ends with `RESULT FAIL`, and its transcript has a console error with `https://api.open-meteo.invalid/` in it, in all four profiles. Run Cleanup and put the file back. `git status --short src` prints nothing. `grep -n networkidle .claude/skills/verify-almanac/scripts/drives/page.mjs` finds nothing.
-- [ ] **Verify.**
-- [ ] **Size.** The total equals M, because `src/` did not change.
-- [ ] **Live.** Drives `page`, `tasks`, `holidays`.
+- [x] **Row 9 (a).** Set `font-family: serif` on `.habits-quote` in `habits.css` and run `npx playwright test tests/e2e/quote.spec.ts`. The new test fails. Put the file back, and it passes.
+- [x] **Row 9 (b).** `npx playwright test tests/e2e/holidays.spec.ts tests/e2e/perf.spec.ts` passes. The failing-holidays test sees one request for 2026 and one for 2027, both answered with an error. The count test calls `stubApis` with a scenario clock.
+- [x] **Row 9 (c).** `mkdir src/domain/__probe_1`, then `npm test` exits 0 and `ls src/domain` shows no `__probe_1`. The output lists probes for `document`, `navigator` and `sessionStorage`.
+- [x] **Row 9 (d).** `grep -n rmSync .claude/skills/verify-almanac/scripts/drives/tasks.mjs` finds nothing. Two runs of the `tasks` drive in a row both pass.
+- [x] **Row 9 (e).** In `src/ui/useForecast.ts` change the host to `api.open-meteo.invalid`. Run Launch with `--port 3419`, then the `page` drive with `--url http://127.0.0.1:3419`. The drive ends with `RESULT FAIL`, and its transcript has a console error with `https://api.open-meteo.invalid/` in it, in all four profiles. Run Cleanup and put the file back. `git status --short src` prints nothing. `grep -n networkidle .claude/skills/verify-almanac/scripts/drives/page.mjs` finds nothing.
+- [x] **Verify.**
+- [x] **Size.** The total equals M, because `src/` did not change.
+- [x] **Live.** Drives `page`, `tasks`, `holidays`.
 - [ ] **After merge.** Drives `page`, `tasks`. The page does not change, but two live drives do.
 
 ## PR10: retry, midnight and an unknown code
