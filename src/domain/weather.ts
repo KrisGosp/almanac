@@ -20,7 +20,7 @@ export function conditionOf(wmoCode: number): Condition | undefined {
 }
 
 export type DayForecast = { day: SofiaDate; condition: Condition; minC: number; maxC: number };
-export type Forecast = { nowC: number; nowCondition: Condition; days: readonly DayForecast[] };
+export type Forecast = { nowC: number; nowCondition: Condition | undefined; days: readonly DayForecast[] };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isTemperature = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -30,7 +30,7 @@ export function parseForecast(json: unknown): Forecast | undefined {
   if (!isRecord(json) || !isRecord(json.current) || !isRecord(json.daily)) return undefined;
   const { current, daily } = json;
   const nowCondition = typeof current.weather_code === "number" ? conditionOf(current.weather_code) : undefined;
-  if (!isTemperature(current.temperature_2m) || nowCondition === undefined) return undefined;
+  if (!isTemperature(current.temperature_2m)) return undefined;
 
   const { time, weather_code: codes, temperature_2m_max: max, temperature_2m_min: min } = daily;
   if (!Array.isArray(time) || !time.every(isDate)) return undefined;

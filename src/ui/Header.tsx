@@ -11,8 +11,14 @@ export type View = (typeof views)[number]["id"];
 
 type HeaderProps = { view: View; onView: (view: View) => void; forecast: Remote<Forecast> };
 
+function weatherText(forecast: Remote<Forecast>) {
+  if (forecast.status !== "ok") return "Sofia";
+  const { nowC, nowCondition } = forecast.value;
+  const temperature = `Sofia, ${Math.round(nowC)}°`;
+  return nowCondition ? `${temperature} and ${nowCondition}` : temperature;
+}
+
 export function Header({ view, onView, forecast }: HeaderProps) {
-  const weather = forecast.status === "ok" ? `Sofia, ${Math.round(forecast.value.nowC)}° and ${forecast.value.nowCondition}` : "Sofia";
   return (
     <header className="header">
       <div className="brand">Almanac</div>
@@ -23,7 +29,7 @@ export function Header({ view, onView, forecast }: HeaderProps) {
           </button>
         ))}
       </nav>
-      <div className="weather">{weather}</div>
+      <div className="weather">{weatherText(forecast)}</div>
     </header>
   );
 }

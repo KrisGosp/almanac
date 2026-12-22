@@ -63,9 +63,6 @@ describe("parseForecast", () => {
     const noTemperature = fixture("2026-12-21");
     noTemperature.current.temperature_2m = "warm";
     expect(parseForecast(noTemperature)).toBeUndefined();
-    const unmappedNow = fixture("2026-12-21");
-    unmappedNow.current.weather_code = 4;
-    expect(parseForecast(unmappedNow)).toBeUndefined();
     const badDate = fixture("2026-12-21");
     badDate.daily.time[0] = "21 December";
     expect(parseForecast(badDate)).toBeUndefined();
@@ -75,6 +72,19 @@ describe("parseForecast", () => {
     const missing = fixture("2026-12-21");
     delete missing.daily.weather_code;
     expect(parseForecast(missing)).toBeUndefined();
+  });
+
+  it("leaves the current condition out when its code is unknown or missing, and keeps the rest", () => {
+    const unknown = parseForecast(fixture("unknown-now"))!;
+    expect(unknown.nowC).toBe(5);
+    expect(unknown.nowCondition).toBeUndefined();
+    expect(unknown.days).toEqual(parseForecast(fixture("2026-12-21"))!.days);
+    const body = fixture("2026-12-21");
+    delete body.current.weather_code;
+    const missing = parseForecast(body)!;
+    expect(missing.nowC).toBe(0.6);
+    expect(missing.nowCondition).toBeUndefined();
+    expect(missing.days).toHaveLength(7);
   });
 
   it("drops a day with an unmapped code and keeps the others", () => {
