@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tabTo } from "../../../../../tests/support/keyboard.mjs";
 
@@ -93,29 +92,23 @@ async function driveLocal(ctx) {
   }
 
   ctx.log("\n### three tasks, reload, restart the browser (persistent profile)");
-  const profileDir = mkdtempSync(join(tmpdir(), "almanac-drive-"));
-  try {
-    let p = await ctx.open({ scenario: "christmas-week", profileDir });
-    await goto(p);
-    for (const title of ["First", "Second", "Third"]) await add(p, "Tue", title);
-    await p.reload();
-    await field(p, "Tue").waitFor();
-    seen = { afterReload: await titlesIn(p, "Tue") };
-    ctx.log(`- action: reload`);
-    ctx.log(`- observed: ${JSON.stringify(seen)}`);
-    checks.push(["reload: all three tasks still show", same(seen.afterReload, ["First", "Second", "Third"])]);
-    ctx.log("- action: close the browser and reopen the same profile");
-    await p.context().close();
-    p = await ctx.open({ scenario: "christmas-week", profileDir });
-    await goto(p);
-    seen = { afterRestart: await titlesIn(p, "Tue") };
-    ctx.log(`- observed: ${JSON.stringify(seen)}`);
-    checks.push(["restart: all three tasks still show", same(seen.afterRestart, ["First", "Second", "Third"])]);
-  } finally {
-    try {
-      rmSync(profileDir, { recursive: true, force: true });
-    } catch {}
-  }
+  const profileDir = mkdtempSync(join(ctx.outDir, "tasks-profile-"));
+  let p = await ctx.open({ scenario: "christmas-week", profileDir });
+  await goto(p);
+  for (const title of ["First", "Second", "Third"]) await add(p, "Tue", title);
+  await p.reload();
+  await field(p, "Tue").waitFor();
+  seen = { afterReload: await titlesIn(p, "Tue") };
+  ctx.log(`- action: reload`);
+  ctx.log(`- observed: ${JSON.stringify(seen)}`);
+  checks.push(["reload: all three tasks still show", same(seen.afterReload, ["First", "Second", "Third"])]);
+  ctx.log("- action: close the browser and reopen the same profile");
+  await p.context().close();
+  p = await ctx.open({ scenario: "christmas-week", profileDir });
+  await goto(p);
+  seen = { afterRestart: await titlesIn(p, "Tue") };
+  ctx.log(`- observed: ${JSON.stringify(seen)}`);
+  checks.push(["restart: all three tasks still show", same(seen.afterRestart, ["First", "Second", "Third"])]);
 
   ctx.log("\n### before-midnight carry-over");
   const night = await ctx.open({ scenario: "before-midnight", saved: seeded(["Not yet done", days.Mon[2]]) });

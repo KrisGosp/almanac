@@ -16,7 +16,8 @@ function stateOf(page) {
 export function consoleErrors(page) {
   const state = stateOf(page);
   page.on("console", (message) => {
-    if (message.type() === "error" && !state.deliberate.has(message.location().url)) state.errors.push(message.text());
+    const { url } = message.location();
+    if (message.type() === "error" && !state.deliberate.has(url)) state.errors.push(url ? `${message.text()} ${url}` : message.text());
   });
   page.on("pageerror", (error) => state.errors.push(error.message));
   return state.errors;

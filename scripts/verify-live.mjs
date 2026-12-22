@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { chromium, devices, webkit } from "@playwright/test";
+import { consoleErrors } from "../tests/support/stub-apis.mjs";
 
 const usage = "usage: npm run verify:live -- <url>   for example https://almanac.example.com";
 const given = process.argv[2];
@@ -113,9 +114,7 @@ for (const { name: engine, launcher, profiles } of engines) {
       const context = await browser.newContext({ ...devices[device] });
       context.setDefaultTimeout(10_000);
       const page = await context.newPage();
-      const errors = [];
-      page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-      page.on("pageerror", (error) => errors.push(error.message));
+      const errors = consoleErrors(page);
       const quoteRequests = [];
       page.on("request", (request) => new URL(request.url()).hostname === "dummyjson.com" && quoteRequests.push(request));
       try {

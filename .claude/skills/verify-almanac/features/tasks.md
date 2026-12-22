@@ -6,7 +6,7 @@ Each day column has an add field, and each task has a checkbox labelled with its
 
 - `tasks-crud` adds `Buy the tree` to Tue with the keyboard, ticks it, unticks it, moves it to Thu with `Move to day`, then deletes it. Each step shows in the page and in the parsed `almanac` key.
 - `tasks-drag` drags a task from Mon onto Sat in Desktop Chrome and Desktop Safari. Its stored day becomes `2026-12-26`.
-- `tasks-persist` adds three tasks, reloads, then closes the browser and reopens the same persistent profile. All three still show.
+- `tasks-persist` adds three tasks, reloads, then closes the browser and reopens the same persistent profile. All three still show. Each run makes a new profile folder, `tasks-profile-<random>`, in the evidence folder.
 - `tasks-carry-over` opens `before-midnight` with an unfinished task today, fast-forwards 1 minute, and finds it under the new `Today` with `Carried over`.
 - `tasks-backup` presets `almanac` to `{not json`, adds a task, and finds `almanac.backup.<ms>` holding `{not json` and `almanac` holding the task.
 - `tasks-two-pages` adds a task in each of two pages of one context. Both pages show both, and the key holds both.
@@ -35,4 +35,5 @@ Preconditions:
 - Task rows are `li.task`, and day columns are `li.day`, so a role query for `listitem` inside the week matches both. Query the task list by its name, `Tasks, <weekday> <d> <month>`.
 - Playwright's WebKit drag keeps only `text/plain`, so the page puts the task id there with an `almanac-task:` prefix.
 - Start a drag on the task title, not on the select or the button.
-- A persistent-profile recipe must close its context before it reopens the profile, and the profile folder is deleted afterwards.
+- A persistent-profile recipe must close its context before it reopens the profile.
+- The drive does not delete its `tasks-profile-<random>` folders. Each run leaves one per browser profile in `artifacts/verify/<label>/`.
