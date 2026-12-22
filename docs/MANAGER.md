@@ -23,7 +23,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
-| PR9 | Test and tool gaps | 25 min | | |
+| PR9 | Test and tool gaps | 25 min | 12 min, fix round 1 open | INCONCLUSIVE at 6720f3c |
 | PR10 | Retry, midnight, unknown weather code | 35 min | | |
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | | |
 | PR12 | The `almanac.v2` format | 40 min | | |
@@ -44,6 +44,7 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 |----|-----------|
 | Every PR | Push the branch and open a PR to `main` when the bar passes. Do not merge. (Missed in MVP PR5 and PR6.) |
 | Every PR | The report lists every file from `git diff --name-only main...HEAD` outside the PR's file list, with a one-line reason each. |
+| Every PR | The PR body has one line for every ticked box, with its quoted result and its `artifacts/` path. A search that must find nothing also gets a log, with its exit status. (Missed in PR9.) |
 | Every PR | Save the output of the perf run and of any `verify:live` run under `artifacts/`, and give the local path in the report. |
 | Every PR | Do not delete a persistent browser profile with `rmSync`. Put it in `testInfo.outputPath(...)` or the drive's artifacts folder. |
 | Every PR | `look.spec.ts` passes in all four profiles with the new controls on screen and long content in them. |
@@ -90,6 +91,9 @@ Found but not fixed.
 | Plan review r3 | If the device clock runs ahead at midnight, the forecast may still start on yesterday, and the seventh column stays without a forecast until a reload. | MINOR | Log. |
 | Plan review, last check | A background tab that was frozen can give a second chime if the tab that signalled was closed before it wakes. | MINOR | Log. |
 | Plan review, last check | On Windows and Linux, arrow keys on the closed `Repeat` select apply each option on the way, so the row can leave the day before `Weekly` is reached. Opening the list first works. | MINOR | Log. |
+| PR9 review | The `page` drive reads console errors once the forecast settles, so it can miss a late error from the holidays or the quote. Their own drives and `verify:live` do wait for them. | MINOR | Log. |
+| PR9 review | A leftover `__probe_*` folder makes `npm run lint` fail, so `npm run verify` stops before `npm test` can remove it. `npm test` alone cleans up. | MINOR | Log. |
+| PR9 report | Each `tasks` drive run leaves four profile folders in `artifacts/`, and two `npm test` runs at once in one checkout can delete each other's probes. | MINOR | Log. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -114,3 +118,5 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-22: Stopped with `review-limit`: the review loop used all its rounds and its last check found a BLOCKING item. The plan is NOT approved yet. The user decides: accept the PR17 fix as written, or have it reviewed once more. Nothing else is open.
 - 2026-12-22: plan approved (batch 2, PR9 to PR19) by the user, who accepts the PR17 fix as written, without another review. PR17 and PR18 each still get their own review before merging. Next: hand out PR9 with its Conditions.
 - 2026-12-22: Auto run. PR9 handed out to a lead (branch `pr9-test-gaps`, worktree `../almanac-pr9`) with the every-PR conditions and both PR9 conditions. No user input needed.
+- 2026-12-22: PR9 INCONCLUSIVE (head 6720f3c, checked against main b9ce69f). A fresh sonnet reviewer ran every box except After merge and all passed. 1 BLOCKING: the PR body lacks the quoted results and `artifacts/` paths the plan requires, and two searches have no log. 2 new MINOR findings in the issue list. If fix round 1 changes only `docs/reports/PR9.md` and the PR body, the next review needs to check only that evidence.
+- 2026-12-22: Fix round 1 opened for PR9 (`docs/fixes/PR9-1.md`), for the missing evidence only. No user input needed.
