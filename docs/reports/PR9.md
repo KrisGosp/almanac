@@ -24,10 +24,10 @@ I ran everything below on macOS at e49de8b, unless the row says otherwise. Evide
 | Row 9 (a), put back | The same command | Exit 0, 28 passed. `git status --short src` prints nothing. | `pr9-row9a-restored.log` |
 | Row 9 (b) | `npx playwright test tests/e2e/holidays.spec.ts tests/e2e/perf.spec.ts` | Exit 0, 30 passed, 18 skipped (Desktop Chrome only). The failing test sees one request for 2026 and one for 2027, both answered 500. The count test calls `stubApis(page, "new-year-week")` and checks two loads. | `pr9-perf.log` |
 | Row 9 (c) | `mkdir src/domain/__probe_1`, `npm test`, `ls src/domain`, then `npx vitest run tests/architecture.test.ts --reporter=verbose` | Exit 0, 113 passed. `__probe_1` is gone. The list shows `reads-document.ts`, `reads-navigator.ts` and `reads-session-storage.ts`, each reporting `no-restricted-globals`. | `pr9-row9c.log` |
-| Row 9 (d), search | `grep -n rmSync .claude/skills/verify-almanac/scripts/drives/tasks.mjs` | No match, exit 1. | none, rerun it |
+| Row 9 (d), search | `grep -n rmSync .claude/skills/verify-almanac/scripts/drives/tasks.mjs` | No match, exit 1. | `pr9-row9d-grep.log` |
 | Row 9 (d), runs | `drive.mjs --pr pr9 --feature tasks`, twice in a row | `RESULT PASS` twice, 50 PASS and 0 FAIL each. 8 profile folders remain, 4 per run. | `pr9-drive-tasks-run1.log`, `pr9-drive-tasks-run2.log` |
 | Row 9 (e), drive | Host `api.open-meteo.invalid`, `launch.mjs --port 3419`, `drive.mjs --pr pr9-row9e --feature page --url http://127.0.0.1:3419`, Cleanup | `RESULT FAIL (4 checks)`, exit 1. In all four profiles the one console error ends with `https://api.open-meteo.invalid/v1/forecast?...`. The other checks pass. `git status --short src` prints nothing after the file is put back. | `pr9-row9e.log`, `verify/pr9-row9e/transcript-page.md` |
-| Row 9 (e), search | `grep -n networkidle .claude/skills/verify-almanac/scripts/drives/page.mjs` | No match, exit 1. | none, rerun it |
+| Row 9 (e), search | `grep -n networkidle .claude/skills/verify-almanac/scripts/drives/page.mjs` | No match, exit 1. | `pr9-row9e-grep.log` |
 | Extra: timing tests | The Row 9 (b) command, on the real clock | Pass. See [Timing tests](#timing-tests). | `pr9-perf.log` |
 | Verify | `PERF_MAIN_BYTES=142898 npm run verify` | Exit 0. Vitest 113 passed. Playwright 214 passed, 22 skipped (tests limited to some profiles). `look.spec.ts` passed 13 tests in each of the four profiles. | `pr9-verify.log` |
 | Size | `PERF_MAIN_BYTES=142898 npx playwright test tests/e2e/perf.spec.ts --project="Desktop Chrome" -g "byte budget"` | Exit 0. 142,898 bytes. M is 142,898, measured in this worktree at b9ce69f before any edit. The difference is 0. | `pr9-size.log`, `pr9-size-main.log` |
@@ -110,6 +110,50 @@ Every file in `git diff --name-only main...HEAD` that is not in PR9's list:
 - Skipped in Claude Code: `/deslop` and `control-ui`. The `cursor-team-kit` plugin is not installed. The `verify-almanac` drives cover the browser checks.
 - Skipped: the no-comments pass. The diff adds no code comments.
 - No dev server or proxy is still running.
+
+## Fix round 1
+
+**Goal.** The same as above. This round adds only the evidence that the review found missing (`docs/fixes/PR9-1.md` on `main`). It changes this report and the PR body. No code, test, drive or plan file changes.
+
+### What was wrong
+
+The PR body gave no `artifacts/` path for any box and quoted no result for several of them. It also said that this report had an evidence path for every box, but the two searches had none.
+
+### What I did
+
+- The PR body now has one line for each ticked box, with its quoted result and its `artifacts/` path. The sentence about this report is gone.
+- The rows for the two searches above now cite their logs.
+- I looked for each box's result in its saved log. Three results were in no log, so I ran those parts again and saved the output.
+
+| New log | What it shows |
+|---|---|
+| `pr9-row9d-grep.log` | The `rmSync` search prints nothing, exit 1. |
+| `pr9-row9e-grep.log` | The `networkidle` search prints nothing, exit 1. |
+| `pr9-row9b-requests.log` | `pr9-perf.log` shows that the tests pass, but not which requests they saw. I ran the failing-holidays test and the count test again with `--trace on` and read the requests from the traces. In all four profiles the failing test gets 500 for 2026 and 500 for 2027. The count test runs with the clock at `2026-12-26T09:00:00+02:00`. 8 passed, exit 0. |
+| `pr9-src-clean.log` | `git status --short src` prints nothing, and `src/` and `fixtures/` do not differ from `main`. I ran it in this round, not straight after the Row 9 (a) and (e) edits. |
+| `pr9-fix1-live-box.log` | The whole Live box again, because no log had the Cleanup output. Launch, Doctor, `page` (20 PASS), `tasks` (50 PASS) and `holidays` (32 PASS) end with exit 0. Cleanup stopped the server and port 3418 is free. Screenshots are in `verify/pr9-fix1/`. |
+
+These runs are at 6720f3c, which differs from e49de8b only in `docs/`. The other boxes keep their first logs. I did not run them again.
+
+A script checked that every quoted result in the PR body is in a log cited on the same line (`pr9-fix1-quotes.log`). No existing file in `artifacts/` was deleted or overwritten. The text of the new body is in `pr9-fix1-body.md`.
+
+### Files outside PR9's file list
+
+I ran `git diff --name-only main...HEAD` again. The answer is the same as before:
+
+- `docs/PLAN.md`: ticks PR9's boxes, as each PR must.
+- `docs/reports/PR9.md`: this report, which the manager asks for.
+
+### Principles that changed a choice
+
+- **Prove It Works.** I read each log before I quoted it. That is how I found the two gaps that the review did not name, the request statuses and the Cleanup output.
+- **Laziness Protocol.** I ran again only what had no saved result.
+
+### Process notes
+
+- I started no subagent. The round has no code to write.
+- Skipped from the Bug fix playbook: the search for a cause and the failing test first. The review had already named the cause, and the fix is text.
+- PR 9 is open and not merged. **After merge** is still open. No dev server is running.
 
 ## Needs the user
 
