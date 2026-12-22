@@ -35,7 +35,6 @@ async function look(page) {
   });
 }
 
-/** Opens a scenario with the clock standing still at the given Sofia time, once each API has answered. */
 async function openAt(ctx, scenario, overrides, time) {
   const page = await ctx.open({ scenario, overrides });
   const requests = apiRequests(page);

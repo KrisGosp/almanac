@@ -36,7 +36,6 @@ async function allAnswered(page: Page, requests: ApiRequests, n: number) {
   for (const list of Object.values(requests)) await answered(page, list, n);
 }
 
-/** Opens the page and waits for the first answer of each API. The mocked clock stands still, so it moves only when a test moves it. */
 async function open(page: Page, scenario: string, overrides: ApiResponses, clock = "2026-12-21T09:01:00+02:00") {
   const requests = apiRequests(page);
   await stubApis(page, scenario, overrides);

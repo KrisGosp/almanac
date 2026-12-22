@@ -44,7 +44,6 @@ export async function seedSaved(page, saved) {
   );
 }
 
-/** The answer for this request: the next one of a list, whose last answer repeats, or the only one. */
 function nextAnswer({ asked }, url, configured) {
   const byYear = typeof configured === "object" && !Array.isArray(configured);
   const answers = [byYear ? configured[new URL(url).pathname.match(/\/(\d{4})\//)?.[1]] : configured].flat();
