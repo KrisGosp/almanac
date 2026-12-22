@@ -23,7 +23,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
-| PR9 | Test and tool gaps | 25 min | 12 min, fix round 1 open | INCONCLUSIVE at 6720f3c |
+| PR9 | Test and tool gaps | 25 min | 14 min (12, plus 2 for fix round 1) | VERIFIED at 10d7aab, merged a7beb62, live checks passed |
 | PR10 | Retry, midnight, unknown weather code | 35 min | | |
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | | |
 | PR12 | The `almanac.v2` format | 40 min | | |
@@ -44,7 +44,7 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 |----|-----------|
 | Every PR | Push the branch and open a PR to `main` when the bar passes. Do not merge. (Missed in MVP PR5 and PR6.) |
 | Every PR | The report lists every file from `git diff --name-only main...HEAD` outside the PR's file list, with a one-line reason each. |
-| Every PR | The PR body has one line for every ticked box, with its quoted result and its `artifacts/` path. A search that must find nothing also gets a log, with its exit status. (Missed in PR9.) |
+| Every PR | The PR body has one line for every ticked box, with its quoted result and its `artifacts/` path. A search that must find nothing also gets a log, with its exit status. The log named on a line shows everything that line says. (Missed in PR9.) |
 | Every PR | Save the output of the perf run and of any `verify:live` run under `artifacts/`, and give the local path in the report. |
 | Every PR | Do not delete a persistent browser profile with `rmSync`. Put it in `testInfo.outputPath(...)` or the drive's artifacts folder. |
 | Every PR | `look.spec.ts` passes in all four profiles with the new controls on screen and long content in them. |
@@ -94,6 +94,7 @@ Found but not fixed.
 | PR9 review | The `page` drive reads console errors once the forecast settles, so it can miss a late error from the holidays or the quote. Their own drives and `verify:live` do wait for them. | MINOR | Log. |
 | PR9 review | A leftover `__probe_*` folder makes `npm run lint` fail, so `npm run verify` stops before `npm test` can remove it. `npm test` alone cleans up. | MINOR | Log. |
 | PR9 report | Each `tasks` drive run leaves four profile folders in `artifacts/`, and two `npm test` runs at once in one checkout can delete each other's probes. | MINOR | Log. |
+| PR9 review 2 | The PR9 body and report cite a log that does not show the whole claim in a few rows. The right logs exist in `artifacts/`. | MINOR | Log. Now part of the evidence condition. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -120,3 +121,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-22: Auto run. PR9 handed out to a lead (branch `pr9-test-gaps`, worktree `../almanac-pr9`) with the every-PR conditions and both PR9 conditions. No user input needed.
 - 2026-12-22: PR9 INCONCLUSIVE (head 6720f3c, checked against main b9ce69f). A fresh sonnet reviewer ran every box except After merge and all passed. 1 BLOCKING: the PR body lacks the quoted results and `artifacts/` paths the plan requires, and two searches have no log. 2 new MINOR findings in the issue list. If fix round 1 changes only `docs/reports/PR9.md` and the PR body, the next review needs to check only that evidence.
 - 2026-12-22: Fix round 1 opened for PR9 (`docs/fixes/PR9-1.md`), for the missing evidence only. No user input needed.
+- 2026-12-22: PR9 VERIFIED (head 10d7aab, checked against main cea1817). Fix round 1 changed only `docs/reports/PR9.md` and the PR body. A fresh sonnet reviewer checked every quoted result against its log and ran `npm run verify` again: exit 0. No BLOCKING, 2 MINOR about which log a row cites (one line in the issue list).
+- 2026-12-22: PR9 merged (#9, a7beb62). After-merge box passed, run by a fresh sonnet subagent: Vercel `success`, `verify:live` `RESULT PASS`, live drives `page` and `tasks` `RESULT PASS` (`artifacts/pr9-live*.log`). The manager does not tick it in `docs/PLAN.md`; this line is the record.
+- 2026-12-22: Auto run. PR10 handed out to a lead (branch `pr10-retry`, worktree `../almanac-pr10`) with the every-PR conditions and the PR10 condition. No user input needed.
