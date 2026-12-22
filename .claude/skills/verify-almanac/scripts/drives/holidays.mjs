@@ -7,7 +7,7 @@ const url = (year) => `https://date.nager.at/api/v3/PublicHolidays/${year}/BG`;
 async function openWeek(ctx, scenario, overrides) {
   const page = await ctx.open(scenario ? { scenario, overrides } : {});
   const requests = [];
-  page.on("request", (request) => request.url().startsWith("https://date.nager.at/") && requests.push(request.url()));
+  page.on("request", (request) => request.url().startsWith("https://date.nager.at/") && requests.push(request));
   ctx.log(`- action: open ${ctx.url}/ ${scenario ? `with scenario ${scenario}${overrides ? ` ${JSON.stringify(overrides)}` : ""}` : "with the real clock and APIs"}`);
   await page.goto(ctx.url + "/");
   await week(page).getByRole("listitem").nth(6).waitFor();
@@ -23,7 +23,7 @@ async function labels(page) {
 async function observe(page, requests) {
   return {
     labels: await labels(page),
-    requests: [...requests].sort(),
+    requests: requests.map((request) => request.url()).sort(),
     forecastLines: await week(page).getByRole("listitem").getByRole("paragraph").count(),
     status: await page.getByRole("status").allInnerTexts(),
   };
@@ -51,11 +51,15 @@ async function driveLocal(ctx) {
     ["new-year-week made one request for 2026 and one for 2027", same(ny.requests, [url(2026), url(2027)])],
   );
 
-  const f = await openWeek(ctx, "christmas-week", { nager: "fail" });
+  const f = await openWeek(ctx, "new-year-week", { nager: "fail" });
   await f.page.getByRole("listitem").first().getByRole("paragraph").waitFor();
-  const bad = await observe(f.page, f.requests);
+  const statuses = await Promise.all(f.requests.map(async (request) => (await request.response())?.status()));
+  const bad = { ...(await observe(f.page, f.requests)), statuses };
   ctx.log(`- observed: ${JSON.stringify(bad)}`);
-  checks.push(["fail: no label shows, the 7 forecast lines stay and no status line shows", bad.labels.every((l) => l.length === 0) && bad.forecastLines === 7 && bad.status.length === 0]);
+  checks.push(
+    ["fail: one request for 2026 and one for 2027, both answered 500", same(bad.requests, [url(2026), url(2027)]) && same(bad.statuses, [500, 500])],
+    ["fail: no label shows, the 7 forecast lines stay and no status line shows", bad.labels.every((l) => l.length === 0) && bad.forecastLines === 7 && bad.status.length === 0],
+  );
 
   const h = await openWeek(ctx, "christmas-week", { nager: "hang" });
   await h.page.getByRole("listitem").first().getByRole("paragraph").waitFor();

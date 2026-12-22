@@ -1,17 +1,18 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { devices, expect, test, type Page, type Response } from "@playwright/test";
 import { sofiaDate, weekFrom } from "../../src/domain/dates";
-import { yearsOf } from "../../src/domain/holidays";
 import { savedWith } from "../support/almanac";
-import { seedSaved } from "../support/stub-apis.mjs";
+import { seedSaved, stubApis } from "../support/stub-apis.mjs";
 
 const budget = 190_000;
 const allowedGrowth = 25_000;
 const mainBytes = process.env.PERF_MAIN_BYTES;
-const forecastFixture = fileURLToPath(new URL("../../fixtures/open-meteo/2026-12-21.json", import.meta.url));
+const forecastFixture = JSON.parse(readFileSync(new URL("../../fixtures/open-meteo/2026-12-21.json", import.meta.url), "utf8"));
 const quotesFixture = fileURLToPath(new URL("../../fixtures/dummyjson/quotes.json", import.meta.url));
+const forecastLine = /^(Clear|Cloudy|Rain|Snow), -?\d+° to -?\d+°$/;
+const todayInSofia = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit" }).format(Date.now());
 
 async function stubNager(page: Page) {
   await page.route("https://date.nager.at/**", (route) => {
@@ -25,7 +26,10 @@ async function stubNager(page: Page) {
 
 async function stubForecast(page: Page) {
   await page.route("https://api.open-meteo.com/**", (route) =>
-    route.fulfill({ path: forecastFixture, contentType: "application/json", headers: { "access-control-allow-origin": "*" } }),
+    route.fulfill({
+      json: { ...forecastFixture, daily: { ...forecastFixture.daily, time: weekFrom(sofiaDate(Date.now())) } },
+      headers: { "access-control-allow-origin": "*" },
+    }),
   );
 }
 
@@ -62,9 +66,8 @@ for (const quotes of ["answered", "held"] as const) {
     test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
     const times: number[] = [];
     const requestCounts: number[] = [];
-    const nagerCounts: number[] = [];
     const quoteCounts: number[] = [];
-    const yearsInWeek = yearsOf(weekFrom(sofiaDate(Date.now()))).length;
+    const forecastStarts: string[] = [];
     for (let load = 0; load < 5; load++) {
       const context = await browser.newContext({ ...devices["Desktop Chrome"], baseURL });
       const page = await context.newPage();
@@ -72,14 +75,13 @@ for (const quotes of ["answered", "held"] as const) {
       await stubNager(page);
       await stubQuotes(page, quotes);
       let requests = 0;
-      let nagerRequests = 0;
       let quoteRequests = 0;
       page.on("request", (request) => {
         const host = new URL(request.url()).hostname;
         if (host === "api.open-meteo.com") requests++;
-        if (host === "date.nager.at") nagerRequests++;
         if (host === "dummyjson.com") quoteRequests++;
       });
+      const forecastAnswer = page.waitForResponse("https://api.open-meteo.com/**");
       await page.goto("/", { waitUntil: "commit" });
       const shown = await page.waitForFunction(
         () => {
@@ -91,23 +93,40 @@ for (const quotes of ["answered", "held"] as const) {
         { polling: "raf" },
       );
       times.push(Math.round((await shown.jsonValue()) as number));
-      await page.getByRole("list", { name: "This week" }).getByRole("listitem").first().getByRole("paragraph").waitFor();
-      await page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => entry.name.includes("date.nager.at")));
+      const columns = page.getByRole("list", { name: "This week" }).getByRole("listitem");
+      await expect(columns.filter({ has: page.getByRole("paragraph").filter({ hasText: forecastLine }) })).toHaveCount(7);
+      forecastStarts.push((await (await forecastAnswer).json()).daily.time[0]);
       await expect(page.locator(".habits-quote")).toHaveCount(quotes === "answered" ? 1 : 0);
       requestCounts.push(requests);
-      nagerCounts.push(nagerRequests);
       quoteCounts.push(quoteRequests);
       await context.close();
     }
     const median = [...times].sort((a, b) => a - b)[2];
-    console.log(`perf: quote route ${quotes}, 7 columns visible at ${times.join(", ")} ms after navigation start, median ${median} ms, limit 1000; Open-Meteo requests per load ${requestCounts.join(", ")}, limit 1`);
-    console.log(`perf: Nager.Date requests per load ${nagerCounts.join(", ")}, limit ${yearsInWeek}; quote requests per load ${quoteCounts.join(", ")}, limit 1`);
+    console.log(`perf: quote route ${quotes}, 7 columns visible at ${times.join(", ")} ms after navigation start, median ${median} ms, limit 1000; Open-Meteo requests per load ${requestCounts.join(", ")}, limit 1; forecast starts on ${forecastStarts.join(", ")}`);
+    console.log(`perf: quote requests per load ${quoteCounts.join(", ")}, limit 1`);
+    expect(forecastStarts).toEqual(Array(5).fill(todayInSofia()));
     expect(median).toBeLessThanOrEqual(1000);
     expect(Math.max(...requestCounts)).toBeLessThanOrEqual(1);
-    expect(Math.max(...nagerCounts)).toBeLessThanOrEqual(yearsInWeek);
     expect(quoteCounts).toEqual([1, 1, 1, 1, 1]);
   });
 }
+
+test("in new-year-week each of two loads asks Nager.Date once for 2026 and once for 2027", async ({ page }) => {
+  const bothYears = ["https://date.nager.at/api/v3/PublicHolidays/2026/BG", "https://date.nager.at/api/v3/PublicHolidays/2027/BG"];
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).hostname === "date.nager.at") requests.push(request.url());
+  });
+  await stubApis(page, "new-year-week");
+
+  await page.goto("/");
+  await expect(page.locator(".holiday")).toHaveCount(2);
+  expect(requests.splice(0).sort()).toEqual(bothYears);
+
+  await page.reload();
+  await expect(page.locator(".holiday")).toHaveCount(2);
+  expect(requests.splice(0).sort()).toEqual(bothYears);
+});
 
 test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of Enter", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");

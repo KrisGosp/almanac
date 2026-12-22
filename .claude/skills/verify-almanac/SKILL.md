@@ -49,7 +49,7 @@ node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature <nam
 - Without `--url`, drives the server that Launch recorded, and exits 1 if there is none.
 - `--url <url>` drives that URL instead, for example the live deploy. It needs no Launch, and the transcript's head and build lines say they are not recorded. Recipes see `ctx.live = true` and use the real clock and the real APIs.
 - Takes the profiles from `playwright.config.ts`, so it runs the same four as `npm run e2e`: `Desktop Chrome` and `Pixel 7` in Chromium, `Desktop Safari` and `iPhone 14` in WebKit. Each profile gets a fresh browser.
-- Collects `console` errors and `pageerror` events from every page the recipe opens and adds a `no console errors` check. An error from an API request that the scenario fails or hangs on purpose does not count.
+- Collects `console` errors and `pageerror` events from every page the recipe opens and adds a `no console errors` check. Each `console` error ends with the URL it came from, when the browser gives one. An error from an API request that the scenario fails or hangs on purpose does not count.
 - Exit 0 only when every check passes in every profile. A failure prints `FAIL <check>` next to the observed values.
 
 ### Recipe contract
@@ -58,6 +58,7 @@ A recipe is `scripts/drives/<name>.mjs` with a default export `async (ctx) => ch
 
 - `ctx.open({ scenario, overrides } = {})` returns a fresh page in a new context of the profile's browser, with the profile's device settings and a 5 s default timeout. With a `scenario` from `fixtures/scenarios.json`, it installs that scenario's clock and API stubs (`tests/support/stub-apis.mjs`), and `overrides` replaces single API responses, for example `{ openMeteo: "fail" }`. `saved` presets the `almanac` key (a name from the `saved` map in `fixtures/scenarios.json`, an `AlmanacData` object, or `{ raw: "<text>" }`). `sameContextAs: page` opens a second page in that page's context, and `profileDir` opens a persistent profile. `ctx.profile` is the profile name. The recipe opens `ctx.url + "/"` itself.
 - `ctx.url` is the recorded server URL, or the `--url` value. `ctx.live` is `true` with `--url`. A live recipe opens with no scenario.
+- `ctx.outDir` is the absolute path of the evidence folder, `artifacts/verify/<pr>/`. A recipe can keep its own files there, for example a persistent profile.
 - `ctx.log(line)` writes to the console and the transcript. Log `- action: ...` before each user action and `- observed: <json>` after reading state.
 - `ctx.capture(suffix)` saves the screenshot and ARIA snapshot of the page opened last, at the moment that proves the feature. It finishes running CSS transitions first. The suffix is optional and goes at the end of the file name, so a recipe can save several views, for example `ctx.capture("habits")`. A second call with the same suffix, or a second call with none, overwrites the first. If the recipe never calls it, Drive captures after the recipe returns.
 - `checks` is an array of `[name, ok]` pairs. A thrown error becomes one failed check.
@@ -71,7 +72,7 @@ To add a feature, write `features/<name>.md` (see [features/README.md](features/
 npm run verify:live -- <url>
 ```
 
-- Opens `<url>/` in Chromium (Desktop Chrome, Pixel 7) and WebKit (Desktop Safari, iPhone 14) with the real clock and the real APIs. It routes nothing and imports nothing from `src/`.
+- Opens `<url>/` in Chromium (Desktop Chrome, Pixel 7) and WebKit (Desktop Safari, iPhone 14) with the real clock and the real APIs. It routes nothing and imports nothing from `src/`. It collects errors with `consoleErrors` from `tests/support/stub-apis.mjs`, as Drive does, so each `console` error ends with its URL.
 - Waits up to 20 s for the header weather to settle, then prints each observed value with `PASS` or `FAIL`. Today's checks: 7 columns in `This week`, a forecast line on every column, a header that matches `Sofia, <t>° and <condition>`, a label for every holiday Nager.Date lists for the week (the script fetches Nager.Date itself and prints the Christmas names when they fall in the week), a quote and its author in the Plan view, exactly one quote request per load with a body of at most 100,000 gzipped bytes, and no console or page errors. Later PRs append theirs to the `checks` list in `scripts/verify-live.mjs`.
 - Saves a desktop and a phone screenshot per engine to `artifacts/verify-live/` (git-ignored).
 - Ends with `RESULT PASS` and exit 0, or `RESULT FAIL` and exit 1. A missing or invalid URL exits 1 with the usage line.

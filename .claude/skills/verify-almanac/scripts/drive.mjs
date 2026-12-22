@@ -88,7 +88,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
     log(`\n## ${profile} (${device.defaultBrowserType}, ${device.viewport.width}x${device.viewport.height})\n`);
     let checks;
     try {
-      checks = await recipe({ url, live, profile, log, open, capture });
+      checks = await recipe({ url, live, profile, outDir, log, open, capture });
     } catch (error) {
       checks = [[`${feature} threw: ${error.message.split("\n")[0]}`, false]];
     }

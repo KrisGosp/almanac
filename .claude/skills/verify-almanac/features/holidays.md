@@ -6,7 +6,7 @@ Each of the 7 day columns lists the Bulgarian public holidays that fall on its d
 
 - `holidays-christmas` shows `Christmas Eve`, `Christmas Day` and `Second day of Christmas` on Thu 24, Fri 25 and Sat 26 in `christmas-week`, with exactly three labels and one request for 2026.
 - `holidays-new-year` shows `Second day of Christmas` on the first column and `New Year's Day` on the last in `new-year-week`, from one request for 2026 and one for 2027.
-- `holidays-fail` shows no label and keeps the forecast lines and 7 columns when both years fail.
+- `holidays-fail` shows no label and keeps the forecast lines and 7 columns in `new-year-week` when the requests for 2026 and 2027 both get a 500.
 - `holidays-hang` shows no label and no `Forecast unavailable` line while Nager.Date never answers, also 9 seconds later.
 - `holidays-live` shows a label for every holiday Nager.Date lists for the real week, on the deployed page.
 
@@ -21,7 +21,7 @@ Preconditions:
 
 - Launch printed `ready` and Doctor reports `healthy`, or a deployed URL is passed with `--url`.
 
-- **Local.** Run `node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature holidays`. Each profile opens `christmas-week`, `new-year-week`, then `christmas-week` with `{"nager":"fail"}` and `{"nager":"hang"}`. The `observed` lines list the labels per column and the Nager.Date request URLs. PASS lines start `christmas-week`, `new-year-week`, `fail` and `hang`.
+- **Local.** Run `node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature holidays`. Each profile opens `christmas-week`, `new-year-week`, `new-year-week` with `{"nager":"fail"}`, then `christmas-week` with `{"nager":"hang"}`. The `observed` lines list the labels per column and the Nager.Date request URLs. The `fail` line also lists the status of each answer. PASS lines start `christmas-week`, `new-year-week`, `fail` and `hang`.
 - **Live.** Run `drive.mjs --pr <label> --feature holidays --url <url>`. It fetches Nager.Date for the week's years from Node and checks that each column shows exactly those names. `npm run verify:live -- <url>` runs the same check.
 - **Proof.** `artifacts/verify/<label>/holidays-<profile>.png` shows the labelled columns. `transcript-holidays.md` ends with `RESULT PASS`.
 

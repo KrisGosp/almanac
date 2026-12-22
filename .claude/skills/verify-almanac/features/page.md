@@ -19,10 +19,10 @@ Preconditions:
 
 - Launch printed `ready` and Doctor reports `healthy`, or a deployed URL is passed with `--url`.
 
-- **Open the page.** Visit `/` and wait for the network to go idle. Run `node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature page`. Locally the page opens with the `christmas-week` scenario clock and API stubs. With `--url` it uses the real clock and APIs. Each profile logs `action: open <url>/` and `PASS HTTP 200`.
+- **Open the page.** Visit `/` and wait for the banner. Then wait up to 20 s for the header weather (`Sofia, <t>°`) or the line `Forecast unavailable`. The drive fails if neither shows. Run `node .claude/skills/verify-almanac/scripts/drive.mjs --pr <label> --feature page`. Locally the page opens with the `christmas-week` scenario clock and API stubs. With `--url` it uses the real clock and APIs. Each profile logs `action: open <url>/` and `PASS HTTP 200`.
 - **Brand.** Read the text `Almanac` inside the banner landmark. The transcript shows `"brand":["Almanac"]` and `PASS banner shows the brand Almanac`.
 - **Title and language.** Read `document.title` and `html[lang]`. The transcript shows `PASS title is Almanac` and `PASS html lang="en"`.
-- **Console.** Drive collects `console` errors and `pageerror` events during the load. The transcript shows `"consoleErrors":[]` and `PASS no console errors`.
+- **Console.** Drive collects `console` errors and `pageerror` events during the load. Each `console` error ends with its URL. The transcript shows `"consoleErrors":[]` and `PASS no console errors`.
 - **Proof.** `artifacts/verify/<label>/page-<profile>.png` shows the header, `page-<profile>.aria.txt` holds `banner` with the text `Almanac`, and `transcript-page.md` ends with `RESULT PASS`.
 
 ## Gotchas

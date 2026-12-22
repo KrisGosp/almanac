@@ -53,6 +53,15 @@ test("christmas-week shows the quote of 21 December, from one request per load",
   expect(requests).toEqual([quotesUrl, quotesUrl]);
 });
 
+test("the quote line is set in Instrument Sans", async ({ page }) => {
+  await stubApis(page, "christmas-week");
+  await page.goto("/");
+  await expect(line(page)).toHaveText(on21December);
+
+  const firstFamily = await line(page).evaluate((element) => getComputedStyle(element).fontFamily.split(",")[0]);
+  expect(firstFamily).toMatch(/^[\W_]*Instrument[\W_]+Sans(?![\W_]*Fallback)/);
+});
+
 test("at Sofia midnight the next quote shows with no new request, and the longest one fits at 390 px", async ({ page }) => {
   const requests = quoteRequests(page);
   await stubApis(page, "before-midnight");
