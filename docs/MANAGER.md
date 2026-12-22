@@ -23,7 +23,18 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
-| | | | | |
+| PR9 | Test and tool gaps | 25 min | | |
+| PR10 | Retry, midnight, unknown weather code | 35 min | | |
+| PR11 | Task, timer and keyboard fixes, rain colour | 35 min | | |
+| PR12 | The `almanac.v2` format | 40 min | | |
+| PR13 | City | 45 min | | |
+| PR14 | Month view | 45 min | | |
+| PR15 | Task times and quick add | 35 min | | |
+| PR16 | Repeating tasks | 50 min | | |
+| PR17 | Session-end signal | 45 min | | |
+| PR18 | Export and import | 40 min | | |
+| PR19 | Background, closing checks | 45 min | | |
+| Total | Lead time only, reviews not included | 440 min | | |
 
 ## Conditions
 
@@ -37,6 +48,25 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | Every PR | Do not delete a persistent browser profile with `rmSync`. Put it in `testInfo.outputPath(...)` or the drive's artifacts folder. |
 | Every PR | `look.spec.ts` passes in all four profiles with the new controls on screen and long content in them. |
 | Every PR | An after-merge check that fails only because a public API failed, with the page showing the right failure state, is run again before it counts. |
+| PR9 | Row 9 (c): run `npx vitest run tests/architecture.test.ts --reporter=verbose` to list the probes. Row 9 (e): the `page` drive waits for the banner and then for the header or the failure line to settle, before it reads console errors. Size: a difference of up to 50 bytes from M counts as equal. |
+| PR9 | The timing tests in `perf.spec.ts` run on the real clock with a forecast that starts on 2026-12-21, so from 2026-12-28 on they find no forecast for today and fail. Serve them a forecast whose 7 days start today in Sofia, and keep the real clock. Extra box: the timing tests pass, `perf.spec.ts` no longer serves `2026-12-21.json` as it is, and the first day it serves equals today in Sofia. |
+| PR10 | Only a request that the page is using now is retried. A failed request for a day (or, from PR13, a city) that is no longer shown is not tried again. When a failed request is used again, for example after a switch to another view and back, it is tried at once. Extra case for each: a failed forecast of a past day is not requested again; holidays fail, switch to Habits and back, and one new request starts. |
+| PR12 | The rename also touches `tests/dates`, `holidays`, `tasks`, `habits`, `quote`, `focus` (`.test.ts`) and `tests/e2e/perf.spec.ts`. They count as in the file list, for the rename only. |
+| PR12 | Data safety, a must-fix. When `almanac.v2` is absent, every read and every write starts from the migrated MVP data, never from empty data. Today `change()` in `useAlmanac.ts` starts from `emptyData`. Extend the box on a failing first `setItem`: then let writes work and add a task, and `almanac.v2` holds all of `mvp-full` plus that task. |
+| PR12 | Checks that prove nothing was saved must read `almanac.v2` and compare its text before and after the action. This covers the `quote` live drive, `habits.spec.ts` and `tasks.spec.ts`, which now read the old key. |
+| PR13 | `tests/quote.test.ts` and any other test that imports `sofiaDate` count as in the file list. `empty` (204 or 404) means no data for holidays only. For the forecast and the quote it is a failure, so the retry of item 1 still runs. For the city search it shows `City search unavailable`, with no automatic retry. |
+| PR13 | Choosing the city that is already chosen returns the same data object (item 6). Extra boxes: a `toBe(data)` unit case, and 0 `setItem` calls when Tokyo is chosen a second time. Focus still returns to `Change city`. |
+| PR14 | Visible content, item 16. In a desktop cell the holiday names, the task titles and, for the next 7 days, the forecast are visible text. The opened day shows its date, every holiday name in full and, for the next 7 days, its forecast (condition, min and max) as visible text at every width. Below 640 px a cell of the next 7 days also shows a visible forecast mark. Extra box in `month.spec.ts`, on visible text and not on accessible names: at 1280 px the cell of 24 December shows its holiday, a task title and its forecast; at 390 px the opened 24 December shows its holiday name and forecast, and its cell shows the forecast mark. |
+| PR14 | Pressing `Move` with the date the row is already shown on writes nothing (item 6). Extra box: 0 `setItem` calls. If the Tab loop in `look.spec.ts` stops early on `Move to date`, because one date input takes several Tab presses, change the loop and not the control. |
+| PR14 | The line `No holiday data for <country>` shows in the Month view as well as in Plan. Extra box: Mumbai in both views, still one request. |
+| PR15 | In the add field of a column or an opened day, text that leaves no title (such as `7am`) becomes the title on that field's own day, not on today. Extra unit case and e2e check. |
+| PR16 | Moving a repeat to the day it is already shown on returns the same data object, and so does setting the pattern it already has (item 6). Extra boxes: drop a repeat on its own column, and press `Move` with its own date in Month: 0 `setItem` calls and Repeat is unchanged. `repeats.test.ts` has a `toBe(data)` case for every exported action of `repeats.ts` that can change nothing. |
+| PR16 | Extra box, item 4 for repeats: tick today's repeat in Plan while its timer runs (after 10 min), while it is paused, and while it is only chosen. Running and paused: `1 session today, 10 min`, timer idle, picker empty. Chosen: no session, picker empty. |
+| PR16 | Keyboard focus is never lost to the page body. After using the `Repeat` select, focus is on the `Repeat` select of the same row. After pressing a weekday button, focus stays on that button. If the row has left the day, and after `Skip this day` and `Delete repeat`, focus is on that day's add field, or on the opened day's heading for a past day, which has no add field. Extra box: check each by keyboard. |
+| PR16 | Moving a repeat also takes its day out of `doneDays`; otherwise a ticked repeat would stay on its old day. Extra box: move a ticked repeat, and the old day is empty while the new day has one ticked normal task. |
+| PR17 | Which page may signal. A page may signal a session only if it saw that timer running before the timer's end, and the timer as the page reads it (`focusOf`) did not change to anything else between then and the recording of the session. Pause, reset, finish and import are changes, and so is a timer that reads as idle because its task or repeat is gone. After the session is recorded and its signal decided, the page forgets the timer, so the same timer coming back by import gives nothing. A timer first seen at or after its end gives no signal in the tab that first saw it then. Only a full 25-minute session signals: an early `Finish task` or a tick gives none, also not in another open tab. Extra box: two tabs, `Finish task` at 10 min, 0 signals in both. |
+| PR17 | Which tab signals. Recording and signalling are separate, because the tab that records may have had no press and so cannot play sound. There is exactly one signal per session across all open tabs, and it comes from a tab whose audio can play, if there is one. Suggested: every tab that may signal asks for the session's lock, with `ifAvailable`, when the session is recorded, by itself or by another tab; a tab with a suspended audio context waits about 500 ms first; the winner keeps the lock until its page closes, which replaces the plan's 10 s. There is no time limit after the end, so a late signal (sleep, a slowed hidden tab) still comes once. Extra boxes: (a) two tabs, only one with running audio, tried with each of them as the recording tab: that one gives the only chime, and there is one notification in total, within 2 s. (b) One tab, hidden before the end, with the clock jumped to 27:00 and then shown: exactly one chime and one notification. The notification counts are for the desktop profiles; the phone profiles expect the chime only, as in Row 13. |
+| PR18 | Extra boxes, item 13 (no signal for a session that ended in an imported file), counted across all open tabs, with 0 new chimes and notifications after `Replace`: (a) Start, Export at 5 min, let the session end and signal, then import that file. (b) Start, Export, Reset, wait 30 min, import. (c) The same as (b) with a second tab open. (d) Start, Export at 5 min, delete the task, wait 30 min, import, with one tab and with two. |
 
 ## For the plan review
 
@@ -56,6 +86,10 @@ Found but not fixed.
 | MVP PR3 | Today's ink outline is faint on a rain column. The new rain fill is slightly darker, so it may get fainter. | MINOR | Log. |
 | MVP PR5 | No touch drag on phones. The `Move to day` select covers it. | MINOR | Log. |
 | MVP PR6 | Habit cells show no visible date. | MINOR | Log. |
+| Plan review r2 | A tab left open on a deploy from PR12 to PR15 can overwrite a running timer on a repeat, because it reads that timer as idle. No task or finished session is lost. | MINOR | Log. |
+| Plan review r3 | If the device clock runs ahead at midnight, the forecast may still start on yesterday, and the seventh column stays without a forecast until a reload. | MINOR | Log. |
+| Plan review, last check | A background tab that was frozen can give a second chime if the tab that signalled was closed before it wakes. | MINOR | Log. |
+| Plan review, last check | On Windows and Linux, arrow keys on the closed `Repeat` select apply each option on the way, so the row can leave the day before `Weekly` is reached. Opening the list first works. | MINOR | Log. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -76,3 +110,5 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 
 - 2026-12-22: Batch 2 PROJECT.md approved by the user, as written (no task editing). Three review rounds, the last one PASS (details in `docs/mvp/MANAGER.md`). MVP documents moved to `docs/mvp/`. Next: planning. There is no plan for this batch yet.
 - 2026-12-22: Auto run. No `docs/PLAN.md` for batch 2, so handed off to a planning session (Multi-phase plan, PR9 onwards, with the directive above). No user input needed.
+- 2026-12-22: The planning session ran and wrote `docs/PLAN.md` (PR9 to PR19, commit 9de7df3). Plan review, all by fresh sonnet reviewers. Round 1: 3 BLOCKING (visible content in Month, a repeat dropped on its own day, the chime with two tabs). Round 2: 2 BLOCKING (a signal after importing your own export, choosing the same city again). Round 3: 2 BLOCKING, both caused by the manager's own round 2 conditions (a forecast rule that broke the perf test, a time limit that lost a late chime). All solved as Conditions, no replan needed. Last check of those fixes: 1 BLOCKING, in the first PR17 condition (delete the timer's task, then import an export with that timer: a chime that item 13 forbids). The reviewer's own fix is now in the PR17 condition and PR18 box (d), but no reviewer has checked it.
+- 2026-12-22: Stopped with `review-limit`: the review loop used all its rounds and its last check found a BLOCKING item. The plan is NOT approved yet. The user decides: accept the PR17 fix as written, or have it reviewed once more. Nothing else is open.
