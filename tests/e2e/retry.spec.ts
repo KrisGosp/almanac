@@ -232,16 +232,24 @@ test("a failed forecast of a past day is not asked for again after midnight", as
   expect(await requestCounts(page, requests)).toEqual({ ...allApis(1), forecast: 2 });
 });
 
-test("a tab that slept past midnight asks once for the new day when it shows, not for the past day too", async ({ page }) => {
-  const requests = await open(page, "overnight", { openMeteo: [503, "open-meteo/2026-12-22.json"] }, "2026-12-21T23:59:30+02:00");
+const wakes: { how: string; wake: (page: Page) => Promise<void> }[] = [
+  { how: "the tab shows", wake: async (page) => void (await setTabVisible(page, false), await setTabVisible(page, true)) },
+  { how: "the browser comes online", wake: comeOnline },
+  { how: "a late retry timer fires before the minute timer", wake: (page) => page.clock.runFor(30 * second) },
+];
 
-  await setTabVisible(page, false);
-  await page.clock.setSystemTime("2026-12-22T08:00:00+02:00");
-  await setTabVisible(page, true);
+for (const { how, wake } of wakes) {
+  test(`after a sleep past midnight, when ${how}, only the new day's forecast is asked for`, async ({ page }) => {
+    const requests = await open(page, "overnight", { openMeteo: [503, "open-meteo/2026-12-22.json"] }, "2026-12-21T23:59:20+02:00");
 
-  await expect(forecastLines(page)).toHaveText(from22December);
-  expect(await requestCounts(page, requests)).toEqual({ ...allApis(1), forecast: 2 });
-});
+    // setSystemTime moves the clock without firing a timer, as a sleeping computer does.
+    await page.clock.setSystemTime("2026-12-22T08:00:00+02:00");
+    await wake(page);
+
+    await expect(forecastLines(page)).toHaveText(from22December);
+    expect(await requestCounts(page, requests)).toEqual({ ...allApis(1), forecast: 2 });
+  });
+}
 
 test("a year that stays in the week across midnight keeps its own retry time when the next year joins", async ({ page }) => {
   const requests = await open(page, "christmas-week", { nager: { "2026": 503, "2027": "nager/2027.json" } }, "2026-12-25T23:59:50+02:00");

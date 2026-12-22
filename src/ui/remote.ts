@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { retryWaitMs } from "../domain/retry";
 import { getJson } from "../platform/http";
 import { isTabVisible, onTabWake } from "../platform/tab";
+import { refreshNow } from "./useNow";
 
 export type Remote<T> = { status: "loading" } | { status: "ok"; value: T } | { status: "failed" };
 /** Requests with the same key are one request, so a key always has the same URL and parser. */
@@ -30,18 +32,24 @@ function createEntry<T>({ url, parse }: ApiRequest<T>): Entry<T> {
     if (value === undefined) {
       failures++;
       remote = { status: "failed" };
-      timer = setTimeout(run, retryWaitMs(failures));
+      timer = setTimeout(retry, retryWaitMs(failures));
     } else {
       remote = { status: "ok", value };
     }
     for (const listener of listeners) listener();
   }
 
+  /** After a sleep the page can still show yesterday. Render today first, so that a past day's request has no listener left. */
+  function retry() {
+    flushSync(refreshNow);
+    void run();
+  }
+
   return {
     subscribe(listener) {
       listeners.add(listener);
       if (listeners.size === 1) {
-        stopWake = onTabWake(run);
+        stopWake = onTabWake(retry);
         void run();
       }
       return () => {
