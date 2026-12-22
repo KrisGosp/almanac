@@ -287,9 +287,9 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 **Change**
 
-- [ ] Add the keyed request store of [Requests](#requests) and move all three APIs to it. Delete the module-level promises.
-- [ ] Put today in the forecast's key.
-- [ ] `nowCondition` may be missing. The header then shows the city and the temperature.
+- [x] Add the keyed request store of [Requests](#requests) and move all three APIs to it. Delete the module-level promises.
+- [x] Put today in the forecast's key.
+- [x] `nowCondition` may be missing. The header then shows the city and the temperature.
 
 **Out of scope.** Another city. Answers 204 and 404. Refreshing the current temperature during the day.
 
@@ -297,15 +297,15 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 **Boxes**
 
-- [ ] **Row 1.** `npx playwright test tests/e2e/retry.spec.ts`. For each API, the stub answers 503 three times, then 200. After 30 s, 2 min and 10 min of mocked time there are 2, 3 and 4 requests. Then the data shows, and for the forecast the failure line is gone. With an `online` event, one more request starts at once. While the tab is hidden, 15 min pass with no request, and one starts when the tab shows. With four 503 answers, a fifth request comes 10 min after the fourth. After success, 30 more minutes and an `online` event add no request.
-- [ ] **Row 2.** The clock is at 23:59 and moves 2 min, and the second forecast answer is `2026-12-22.json`. There are 7 columns from `Today Tue 22`, each with a forecast, and exactly 2 forecast requests. With the tab hidden across midnight there is 1 request until the tab shows, then 2.
-- [ ] **Row 3.** With `unknown-now.json` (code 10, 5.0 °C) the header reads exactly `Sofia, 5°` and 7 forecasts show.
-- [ ] If the request after midnight fails, the six known forecasts stay and one `Forecast unavailable` line shows.
-- [ ] `npx vitest run tests/retry.test.ts` passes. The waits after failures 1 to 5 are 30 s, 2 min, 10 min, 10 min and 10 min.
-- [ ] **Verify.** The perf spec still finds at most one forecast request and one quote request per load.
-- [ ] **Look.**
-- [ ] **Size.**
-- [ ] **Live.** Drives `retry`, `forecast`, `holidays`, `quote`.
+- [x] **Row 1.** `npx playwright test tests/e2e/retry.spec.ts`. For each API, the stub answers 503 three times, then 200. After 30 s, 2 min and 10 min of mocked time there are 2, 3 and 4 requests. Then the data shows, and for the forecast the failure line is gone. With an `online` event, one more request starts at once. While the tab is hidden, 15 min pass with no request, and one starts when the tab shows. With four 503 answers, a fifth request comes 10 min after the fourth. After success, 30 more minutes and an `online` event add no request.
+- [x] **Row 2.** The clock is at 23:59 and moves 2 min, and the second forecast answer is `2026-12-22.json`. There are 7 columns from `Today Tue 22`, each with a forecast, and exactly 2 forecast requests. With the tab hidden across midnight there is 1 request until the tab shows, then 2.
+- [x] **Row 3.** With `unknown-now.json` (code 10, 5.0 °C) the header reads exactly `Sofia, 5°` and 7 forecasts show.
+- [x] If the request after midnight fails, the six known forecasts stay and one `Forecast unavailable` line shows.
+- [x] `npx vitest run tests/retry.test.ts` passes. The waits after failures 1 to 5 are 30 s, 2 min, 10 min, 10 min and 10 min.
+- [x] **Verify.** The perf spec still finds at most one forecast request and one quote request per load.
+- [x] **Look.**
+- [x] **Size.**
+- [x] **Live.** Drives `retry`, `forecast`, `holidays`, `quote`.
 - [ ] **After merge.** Drives `retry`, `forecast`. With `--url`, `retry` keeps the page open for 45 s and expects one request per API and year that succeeded.
 
 ## PR11: task, timer and keyboard fixes
