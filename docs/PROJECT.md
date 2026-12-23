@@ -32,6 +32,13 @@ All of these hold:
 16. **Month view.** A fourth view, Month, shows a calendar month with weeks starting on Monday. You can go to the previous and next month and back to today. Each day shows its holidays and tasks. The next 7 days, today included, also show their forecast. At phone width a day may show marks and counts instead of names; the opened day shows everything in full. Opening a day lets you add, tick, move and delete its tasks. Moving can go to any day from today on. Today also shows the carried-over tasks, as in the Plan view. Past days show their finished tasks and take no new ones. Changes show in the Plan view and the other way round.
 17. **City.** You can search for a city by name and choose from up to 5 results, each with country, and region when the service gives one. The forecast, the header, the holidays and the date of "today" (tasks, habits, focus summary, quote) then follow that city and its time zone. The choice survives a reload. Sofia is the default. Tasks and habit ticks keep their dates. A country without holiday data shows one line, for example `No holiday data for India`. No match shows `No city found`. A failed search shows `City search unavailable`, and the current city stays.
 
+**Redesign of the Habits and Focus views** (the user asked for it on 2026-12-23, before PR12; section 6 says where to see it)
+
+21. **Habits view.** One row per habit. A big tick button ticks today, and a ticked row turns the clear yellow (#F9DE9B). Under the name one line says where the habit stands: `17 days in a row`, `Tick today to make it 13 days`, `Last done 18 days ago` or `Not started yet`. Beside it are the seven days before today with their weekday letters, and under those, lined up by weekday, the three weeks before that, smaller and paler, newest first. Each of these 28 days can be ticked and unticked and says its date on hover and to a screen reader. The top of the view says how many habits are left today. Add a habit is under the list, and every row has Delete.
+22. **Focus view.** The totals of finished focus time for today and for the last seven days, today included, are the biggest numbers after the timer. They go up as soon as a session is recorded, and the new session stands out for a minute. Below is a map of the last seven days: one column per day with its date and its total in bold, and each session as a block at the time it happened, with its task's title when it fits. The running session shows as it grows, and a line marks now. Beside the map are the timer with its task picker, Start, Pause, Reset and Finish task, and the time per task for the same seven days. A session whose task was deleted counts and is called `Deleted task`. The keyboard focus rules of item 5 still hold.
+
+The Focus and Habits panels in the Plan view stay as they are.
+
 **Everywhere**
 18. **Existing data.** Everything saved by the MVP is still there after the update: tasks, habits, ticks, sessions and a running timer. The old saved text stays untouched under its old key, so a tab still open on the old version cannot damage the new data. What you change in such an old tab after the update stays under the old key and does not appear in the new version.
 19. **Look.** Every new control follows design A (the fonts, ink, accent and white cards of section 6), works at 390 px with nothing cut off, works by keyboard with a visible focus ring, and does not animate with reduced motion.
@@ -55,6 +62,7 @@ Check level: light, thorough for PR12 (the `almanac.v2` format and the move of s
 
 The MVP checks stay and must still pass, changed only where batch 2 changes the behaviour, the colour or the storage key. Script size, as before: at most 190,000 gzipped bytes, and at most 25,000 more than `main` for each PR. Commands run from the repo root.
 - `npm run verify` exits 0. It runs lint, types, unit tests, the build and Playwright in four profiles (Desktop Chrome, Pixel 7, Desktop Safari, iPhone 14), with all APIs stubbed from `fixtures/` and a mocked clock.
+- The redesign (items 21 and 22) is light, with one addition: it updates the existing unit tests, Playwright specs and drives of the Habits and Focus views that it breaks, and runs only those spec files once in Desktop Chrome. PR12 runs the whole set and must not find it broken.
 - Every feature has a drive in the `verify-almanac` skill that runs in the four profiles and saves screenshots at desktop and phone width.
 
 | Items | Check | Expected |
@@ -87,7 +95,7 @@ A live check that fails only because a public API failed, with the page showing 
 
 ## 4. Scope
 ### Batch 2
-- Section 2, items 1 to 20. Order: fixes first, then the new data format, then features. City comes before the background and the month view, because both depend on it.
+- Section 2, items 1 to 22. Order: fixes first, then the redesign (items 21 and 22), then the new data format, then features. City comes before the background and the month view, because both depend on it.
 
 ### Later (by importance)
 - Empty. The user's notes from real use fill it.
@@ -112,6 +120,7 @@ A live check that fails only because a public API failed, with the page showing 
 
 ## 6. Decisions
 - Design: direction A, "Weather window", on the design canvas https://claude.ai/artifact/WE7C3crxGTRqDDVV2i7bv5 (file `project/Main.dc.html`). Fonts Bricolage Grotesque (headings, dates, timer) and Instrument Sans (everything else). Colours: ink #1B2235, page #E6ECF3, cloudy #D5DEE9, snow #EDF3FA with #B9CBE2 dots, clear #F9DE9B, rain #62738A (was #6A7B93), accent #F4B942, white cards. The canvas shows the Plan view with Focus and Habits panels; the full Habits, Focus and Month views use the same look.
+- Habits and Focus views: chosen by the user from a prototype on the branch `prototype-habits-focus`, folder `src/ui/prototype`: Habits is `HabitsA.tsx` and `habitsA.css`, Focus is `FocusB.tsx` and `focusB.css`. To see it, run `npm ci` and `npm run prototype` in a checkout of that branch and open `http://localhost:3210/?view=habits&variant=A` and `http://localhost:3210/?view=focus&variant=B`. Match its layout, sizes and colours at 1280 px and 390 px. Its code is throwaway: write it properly in `src/ui/habits`, `src/ui/focus` and `src/domain`, and bring over none of the fake data, the variant switcher, the in-memory storage or the URL parameters. The branch is never merged.
 - Background tints: dawn #F3E3DC, day #E6ECF3 (the current page colour), dusk #E3D6E4, night #B4C0D1. Text stays dark in all four.
 - Default city: Sofia, latitude 42.6977, longitude 23.3219, time zone Europe/Sofia, country BG. "Today" and the quote's day are by the chosen city's time. Temperatures are in °C.
 - City search: Open-Meteo `https://geocoding-api.open-meteo.com/v1/search?name=<text>&language=en&format=json`. Only populated places (`feature_code` starting with `PPL`) with a time zone and a country are offered. No match returns no `results` field.
