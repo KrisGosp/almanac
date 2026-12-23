@@ -1,0 +1,190 @@
+.fc-sky {
+  position: relative;
+  padding: 28px 28px 20px;
+  border-radius: 24px;
+  background: #d5dee9;
+}
+.fc-path {
+  display: block;
+  width: 100%;
+  fill: none;
+}
+.fc-tall {
+  display: none;
+}
+.fc-track {
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-linecap: round;
+}
+.fc-done {
+  stroke: var(--ink);
+}
+.fc-done[data-fresh="true"] {
+  animation: fc-flash 500ms ease-in-out 4 alternate;
+}
+@keyframes fc-flash {
+  from {
+    stroke: var(--accent);
+  }
+}
+.fc-live {
+  stroke: var(--accent);
+}
+.fc-sun {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 4;
+}
+.fc-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 13px;
+}
+.fc-middle {
+  position: absolute;
+  inset: auto 0 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 68%);
+  margin: 0 auto;
+}
+.fc-middle select,
+.fc-task {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fc-task {
+  background: none;
+  font-size: 18px;
+}
+.fc-time {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: clamp(76px, 13vw, 150px);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.fc-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.fc-buttons button {
+  padding: 11px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.fc-buttons button:first-child {
+  background: var(--ink);
+  color: #fff;
+}
+.fc-buttons button:disabled {
+  opacity: 0.4;
+}
+.fc-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.fc-days button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.fc-days button:hover,
+.fc-days button[aria-pressed="true"] {
+  background: #fff;
+}
+.fc-days button[aria-pressed="true"] .fc-track {
+  stroke: #d5dee9;
+}
+.fc-days strong {
+  font-size: 15px;
+}
+.fc-list h2 {
+  margin: 0 0 8px;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.fc-list p {
+  margin: 0;
+  color: var(--sub);
+}
+.fc-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-list li {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #b9c7d8;
+  font-variant-numeric: tabular-nums;
+}
+.fc-list li[data-fresh="true"] {
+  background: var(--accent);
+}
+.fc-list strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .fc-sky {
+    padding: 14px 10px 12px;
+  }
+  .fc-wide {
+    display: none;
+  }
+  .fc-tall {
+    display: block;
+  }
+  .fc-middle {
+    width: 58%;
+    bottom: 44px;
+    gap: 10px;
+  }
+  .fc-middle select {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .fc-time {
+    font-size: 64px;
+  }
+  .fc-buttons button {
+    padding: 9px 14px;
+  }
+  .fc-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

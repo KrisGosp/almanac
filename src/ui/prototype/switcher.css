@@ -1,0 +1,40 @@
+.app:has(.switcher) {
+  padding-bottom: 120px;
+}
+.switcher {
+  position: fixed;
+  z-index: 10;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: 6px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #5b1fa8;
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 6px 24px rgb(27 34 53 / 0.35);
+}
+.switcher strong {
+  min-width: 118px;
+  text-align: center;
+}
+.switcher button {
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+}
+.switcher button:disabled {
+  opacity: 0.4;
+}
+.switcher :focus-visible {
+  outline-color: #fff;
+}

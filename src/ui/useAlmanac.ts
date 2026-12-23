@@ -3,7 +3,7 @@ import { emptyData, parseDataText, type AlmanacData, type TaskId } from "../doma
 import type { SofiaDate } from "../domain/dates";
 import { tickTask } from "../domain/focus";
 import { addTask, moveTask, removeTask } from "../domain/tasks";
-import { backupRaw, onExternalChange, readRaw, writeRaw } from "../platform/storage";
+import { backupRaw, onExternalChange, readRaw, writeRaw } from "./prototype/memory";
 
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; data: AlmanacData } = { raw: null, data: emptyData };
