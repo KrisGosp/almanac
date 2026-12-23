@@ -349,6 +349,8 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 ## PR12: the almanac.v2 format
 
+Check level: thorough
+
 **Goal.** Everything the MVP saved is in a new key with every field batch 2 needs. The page looks and works the same.
 
 **Depends on.** PR11.
@@ -620,6 +622,8 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 - [ ] **After merge.** Drives `signal`, `focus`. With `--url`, `signal` presets a timer with 10 s left, with stubbed audio and the real clock, and expects one chime within 2 s of the end.
 
 ## PR18: export and import
+
+Check level: thorough
 
 **Goal.** You can take all your data out, put it back, and undo that.
 
