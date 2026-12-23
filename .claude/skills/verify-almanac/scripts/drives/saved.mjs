@@ -57,7 +57,7 @@ async function look(ctx, page, suffix) {
   await ctx.capture(`${suffix}-habits`);
   await nav(page, "Focus").click();
   await page.getByRole("heading", { level: 1, name: "Focus" }).waitFor();
-  const focus = { totals: await read(".focus-totals dd"), sessions: await read(".focus-block:not(.focus-live)"), live: await read(".focus-live") };
+  const focus = { totals: await read(".focus-totals dd"), sessions: await read(".focus-block:not(.focus-live) .focus-block-text"), live: await read(".focus-live") };
   await ctx.capture(`${suffix}-focus`);
   await nav(page, "Plan").click();
   await hydrated(page);
