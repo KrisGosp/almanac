@@ -25,7 +25,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 |----|------|------------------------|--------|---------|
 | PR9 | Test and tool gaps | 25 min | 14 min (12, plus 2 for fix round 1) | VERIFIED at 10d7aab, merged a7beb62, live checks passed |
 | PR10 | Retry, midnight, unknown weather code | 35 min | 31 min | VERIFIED at eff52d1, merged 0443e41, live checks passed |
-| PR11 | Task, timer and keyboard fixes, rain colour | 35 min | | |
+| PR11 | Task, timer and keyboard fixes, rain colour | 35 min | 15 min (11, plus 4 to finish) | VERIFIED (light) at bfb5144, merged acba3bf, live page opened |
 | PR12 | The `almanac.v2` format | 40 min | | |
 | PR13 | City | 45 min | | |
 | PR14 | Month view | 45 min | | |
@@ -58,6 +58,7 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | PR9 | Row 9 (c): run `npx vitest run tests/architecture.test.ts --reporter=verbose` to list the probes. Row 9 (e): the `page` drive waits for the banner and then for the header or the failure line to settle, before it reads console errors. Size: a difference of up to 50 bytes from M counts as equal. |
 | PR9 | The timing tests in `perf.spec.ts` run on the real clock with a forecast that starts on 2026-12-21, so from 2026-12-28 on they find no forecast for today and fail. Serve them a forecast whose 7 days start today in Sofia, and keep the real clock. Extra box: the timing tests pass, `perf.spec.ts` no longer serves `2026-12-21.json` as it is, and the first day it serves equals today in Sofia. |
 | PR10 | Only a request that the page is using now is retried. A failed request for a day (or, from PR13, a city) that is no longer shown is not tried again. When a failed request is used again, for example after a switch to another view and back, it is tried at once. Extra case for each: a failed forecast of a past day is not requested again; holidays fail, switch to Habits and back, and one new request starts. |
+| PR12 | Start with the two gaps PR11 left. Before changing any code, run the existing `npx playwright test tests/e2e/saved.spec.ts` on `main` (acba3bf or later): PR11 rewrote `change()` in `useAlmanac.ts`, which backs up unreadable saved data, and that file was not run on it. If it fails, fix that first and say so in the report. Also measure the script size of `main` for the Size box, because PR11 skipped it. |
 | PR12 | The rename also touches `tests/dates`, `holidays`, `tasks`, `habits`, `quote`, `focus` (`.test.ts`) and `tests/e2e/perf.spec.ts`. They count as in the file list, for the rename only. |
 | PR12 | Data safety, a must-fix. When `almanac.v2` is absent, every read and every write starts from the migrated MVP data, never from empty data. Today `change()` in `useAlmanac.ts` starts from `emptyData`. Extend the box on a failing first `setItem`: then let writes work and add a task, and `almanac.v2` holds all of `mvp-full` plus that task. |
 | PR12 | Checks that prove nothing was saved must read `almanac.v2` and compare its text before and after the action. This covers the `quote` live drive, `habits.spec.ts` and `tasks.spec.ts`, which now read the old key. |
@@ -84,6 +85,16 @@ MINOR findings from reviewing PROJECT.md that the plan should settle. The plan r
 | PROJECT.md review r3 | Late wording changes after round 3 (item 12 pattern changes, item 13 one tab only, item 16 phone marks, rows 9, 10, 13, 14, 17 and 18) had no fresh review. Check that each can be tested as written. |
 | Orient | Check that the plan follows every line of "Directive for planning". |
 
+## To try
+
+Live at https://almanac-tan.vercel.app, in the browser that has your data.
+
+| PR | Do | Should happen |
+|----|----|---------------|
+| PR11 | Open the page. | Your tasks, habits and sessions are all still there. |
+| PR11 | Look at a rain column (several days this week). | The slightly darker fill looks right and the white text is easy to read. |
+| PR11 | Start the timer for a task, wait at least 1 minute, then tick that task in its day column. | The task is done, the timer is empty, and the session is counted. |
+
 ## Issue list
 
 Found but not fixed.
@@ -104,6 +115,7 @@ Found but not fixed.
 | PR10 review | The PR10 report says that a test failed for each guard removed, without a saved log. The review removed eight guards or triggers itself and a test failed each time (`artifacts/review-pr10/`). | MINOR | Log. |
 | PR10 report | `verify:live` and the live `forecast` drive need `and <condition>` in the header, so they fail if Open-Meteo sends an unknown current code at that moment. | MINOR | Log. Run the check again if it happens. |
 | PR10 report | `focus.spec.ts` and `drives/focus.mjs` have their own copies of `setTabVisible`, and `SKILL.md` does not say that `overrides` takes lists and numeric statuses. | MINOR | Log. |
+| PR11 report | In Playwright's Chromium a drag is lost if the page scrolls during it, so a new drag test must scroll first. The lead traced it to the test browser, not the page. | MINOR | Log. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -142,3 +154,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-23: Auto run. PR11 handed out again, because the first hand-off never ran (branch `pr11-task-timer-focus`, worktree `../almanac-pr11`, main at e58b22b, Vercel `success`). Same every-PR conditions. No user input needed.
 - 2026-12-23: The user set the check level to light, except PR12 and PR18 (61e8093). How that changes the Conditions is written above their table.
 - 2026-12-23: Auto run. The second PR11 session did run, and the user stopped it after 11 min to update the kstack plugin. It did not reach the time limit, so it does not count as a time-out. It left 3 pushed commits (head 9c7e856) and a Playwright run at that head with 216 passed, 4 skipped. Missing: the PR, the report and the ticked boxes. Handed out one session that finishes PR11 on the same branch and worktree, check level light. No user input needed.
+- 2026-12-23: PR11 VERIFIED, check level light (head bfb5144). From the report and the diff stat only: every box passed or is marked skipped (light), and the diff is in scope. Skipped and still unknown: 8 of the 13 Playwright files, among them `saved.spec.ts`, and the script size. Both are now a PR12 condition.
+- 2026-12-23: PR11 merged (#11, acba3bf). Vercel `success`, and the manager opened the live page once: status 200, the forecast, holidays and quote show, no console error. The manager does not tick the After merge box in `docs/PLAN.md`; this line is the record.
+- 2026-12-23: Auto run. Stopped with `try`: PR11 changed things the user can see. Next: PR12, thorough, with its conditions.
