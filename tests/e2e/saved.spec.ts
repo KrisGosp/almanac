@@ -179,6 +179,7 @@ for (const saved of ["mvp-full", undefined] as const) {
   test(`what an old tab saves after the update does not appear, when the first load found ${saved ?? "no saved data"}`, async ({ context, page }) => {
     await stubApis(page, "christmas-week", {}, { saved });
     await page.goto("/");
+    await expect(addField(page, "Tue")).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(saved ? 5 : 0);
     const before = await savedText(page);
     expect(before).toBe(JSON.stringify(saved ? migrated : emptyData));
