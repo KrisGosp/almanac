@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { tabTo } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
+import { watchWrites } from "../support/writes.mjs";
 import { addField, column, days, savedWith, stored, storedTasks, tasksIn } from "../support/almanac";
 
 let errors: string[];
@@ -66,6 +67,34 @@ test("dragging a task from Mon onto Sat moves it", async ({ page }, testInfo) =>
   await expect(tasksIn(page, "Sat").filter({ hasText: "Drag me" })).toHaveCount(1);
   await expect(tasksIn(page, "Mon")).toHaveCount(0);
   expect(await storedTasks(page)).toEqual([{ title: "Drag me", day: days.Sat.iso, done: false }]);
+});
+
+test("a task dropped on the day it shows on writes nothing, and on another day writes once", async ({ page }, testInfo) => {
+  test.skip(!["Desktop Chrome", "Desktop Safari"].includes(testInfo.project.name), "drag and drop is checked in one desktop profile per engine");
+  const saved = savedWith([
+    { title: "Late", day: "2026-12-19" },
+    { title: "Stays on Tuesday", day: days.Tue.iso },
+  ]);
+  await stubApis(page, "christmas-week", {}, { saved });
+  await page.goto("/");
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  const seen = await watchWrites(page);
+  const before = await storedTasks(page);
+
+  await tasksIn(page, "Tue").getByText("Stays on Tuesday").dragTo(column(page, "Tue"));
+  await expect.poll(async () => (await seen()).drops).toBe(1);
+  expect(await seen()).toEqual({ writes: 0, drops: 1 });
+
+  await tasksIn(page, "Mon").getByText("Late").dragTo(column(page, "Mon"));
+  await expect.poll(async () => (await seen()).drops).toBe(2);
+  expect(await seen()).toEqual({ writes: 0, drops: 2 });
+  expect(await storedTasks(page)).toEqual(before);
+  await expect(page.getByText("Carried over")).toBeVisible();
+
+  await tasksIn(page, "Mon").getByText("Late").dragTo(column(page, "Thu"));
+  await expect(tasksIn(page, "Thu").getByRole("checkbox", { name: "Late" })).toBeVisible();
+  expect(await seen()).toEqual({ writes: 1, drops: 3 });
+  expect(await storedTasks(page)).toEqual([{ title: "Late", day: days.Thu.iso, done: false }, before[1]]);
 });
 
 test("a carried-over task shows under Today, and ticking it moves it to today", async ({ page }) => {

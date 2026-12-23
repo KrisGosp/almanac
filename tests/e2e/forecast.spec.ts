@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { contrast } from "../support/contrast.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 
 let errors: string[];
@@ -17,7 +18,7 @@ const weekLines = ["Cloudy, -1째 to 6째", "Snow, -4째 to 1째", "Snow, -6째 to 0�
 const fills = {
   clear: "rgb(249, 222, 155)",
   cloudy: "rgb(213, 222, 233)",
-  rain: "rgb(106, 123, 147)",
+  rain: "rgb(98, 115, 138)",
   snow: "rgb(237, 243, 250)",
 };
 const weekConditions = ["cloudy", "snow", "snow", "clear", "clear", "cloudy", "rain"] as const;
@@ -71,6 +72,26 @@ test("christmas-week shows each day's condition, temperatures and fill, and the 
   await header(page).getByRole("button", { name: "Plan" }).click();
   await expect(forecastLines(page)).toHaveText(weekLines);
   expect(requests).toHaveLength(1);
+});
+
+test("the date, the weekday and the forecast line on the rain fill have a contrast of at least 4.5:1", async ({ page }) => {
+  await stubApis(page, "christmas-week");
+  await page.goto("/");
+
+  await expect(forecastLines(page)).toHaveCount(7);
+  const rain = await page.locator('.day[data-condition="rain"]').evaluate((column) => {
+    const colorOf = (selector: string) => getComputedStyle(column.querySelector(selector)!).color;
+    return {
+      fill: getComputedStyle(column).backgroundColor,
+      text: { date: colorOf(".date"), weekday: colorOf(".weekday"), forecast: colorOf(".forecast span") },
+    };
+  });
+  expect(rain).toEqual({ fill: "rgb(98, 115, 138)", text: { date: "rgb(255, 255, 255)", weekday: "rgb(255, 255, 255)", forecast: "rgb(255, 255, 255)" } });
+  for (const [name, color] of Object.entries(rain.text)) {
+    const ratio = contrast(color, rain.fill);
+    console.log(`rain ${name}: ${color} on ${rain.fill} is ${ratio.toFixed(2)}:1`);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("new-year-week maps the forecast to columns by date", async ({ page }) => {

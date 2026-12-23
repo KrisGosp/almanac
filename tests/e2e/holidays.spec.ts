@@ -97,3 +97,12 @@ test("a year that fails leaves only its own days unlabelled", async ({ page }) =
   expect(await columnLabels(page)).toEqual([["Second day of Christmas"], [], [], [], [], [], []]);
   await expect(forecastLines(page)).toHaveCount(7);
 });
+
+test("two holidays with one name on a day show one label", async ({ page }) => {
+  await stubApis(page, "christmas-week", { nager: "nager/duplicate-2026.json" });
+  await page.goto("/");
+
+  await expect(labels(page).first()).toBeVisible();
+  const long = "Day of the Bulgarian Enlighteners, Teachers, Librarians and Community Centre Volunteers";
+  expect(await columnLabels(page)).toEqual([[], [], [], ["Christmas Eve"], ["Christmas Day"], ["Second day of Christmas"], [long]]);
+});

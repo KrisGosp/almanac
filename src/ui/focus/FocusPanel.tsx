@@ -1,3 +1,5 @@
+import { useRef, type Ref } from "react";
+import { flushSync } from "react-dom";
 import { focusActions } from "./focusActions";
 import { useTimer } from "./useTimer";
 import "./focus.css";
@@ -17,10 +19,10 @@ export function Readout({ view }: { view: Timer }) {
   );
 }
 
-export function StartPause({ view }: { view: Timer }) {
+export function StartPause({ view, ref }: { view: Timer; ref?: Ref<HTMLButtonElement> }) {
   const running = view.timer.kind === "running";
   return (
-    <button type="button" className="focus-primary" disabled={view.timer.taskId === null} onClick={running ? focusActions.pause : focusActions.start}>
+    <button ref={ref} type="button" className="focus-primary" disabled={view.timer.taskId === null} onClick={running ? focusActions.pause : focusActions.start}>
       {running ? "Pause" : "Start"}
     </button>
   );
@@ -29,6 +31,11 @@ export function StartPause({ view }: { view: Timer }) {
 export function FocusPanel({ onChooseTask }: { onChooseTask: () => void }) {
   const view = useTimer();
   const chosen = view.task !== undefined;
+  const choose = useRef<HTMLButtonElement>(null);
+  const finish = () => {
+    flushSync(focusActions.finish);
+    choose.current?.focus();
+  };
   return (
     <section className="focus-panel">
       <h2>Focus</h2>
@@ -39,12 +46,12 @@ export function FocusPanel({ onChooseTask }: { onChooseTask: () => void }) {
         {chosen ? (
           <>
             <StartPause view={view} />
-            <button type="button" className="focus-secondary" onClick={focusActions.finish}>
+            <button type="button" className="focus-secondary" onClick={finish}>
               Finish task
             </button>
           </>
         ) : (
-          <button type="button" className="focus-primary" onClick={onChooseTask}>
+          <button ref={choose} type="button" className="focus-primary" onClick={onChooseTask}>
             Choose a task
           </button>
         )}
