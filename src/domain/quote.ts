@@ -1,4 +1,4 @@
-import type { SofiaDate } from "./dates";
+import type { Day } from "./dates";
 
 export type Quote = { text: string; author: string };
 
@@ -19,7 +19,7 @@ export function parseQuotes(json: unknown): readonly Quote[] | undefined {
   return quotes;
 }
 
-export function quoteOfDay(quotes: readonly Quote[], day: SofiaDate): Quote | undefined {
+export function quoteOfDay(quotes: readonly Quote[], day: Day): Quote | undefined {
   const daysSinceEpoch = Date.parse(day) / dayMs;
   return quotes[daysSinceEpoch % quotes.length];
 }

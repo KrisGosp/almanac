@@ -285,6 +285,236 @@
           "minutes": 25
         }
       ]
+    },
+    "mvp-full": {
+      "version": 1,
+      "tasks": [
+        {
+          "id": "carried",
+          "title": "Reply to Aunt Maria",
+          "day": "2026-12-19",
+          "done": false
+        },
+        {
+          "id": "past-done",
+          "title": "Return the library books",
+          "day": "2026-12-19",
+          "done": true
+        },
+        {
+          "id": "cards",
+          "title": "Send Christmas cards",
+          "day": "2026-12-21",
+          "done": false
+        },
+        {
+          "id": "bill",
+          "title": "Pay the electricity bill",
+          "day": "2026-12-21",
+          "done": true
+        },
+        {
+          "id": "tree",
+          "title": "Buy the tree",
+          "day": "2026-12-22",
+          "done": false
+        },
+        {
+          "id": "cake",
+          "title": "Bring the cake to grandmother",
+          "day": "2026-12-26",
+          "done": false
+        }
+      ],
+      "habits": [
+        {
+          "id": "run",
+          "name": "Run",
+          "doneDays": [
+            "2026-11-01",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21"
+          ]
+        },
+        {
+          "id": "read",
+          "name": "Read",
+          "doneDays": [
+            "2026-12-18"
+          ]
+        },
+        {
+          "id": "stretch",
+          "name": "Stretch",
+          "doneDays": []
+        }
+      ],
+      "timer": {
+        "kind": "running",
+        "taskId": "cards",
+        "startedAtMs": 1797836100000,
+        "bankedMs": 120000
+      },
+      "sessions": [
+        {
+          "taskId": "past-done",
+          "endedAtMs": 1797696000000,
+          "minutes": 25
+        },
+        {
+          "taskId": "deleted-long-ago",
+          "endedAtMs": 1797759000000,
+          "minutes": 12
+        },
+        {
+          "taskId": "cards",
+          "endedAtMs": 1797834300000,
+          "minutes": 25
+        },
+        {
+          "taskId": "bill",
+          "endedAtMs": 1797835500000,
+          "minutes": 7
+        }
+      ]
+    },
+    "v2-full": {
+      "version": 2,
+      "tasks": [
+        {
+          "id": "carried",
+          "title": "Reply to Aunt Maria",
+          "day": "2026-12-19",
+          "time": "18:30",
+          "done": false
+        },
+        {
+          "id": "past-done",
+          "title": "Return the library books",
+          "day": "2026-12-19",
+          "time": null,
+          "done": true
+        },
+        {
+          "id": "cards",
+          "title": "Send Christmas cards",
+          "day": "2026-12-21",
+          "time": null,
+          "done": false
+        },
+        {
+          "id": "tree",
+          "title": "Buy the tree",
+          "day": "2026-12-22",
+          "time": "07:00",
+          "done": false
+        }
+      ],
+      "repeats": [
+        {
+          "id": "water",
+          "title": "Water the plants",
+          "time": "08:15",
+          "firstDay": "2026-12-14",
+          "pattern": {
+            "kind": "daily"
+          },
+          "doneDays": [
+            "2026-12-14",
+            "2026-12-20"
+          ],
+          "skippedDays": [
+            "2026-12-16"
+          ]
+        },
+        {
+          "id": "standup",
+          "title": "Stand-up notes",
+          "time": null,
+          "firstDay": "2026-12-18",
+          "pattern": {
+            "kind": "weekdays"
+          },
+          "doneDays": [],
+          "skippedDays": []
+        },
+        {
+          "id": "gym",
+          "title": "Gym",
+          "time": "23:59",
+          "firstDay": "2026-12-15",
+          "pattern": {
+            "kind": "weekly",
+            "days": [
+              2,
+              4,
+              7
+            ]
+          },
+          "doneDays": [
+            "2026-12-15"
+          ],
+          "skippedDays": [
+            "2026-12-17"
+          ]
+        }
+      ],
+      "habits": [
+        {
+          "id": "run",
+          "name": "Run",
+          "doneDays": [
+            "2026-12-19",
+            "2026-12-20"
+          ]
+        },
+        {
+          "id": "read",
+          "name": "Read",
+          "doneDays": []
+        }
+      ],
+      "timer": {
+        "kind": "paused",
+        "task": {
+          "kind": "repeat",
+          "id": "water",
+          "day": "2026-12-21"
+        },
+        "bankedMs": 378000
+      },
+      "sessions": [
+        {
+          "task": {
+            "kind": "task",
+            "id": "cards"
+          },
+          "endedAtMs": 1797834300000,
+          "minutes": 25
+        },
+        {
+          "task": {
+            "kind": "repeat",
+            "id": "gym",
+            "day": "2026-12-15"
+          },
+          "endedAtMs": 1797354000000,
+          "minutes": 14
+        }
+      ],
+      "city": {
+        "name": "Tokyo",
+        "region": "Tokyo",
+        "country": "Japan",
+        "countryCode": "JP",
+        "latitude": 35.6895,
+        "longitude": 139.69171,
+        "timeZone": "Asia/Tokyo"
+      },
+      "settings": {
+        "sessionSignal": false
+      }
     }
   }
 }

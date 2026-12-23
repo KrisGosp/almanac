@@ -57,7 +57,7 @@ function FocusPage({ picker, now }: { picker: Picker; now: number }) {
             {view.remainingText}
           </p>
           {idle ? (
-            <select ref={picker} aria-label="Task" value={timer.taskId ?? ""} onChange={(event) => focusActions.choose(event.target.value === "" ? null : (event.target.value as TaskId))}>
+            <select ref={picker} aria-label="Task" value={timer.task?.id ?? ""} onChange={(event) => focusActions.choose(event.target.value === "" ? null : (event.target.value as TaskId))}>
               <option value="">Choose a task</option>
               {options.map((entry) => (
                 <option key={entry.id} value={entry.id}>

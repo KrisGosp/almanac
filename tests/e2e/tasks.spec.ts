@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { emptyData } from "../../src/domain/data";
 import { tabTo } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 import { watchWrites } from "../support/writes.mjs";
-import { addField, column, days, savedWith, stored, storedTasks, tasksIn } from "../support/almanac";
+import { addField, column, days, savedText, savedWith, stored, storedTasks, tasksIn } from "../support/almanac";
 
 let errors: string[];
 test.beforeEach(({ page }) => {
@@ -49,11 +50,14 @@ test("an empty or blank title adds nothing", async ({ page }) => {
   await stubApis(page, "christmas-week");
   await page.goto("/");
   const input = addField(page, "Mon");
+  await expect(input).toBeVisible();
+  const before = await savedText(page);
   await input.press("Enter");
   await input.fill("   ");
   await input.press("Enter");
   await expect(page.getByRole("checkbox")).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem("almanac"))).toBeNull();
+  expect(before).toBe(JSON.stringify(emptyData));
+  expect(await savedText(page)).toBe(before);
 });
 
 test("dragging a task from Mon onto Sat moves it", async ({ page }, testInfo) => {

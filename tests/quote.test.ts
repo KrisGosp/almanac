@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { sofiaDate, type SofiaDate } from "../src/domain/dates";
+import { sofiaDate, type Day } from "../src/domain/dates";
 import { parseQuotes, quoteOfDay } from "../src/domain/quote";
 
 const body = JSON.parse(readFileSync(new URL("../fixtures/dummyjson/quotes.json", import.meta.url), "utf8"));
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 
 function fixture() {
   const parsed = parseQuotes(body);

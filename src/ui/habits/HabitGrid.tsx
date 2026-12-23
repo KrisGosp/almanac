@@ -1,12 +1,12 @@
 import type { Habit } from "../../domain/data";
-import { dayParts, type SofiaDate } from "../../domain/dates";
+import { dayParts, type Day } from "../../domain/dates";
 import { habitDays, streak } from "../../domain/habits";
 import "./habits.css";
 
 type HabitGridProps = {
   habit: Habit;
-  today: SofiaDate;
-  onToggle: (day: SofiaDate) => void;
+  today: Day;
+  onToggle: (day: Day) => void;
 };
 
 export function HabitGrid({ habit, today, onToggle }: HabitGridProps) {

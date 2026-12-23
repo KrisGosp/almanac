@@ -366,8 +366,8 @@ Check level: thorough
 
 **Change**
 
-- [ ] Add the types, the parser, the migration and the storage rules of [Saved data](#saved-data).
-- [ ] Existing presets stay in the MVP format, so the older tests also exercise the migration.
+- [x] Add the types, the parser, the migration and the storage rules of [Saved data](#saved-data).
+- [x] Existing presets stay in the MVP format, so the older tests also exercise the migration.
 
 **Out of scope.** Any control for times, repeats, city or the switch. "Today" stays Sofia's until PR13. No code can set another city yet, so no user can see a mix.
 
@@ -375,21 +375,21 @@ Check level: thorough
 
 **Boxes**
 
-- [ ] `npx vitest run tests/migration.test.ts tests/data.test.ts` passes.
+- [x] `npx vitest run tests/migration.test.ts tests/data.test.ts` passes.
 	- `mvp-full` (tasks, a carried-over task, habits with ticks, sessions, a running timer) migrates to the expected object. Running it twice gives the same text, and the parser accepts the result.
 	- `v2-full` uses every field and every variant. It survives stringify and parse unchanged.
 	- The parser rejects each bad value named in rule 7.
-- [ ] Every domain action applied to `v2-full` leaves the fields it does not own deeply equal. An older batch 2 tab therefore drops nothing.
-- [ ] `npx playwright test tests/e2e/saved.spec.ts`: load with `mvp-full`. All tasks, habits, ticks, today's sessions and the running timer show. The text under `almanac` is the same string after the load, an add, a tick, a start and a reload.
-- [ ] Old tab. After the first load, a second page of the same context writes a new task under `almanac`, as an MVP tab would. The new version does not show it, also after a reload. The same holds when the first load found no saved data.
-- [ ] Two pages that open at the same time over `mvp-full` end with one `almanac.v2` text, equal to the migrated data.
-- [ ] `{not json` under `almanac.v2`: after an add, `almanac.v2.backup.<ms>` holds `{not json`. `{not json` under `almanac`: the page starts empty, and the old text stays.
-- [ ] If the first `setItem` throws, all of `mvp-full` still shows and there is no page error.
-- [ ] `grep -rnE "SofiaDate|taskId" src` finds matches only in `src/domain/dataV1.ts`.
-- [ ] **Verify.**
-- [ ] **Look.** No new control. The presets pass as before.
-- [ ] **Size.**
-- [ ] **Live.** Drives `saved`, `tasks`, `habits`, `focus`.
+- [x] Every domain action applied to `v2-full` leaves the fields it does not own deeply equal. An older batch 2 tab therefore drops nothing.
+- [x] `npx playwright test tests/e2e/saved.spec.ts`: load with `mvp-full`. All tasks, habits, ticks, today's sessions and the running timer show. The text under `almanac` is the same string after the load, an add, a tick, a start and a reload.
+- [x] Old tab. After the first load, a second page of the same context writes a new task under `almanac`, as an MVP tab would. The new version does not show it, also after a reload. The same holds when the first load found no saved data.
+- [x] Two pages that open at the same time over `mvp-full` end with one `almanac.v2` text, equal to the migrated data.
+- [x] `{not json` under `almanac.v2`: after an add, `almanac.v2.backup.<ms>` holds `{not json`. `{not json` under `almanac`: the page starts empty, and the old text stays.
+- [x] If the first `setItem` throws, all of `mvp-full` still shows and there is no page error. Then let writes work and add a task: `almanac.v2` holds all of `mvp-full` plus that task.
+- [x] `grep -rnE "SofiaDate|taskId" src` finds matches only in `src/domain/dataV1.ts`.
+- [x] **Verify.**
+- [x] **Look.** No new control. The presets pass as before.
+- [x] **Size.**
+- [x] **Live.** Drives `saved`, `tasks`, `habits`, `focus`, `quote`.
 - [ ] **After merge.** Drives `saved`, `tasks`, `habits`, `focus`. With `--url`, `saved` puts MVP data in a fresh context on the live site, loads the page and checks that all of it shows and that the old text is unchanged.
 
 ## PR13: city

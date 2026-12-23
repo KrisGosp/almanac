@@ -1,11 +1,11 @@
 import type { AlmanacData, Session, Timer } from "./data";
-import { daysUntil, sofiaDate, sofiaMinute, type SofiaDate } from "./dates";
-import { elapsedMs } from "./focus";
+import { daysUntil, sofiaDate, sofiaMinute, type Day } from "./dates";
+import { elapsedMs, taskOf } from "./focus";
 
 /** Minutes since midnight on the day the block belongs to. */
 export type Span = { startMin: number; endMin: number };
 export type SessionBlock = Session & Span & { title: string };
-export type FocusDay = { day: SofiaDate; minutes: number; blocks: readonly SessionBlock[] };
+export type FocusDay = { day: Day; minutes: number; blocks: readonly SessionBlock[] };
 export type TaskTime = { title: string; minutes: number };
 export type FocusWeek = { days: readonly FocusDay[]; minutes: number; tasks: readonly TaskTime[] };
 
@@ -15,14 +15,13 @@ const spanUntil = (endMin: number, minutes: number): Span => ({ startMin: Math.m
 const sum = (entries: readonly { minutes: number }[]) => entries.reduce((total, { minutes }) => total + minutes, 0);
 
 /** The finished sessions of the seven days that end today. Tasks with the same title share one line, longest time first. */
-export function focusWeek(data: AlmanacData, today: SofiaDate): FocusWeek {
-  const titles = new Map(data.tasks.map((task) => [task.id, task.title]));
+export function focusWeek(data: AlmanacData, today: Day): FocusWeek {
   const byDay = Map.groupBy(data.sessions, (session) => sofiaDate(session.endedAtMs));
   const days = daysUntil(today, 7).map((day): FocusDay => {
     const blocks = (byDay.get(day) ?? []).map((session) => ({
       ...session,
       ...spanUntil(sofiaMinute(session.endedAtMs), session.minutes),
-      title: titles.get(session.taskId) ?? "Deleted task",
+      title: taskOf(data, session.task)?.title ?? "Deleted task",
     }));
     return { day, minutes: sum(blocks), blocks };
   });

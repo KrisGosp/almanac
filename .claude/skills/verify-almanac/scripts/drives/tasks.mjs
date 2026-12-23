@@ -18,7 +18,7 @@ const empty = { version: 1, tasks: [], habits: [], timer: { kind: "idle", taskId
 const seeded = (...tasks) => ({ ...empty, tasks: tasks.map(([title, day, done = false], i) => ({ id: `seed-${i}`, title, day, done })) });
 
 async function stored(page) {
-  const data = await page.evaluate(() => JSON.parse(localStorage.getItem("almanac")));
+  const data = await page.evaluate(() => JSON.parse(localStorage.getItem("almanac.v2")));
   return data.tasks.map(({ title, day, done }) => ({ title, day, done }));
 }
 
@@ -145,15 +145,15 @@ async function driveLocal(ctx) {
   checks.push(["before-midnight: the task shows under the new Today with Carried over, stored day unchanged", /Today/.test(seen.todayColumn) && /Not yet done/.test(seen.todayColumn) && /Carried over/.test(seen.todayColumn) && seen.stored[0].day === days.Mon[2]]);
 
   ctx.log("\n### unreadable saved text");
-  const bad = await ctx.open({ scenario: "christmas-week", saved: { raw: "{not json" } });
+  const bad = await ctx.open({ scenario: "christmas-week", saved: { raw: "{not json", key: "almanac.v2" } });
   await goto(bad);
   await add(bad, "Tue", "After the backup");
   seen = await bad.evaluate(() => ({
-    almanac: JSON.parse(localStorage.getItem("almanac")).tasks.map((task) => task.title),
-    backups: Object.entries(localStorage).filter(([key]) => key.startsWith("almanac.backup.")),
+    tasks: JSON.parse(localStorage.getItem("almanac.v2")).tasks.map((task) => task.title),
+    backups: Object.entries(localStorage).filter(([key]) => key.startsWith("almanac.v2.backup.")),
   }));
   ctx.log(`- observed: ${JSON.stringify(seen)}`);
-  checks.push(["backup: almanac.backup.<ms> holds {not json and almanac holds the new task", seen.backups.length === 1 && /^almanac\.backup\.\d+$/.test(seen.backups[0][0]) && seen.backups[0][1] === "{not json" && same(seen.almanac, ["After the backup"])]);
+  checks.push(["backup: almanac.v2.backup.<ms> holds {not json and almanac.v2 holds the new task", seen.backups.length === 1 && /^almanac\.v2\.backup\.\d+$/.test(seen.backups[0][0]) && seen.backups[0][1] === "{not json" && same(seen.tasks, ["After the backup"])]);
 
   ctx.log("\n### two pages in one context");
   const one = await ctx.open({ scenario: "christmas-week" });

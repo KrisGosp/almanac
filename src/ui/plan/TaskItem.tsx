@@ -1,6 +1,6 @@
 import { memo, type DragEvent } from "react";
 import type { TaskId, Task } from "../../domain/data";
-import { dayParts, type SofiaDate } from "../../domain/dates";
+import { dayParts, type Day } from "../../domain/dates";
 
 const DRAG_TYPE = "text/plain";
 const DRAG_PREFIX = "almanac-task:";
@@ -13,10 +13,10 @@ export function droppedTaskId(event: DragEvent): TaskId | undefined {
 }
 
 export type TaskActions = {
-  add: (title: string, day: SofiaDate) => void;
-  toggle: (id: TaskId, today: SofiaDate) => void;
+  add: (title: string, day: Day) => void;
+  toggle: (id: TaskId, today: Day) => void;
   remove: (id: TaskId) => void;
-  move: (id: TaskId, day: SofiaDate, today: SofiaDate) => void;
+  move: (id: TaskId, day: Day, today: Day) => void;
 };
 
 export const TaskItem = memo(function TaskItem({
@@ -28,10 +28,10 @@ export const TaskItem = memo(function TaskItem({
   actions,
 }: {
   task: Task;
-  shownOn: SofiaDate;
+  shownOn: Day;
   carried: boolean;
-  today: SofiaDate;
-  week: readonly SofiaDate[];
+  today: Day;
+  week: readonly Day[];
   actions: TaskActions;
 }) {
   return (
@@ -50,7 +50,7 @@ export const TaskItem = memo(function TaskItem({
       </label>
       {carried && <span className="carried">Carried over</span>}
       <div className="task-tools">
-        <select aria-label="Move to day" value={shownOn} onChange={(event) => actions.move(task.id, event.target.value as SofiaDate, today)}>
+        <select aria-label="Move to day" value={shownOn} onChange={(event) => actions.move(task.id, event.target.value as Day, today)}>
           {week.map((day) => {
             const { weekdayShort, date } = dayParts(day);
             return (

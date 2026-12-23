@@ -12,7 +12,7 @@ async function look(page) {
     done: [...document.querySelectorAll(".habit-row")].map((element) => element.dataset.done === "true"),
     days: [...document.querySelectorAll('.habit-row .habit-day[aria-pressed="true"]')].map((button) => button.title),
     pressed: [...document.querySelectorAll(".habit .habit-cell")].map((button, index) => (button.getAttribute("aria-pressed") === "true" ? index % 28 : -1)).filter((index) => index >= 0),
-    stored: JSON.parse(localStorage.getItem("almanac") ?? '{"habits":[]}').habits.map(({ name, doneDays }) => ({ name, doneDays })),
+    stored: JSON.parse(localStorage.getItem("almanac.v2") ?? '{"habits":[]}').habits.map(({ name, doneDays }) => ({ name, doneDays })),
   }));
 }
 

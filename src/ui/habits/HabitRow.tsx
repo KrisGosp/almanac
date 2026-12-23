@@ -1,10 +1,10 @@
 import type { Habit } from "../../domain/data";
-import { dayParts, type SofiaDate } from "../../domain/dates";
+import { dayParts, type Day } from "../../domain/dates";
 import { habitStanding, weeksBefore } from "../../domain/habits";
 import { habitActions } from "./habitActions";
 import "./habits.css";
 
-export function HabitRow({ habit, today }: { habit: Habit; today: SofiaDate }) {
+export function HabitRow({ habit, today }: { habit: Habit; today: Day }) {
   const done = new Set(habit.doneDays);
   return (
     <li className="habit-row" data-done={done.has(today)}>

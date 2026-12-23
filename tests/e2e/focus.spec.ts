@@ -1,8 +1,7 @@
 import { chromium, expect, test, webkit, type Page } from "@playwright/test";
-import type { AlmanacData } from "../../src/domain/data";
 import { tabTo } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
-import { addField, savedWith, stored, tasksIn } from "../support/almanac";
+import { addField, savedWith, stored, tasksIn, type MvpData } from "../support/almanac";
 
 let errors: string[];
 test.beforeEach(({ page }) => {
@@ -76,8 +75,8 @@ test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete,
   await expect(timer(page)).toHaveText("25:00");
   await totals(page, "25 min", "25 min");
   const afterCompletion = (await stored(page)).sessions;
-  expect(afterCompletion).toEqual([{ taskId: running.taskId, endedAtMs: running.startedAtMs + 25 * 60_000 - running.bankedMs, minutes: 25 }]);
-  expect((await stored(page)).timer).toEqual({ kind: "idle", taskId: running.taskId });
+  expect(afterCompletion).toEqual([{ task: running.task, endedAtMs: running.startedAtMs + 25 * 60_000 - running.bankedMs, minutes: 25 }]);
+  expect((await stored(page)).timer).toEqual({ kind: "idle", task: running.task });
 
   await page.reload();
   await hydrated(page);
@@ -105,7 +104,7 @@ test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete,
   const afterFinish = (await stored(page)).sessions;
   expect(afterFinish).toHaveLength(2);
   expect(afterFinish[1].minutes).toBe(12);
-  expect((await stored(page)).timer).toEqual({ kind: "idle", taskId: null });
+  expect((await stored(page)).timer).toEqual({ kind: "idle", task: null });
   await tab(page, "Plan").click();
   await expect(page.getByRole("checkbox", { name: cards.title })).toBeChecked();
 
@@ -146,9 +145,9 @@ test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete,
 
 const letters = { title: "Write the letters", day: "2026-12-21" };
 const picker = (page: Page) => page.getByRole("combobox", { name: "Task" });
-const noTask = { kind: "idle", taskId: null };
+const noTask = { kind: "idle", task: null };
 
-async function openFocus(page: Page, saved: AlmanacData) {
+async function openFocus(page: Page, saved: MvpData) {
   await stubApis(page, "christmas-week", {}, { saved });
   await page.goto("/");
   await hydrated(page);
@@ -184,7 +183,7 @@ for (const paused of [false, true]) {
     await expectNoTask(page, "1 session today, 10 min", "10 min");
     const data = await stored(page);
     expect(data.timer).toEqual(noTask);
-    expect(data.sessions).toEqual([{ taskId: "seed-0", endedAtMs: expect.any(Number), minutes: 10 }]);
+    expect(data.sessions).toEqual([{ task: { kind: "task", id: "seed-0" }, endedAtMs: expect.any(Number), minutes: 10 }]);
     await expect(picker(page).locator("option")).toHaveText(["Choose a task", letters.title]);
   });
 }
@@ -206,7 +205,7 @@ test("ticking a chosen task that was never started records nothing and leaves no
 });
 
 test("an idle timer saved on a finished task shows no task, also after an untick", async ({ page }) => {
-  await openFocus(page, { ...savedWith([{ ...cards, done: true }]), timer: { kind: "idle", taskId: "seed-0" as never } });
+  await openFocus(page, { ...savedWith([{ ...cards, done: true }]), timer: { kind: "idle", taskId: "seed-0" } });
   await expectNoTask(page, "No sessions today", "0 min");
 
   await tab(page, "Plan").click();
@@ -272,7 +271,7 @@ test("Reset of a running timer saved on a finished task moves focus to the picke
 
 test("a session that ended while the page was closed is recorded once, even with two pages open", async ({ context, page }) => {
   const startedAtMs = at("2026-12-21T08:20:00+02:00");
-  const saved: AlmanacData = { ...savedWith([cards]), timer: { kind: "running", taskId: "seed-0" as never, startedAtMs, bankedMs: 0 } };
+  const saved: MvpData = { ...savedWith([cards]), timer: { kind: "running", taskId: "seed-0", startedAtMs, bankedMs: 0 } };
   const other = await context.newPage();
   const otherErrors = consoleErrors(other);
   await stubApis(page, "christmas-week", {}, { saved });
@@ -283,7 +282,7 @@ test("a session that ended while the page was closed is recorded once, even with
     await expect(button(view, "Start")).toBeVisible();
     await summary(view, "1 session today, 25 min");
   }
-  expect((await stored(page)).sessions).toEqual([{ taskId: "seed-0", endedAtMs: startedAtMs + 25 * 60_000, minutes: 25 }]);
+  expect((await stored(page)).sessions).toEqual([{ task: { kind: "task", id: "seed-0" }, endedAtMs: startedAtMs + 25 * 60_000, minutes: 25 }]);
   expect(otherErrors).toEqual([]);
 });
 
@@ -291,7 +290,7 @@ test("a recorded session survives closing the browser and reopening the same pro
   const { defaultBrowserType, baseURL, ...device } = testInfo.project.use;
   const profile = testInfo.outputPath("profile");
   const session = { taskId: "seed-0", endedAtMs: at("2026-12-21T08:00:00+02:00"), minutes: 25 };
-  const saved = { ...savedWith([cards]), sessions: [session] } as unknown as AlmanacData;
+  const saved = { ...savedWith([cards]), sessions: [session] };
   const launch = async () => {
     const context = await (defaultBrowserType === "webkit" ? webkit : chromium).launchPersistentContext(profile, { ...device, baseURL });
     const page = context.pages()[0] ?? (await context.newPage());

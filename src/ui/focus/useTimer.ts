@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { sofiaDate } from "../../domain/dates";
-import { complete, elapsedMs, focusOf, pickable, remainingMs, remainingText, sessionMs, todaySummary } from "../../domain/focus";
-import { change, useAlmanac } from "../useAlmanac";
+import { complete, elapsedMs, focusOf, pickable, remainingMs, remainingText, sessionMs, taskOf, todaySummary } from "../../domain/focus";
+import { changeQuietly, useAlmanac } from "../useAlmanac";
 import { useNow } from "../useNow";
 
 export function useTimer() {
@@ -9,11 +9,11 @@ export function useTimer() {
   const timer = focusOf(data);
   const running = timer.kind === "running";
   const now = useNow(running ? 1000 : undefined, running ? timer.startedAtMs - timer.bankedMs : undefined);
-  const task = data.tasks.find((entry) => entry.id === timer.taskId);
+  const task = taskOf(data, timer.task);
 
   const finished = now !== null && running && elapsedMs(timer, now) >= sessionMs;
   useEffect(() => {
-    if (finished) change((current) => complete(current, Date.now()));
+    if (finished) changeQuietly((current) => complete(current, Date.now()));
   }, [finished]);
 
   const today = now === null ? null : sofiaDate(now);

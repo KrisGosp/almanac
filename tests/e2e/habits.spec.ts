@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { emptyData } from "../../src/domain/data";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
-import { stored } from "../support/almanac";
+import { savedText, stored } from "../support/almanac";
 
 let errors: string[];
 test.beforeEach(({ page }) => {
@@ -30,10 +31,12 @@ test("add, tick, untick, reload, plan panel and delete", async ({ page }) => {
 
   const input = page.getByRole("textbox", { name: "Add a habit" });
   await expect(input).toHaveAttribute("placeholder", "What do you want to do every day?");
+  const before = await savedText(page);
   await input.fill("   ");
   await input.press("Enter");
   await expect(page.getByRole("list", { name: "Habits" })).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem("almanac"))).toBeNull();
+  expect(before).toBe(JSON.stringify(emptyData));
+  expect(await savedText(page)).toBe(before);
 
   await input.fill("Run");
   await input.press("Enter");

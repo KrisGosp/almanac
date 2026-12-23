@@ -36,7 +36,7 @@ export function FocusMap({ days, now, live, task }: FocusMapProps) {
                 {blocks.map((block) => {
                   const text = `${block.title}, ${sofiaClock(block.endedAtMs - block.minutes * 60_000)}, ${durationText(block.minutes)}`;
                   return (
-                    <li key={`${block.endedAtMs}-${block.taskId}`} className="focus-block" data-fresh={isFresh(block, now)} style={place(block)} title={text}>
+                    <li key={`${block.endedAtMs}-${block.task.id}`} className="focus-block" data-fresh={isFresh(block, now)} style={place(block)} title={text}>
                       <span className="focus-block-title" aria-hidden="true">
                         {block.title}
                       </span>
