@@ -1,3 +1,5 @@
+import { tabTo } from "../../../../../tests/support/keyboard.mjs";
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const nav = (page, view) => page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: view, exact: true });
 const hydrated = (page) => page.getByRole("heading", { level: 1, name: /^Week of / }).waitFor();
@@ -5,7 +7,11 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 const picker = (page) => page.getByRole("combobox", { name: "Task" });
 const minute = 60_000;
 const cards = "Send Christmas cards";
-const saved = { version: 1, tasks: [{ id: "cards", title: cards, day: "2026-12-21", done: false }], habits: [], timer: { kind: "idle", taskId: null }, sessions: [] };
+const letters = "Write the letters";
+const noTask = { kind: "idle", taskId: null };
+const task = (id, title, done = false) => ({ id, title, day: "2026-12-21", done });
+const savedWith = (tasks, timer = noTask) => ({ version: 1, tasks, habits: [], timer, sessions: [] });
+const saved = savedWith([task("cards", cards)]);
 
 async function look(page) {
   return page.evaluate(() => {
@@ -28,14 +34,115 @@ async function setHidden(page, hidden) {
   }, hidden);
 }
 
+async function openPlan(ctx, options) {
+  const page = await ctx.open(options);
+  await page.goto(ctx.url + "/");
+  await hydrated(page);
+  return page;
+}
+
+async function observe(ctx, page, action, more = {}) {
+  ctx.log(`- action: ${action}`);
+  const seen = { ...(await look(page)), ...more };
+  ctx.log(`- observed: ${JSON.stringify(seen)}`);
+  return seen;
+}
+
+async function chooseTask(page, title) {
+  await nav(page, "Focus").click();
+  await picker(page).selectOption({ label: title });
+}
+
+async function setTicked(page, title, ticked) {
+  await nav(page, "Plan").click();
+  await hydrated(page);
+  await page.getByRole("checkbox", { name: title }).setChecked(ticked);
+  await button(page, "Choose a task").waitFor();
+  await nav(page, "Focus").click();
+  return picker(page).inputValue();
+}
+
+const hasNoTask = (seen, summary) => seen.picker === "" && seen.timer === "25:00" && seen.summary === summary && same(seen.storedTimer, noTask);
+
+async function driveTicks(ctx) {
+  const checks = [];
+  const scenario = "christmas-week";
+  const open = (timer, done) => openPlan(ctx, { scenario, saved: savedWith([task("cards", cards, done), task("letters", letters)], timer) });
+
+  ctx.log("\n### tick the timer's task in the Plan view (one context per case)");
+  const running = await open();
+  await chooseTask(running, cards);
+  await button(running, "Start").click();
+  await running.clock.fastForward("10:00");
+  let seen = await observe(ctx, running, "choose `Send Christmas cards`, Start, fast-forward 10:00, tick it in the Plan view, open the Focus view", { picker: await setTicked(running, cards, true) });
+  await ctx.capture("ticked");
+  checks.push(["tick running: `1 session today, 10 min`, idle at 25:00 and an empty picker", hasNoTask(seen, "1 session today, 10 min") && seen.sessions.length === 1 && seen.sessions[0].minutes === 10]);
+
+  const paused = await open();
+  await chooseTask(paused, cards);
+  await button(paused, "Start").click();
+  await paused.clock.fastForward("10:00");
+  await button(paused, "Pause").click();
+  await paused.clock.fastForward("05:00");
+  seen = await observe(ctx, paused, "choose, Start, fast-forward 10:00, Pause, fast-forward 5:00, tick it in the Plan view, open the Focus view", { picker: await setTicked(paused, cards, true) });
+  checks.push(["tick paused: `1 session today, 10 min`, idle at 25:00 and an empty picker", hasNoTask(seen, "1 session today, 10 min") && seen.sessions.length === 1 && seen.sessions[0].minutes === 10]);
+
+  const idle = await open();
+  await chooseTask(idle, cards);
+  seen = await observe(ctx, idle, "choose without Start, tick it in the Plan view, open the Focus view", { picker: await setTicked(idle, cards, true) });
+  checks.push(["tick idle: `No sessions today` and an empty picker", hasNoTask(seen, "No sessions today") && seen.sessions.length === 0]);
+  seen = await observe(ctx, idle, "untick it in the Plan view, open the Focus view", { picker: await setTicked(idle, cards, false) });
+  checks.push(["untick idle: still `No sessions today` and an empty picker", hasNoTask(seen, "No sessions today") && seen.sessions.length === 0]);
+
+  const old = await open({ kind: "idle", taskId: "cards" }, true);
+  await button(old, "Choose a task").waitFor();
+  await nav(old, "Focus").click();
+  seen = await observe(ctx, old, "open with an idle timer saved on a finished task, open the Focus view", { picker: await picker(old).inputValue() });
+  const untickedPicker = await setTicked(old, cards, false);
+  const after = await observe(ctx, old, "untick that task in the Plan view, open the Focus view", { picker: untickedPicker });
+  checks.push(["saved idle timer on a finished task: an empty picker, also after an untick", seen.picker === "" && hasNoTask(after, "No sessions today")]);
+  return checks;
+}
+
+const focused = (page) =>
+  page.evaluate(() => {
+    const element = document.activeElement;
+    return element === document.body ? "body" : (element.labels?.[0] ?? element).textContent;
+  });
+
+async function driveKeyboard(ctx, page, first, second) {
+  const checks = [];
+  const press = async (name) => {
+    await tabTo(page, button(page, name));
+    await page.keyboard.press("Enter");
+  };
+  const expectFocus = async (action, name, more = async () => true) => {
+    ctx.log(`- action: ${action}`);
+    const seen = await focused(page);
+    ctx.log(`- observed: ${JSON.stringify({ focused: seen })}`);
+    checks.push([`keyboard: after ${action}, focus is on ${name}`, seen === name && (await more())]);
+  };
+
+  await press("Choose a task");
+  await expectFocus("Choose a task", "Task");
+  await picker(page).selectOption({ label: first });
+  await press("Start");
+  await press("Reset");
+  await expectFocus("Start then Reset", "Start", () => button(page, "Start").isEnabled());
+  await page.keyboard.press("Enter");
+  await press("Finish task");
+  await expectFocus("Finish task in the Focus view", "Task", async () => (await picker(page).inputValue()) === "");
+  await picker(page).selectOption({ label: second });
+  await press("Plan");
+  await press("Start");
+  await press("Finish task");
+  await expectFocus("Finish task in the Plan panel", "Choose a task", () => page.getByRole("checkbox", { name: second }).isChecked());
+  return checks;
+}
+
 async function driveLocal(ctx) {
   const checks = [];
-  const log = async (page, action) => {
-    ctx.log(`- action: ${action}`);
-    const seen = await look(page);
-    ctx.log(`- observed: ${JSON.stringify(seen)}`);
-    return seen;
-  };
+  const log = (page, action) => observe(ctx, page, action);
   const shows = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
 
   ctx.log("\n### choose, start, pause, reload, hidden tab, reset, finish, plan panel, delete (christmas-week, one context)");
@@ -130,6 +237,13 @@ async function driveLocal(ctx) {
   await button(page, "Choose a task").waitFor();
   seen = await log(page, "delete `Write the letters` while the timer runs");
   checks.push(["delete: idle at 25:00 with no task, no session added", seen.timer === "25:00" && seen.summary === "2 sessions today, 37 min" && same(seen.sessions, afterFinish)]);
+
+  checks.push(...(await driveTicks(ctx)));
+
+  ctx.log("\n### keyboard only (christmas-week)");
+  const keys = await openPlan(ctx, { scenario: "christmas-week", saved: savedWith([task("cards", cards), task("letters", letters)]) });
+  checks.push(...(await driveKeyboard(ctx, keys, cards, letters)));
+  await ctx.capture("keyboard");
   return checks;
 }
 
@@ -143,7 +257,30 @@ async function driveLive(ctx) {
   const seen = await look(page);
   ctx.log(`- observed: ${JSON.stringify(seen)}`);
   await ctx.capture();
-  return [["live: the Focus view shows the timer and a summary", /^\d\d:\d\d$/.test(seen.timer ?? "") && /today/.test(seen.summary ?? "")]];
+  const checks = [["live: the Focus view shows the timer and a summary", /^\d\d:\d\d$/.test(seen.timer ?? "") && /today/.test(seen.summary ?? "")]];
+
+  await nav(page, "Plan").click();
+  await hydrated(page);
+  const [first, second, third] = ["one", "two", "three"].map((name) => `Drive check ${name} ${Date.now()}`);
+  const add = async (title) => {
+    const field = page.getByRole("textbox", { name: /^Add a task, / }).first();
+    await field.fill(title);
+    await field.press("Enter");
+    await page.getByRole("checkbox", { name: title }).waitFor();
+  };
+  ctx.log(`- action: add \`${first}\` and \`${second}\` to the first column`);
+  await add(first);
+  await add(second);
+  checks.push(...(await driveKeyboard(ctx, page, first, second)));
+
+  await add(third);
+  await chooseTask(page, third);
+  await button(page, "Start").click();
+  await button(page, "Pause").waitFor();
+  const ticked = await observe(ctx, page, `add \`${third}\`, choose it, Start, tick it in the Plan view, open the Focus view`, { picker: await setTicked(page, third, true) });
+  await ctx.capture("ticked");
+  checks.push(["live tick: the timer is idle at 25:00, the picker is empty and no session under a minute is recorded", hasNoTask(ticked, "No sessions today") && ticked.sessions.length === 0]);
+  return checks;
 }
 
 export default function driveFocus(ctx) {

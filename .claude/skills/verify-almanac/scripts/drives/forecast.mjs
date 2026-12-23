@@ -1,6 +1,8 @@
+import { contrast } from "../../../../../tests/support/contrast.mjs";
+
 const lines = ["Cloudy, -1° to 6°", "Snow, -4° to 1°", "Snow, -6° to 0°", "Clear, -4° to 4°", "Clear, -2° to 7°", "Cloudy, 0° to 5°", "Rain, 3° to 7°"];
 const conditions = ["cloudy", "snow", "snow", "clear", "clear", "cloudy", "rain"];
-const fills = { clear: "rgb(249, 222, 155)", cloudy: "rgb(213, 222, 233)", rain: "rgb(106, 123, 147)", snow: "rgb(237, 243, 250)" };
+const fills = { clear: "rgb(249, 222, 155)", cloudy: "rgb(213, 222, 233)", rain: "rgb(98, 115, 138)", snow: "rgb(237, 243, 250)" };
 const forecastLine = /^(Clear|Cloudy|Rain|Snow), -?\d+° to -?\d+°$/;
 const headerWeather = /^Sofia, -?\d+° and (clear|cloudy|rain|snow)$/;
 
@@ -45,6 +47,15 @@ async function observe(page) {
   };
 }
 
+function observeRain(page) {
+  return page.locator('.day[data-condition="rain"]').evaluateAll((columns) =>
+    columns.map((column) => {
+      const colorOf = (selector) => getComputedStyle(column.querySelector(selector)).color;
+      return { fill: getComputedStyle(column).backgroundColor, date: colorOf(".date"), weekday: colorOf(".weekday"), forecast: colorOf(".forecast span") };
+    }),
+  );
+}
+
 async function driveLocal(ctx) {
   const { log } = ctx;
   const checks = [];
@@ -63,6 +74,11 @@ async function driveLocal(ctx) {
     ["christmas-week only the rain column has white text", same(ok.whiteText, [6])],
     ["christmas-week 7 icons are aria-hidden and no Forecast unavailable shows", ok.iconsHidden === 7 && ok.status.length === 0],
   );
+
+  const [{ fill, ...text }] = await observeRain(christmas);
+  const ratios = Object.fromEntries(Object.entries(text).map(([name, color]) => [name, Number(contrast(color, fill).toFixed(2))]));
+  log(`- observed: ${JSON.stringify({ rain: { fill, text, ratios } })}`);
+  checks.push(["christmas-week rain column: date, weekday and forecast line are white on the fill, at 4.5:1 or more", Object.values(text).every((color) => color === "rgb(255, 255, 255)" && contrast(color, fill) >= 4.5)]);
 
   const unknown = await openWeek(ctx, "christmas-week", { openMeteo: "open-meteo/unknown-now.json" });
   await week(unknown).getByRole("listitem").nth(6).getByRole("paragraph").waitFor();
@@ -110,6 +126,7 @@ async function driveLive(ctx) {
   return [
     ["7 day columns", observed.columns === 7],
     ["every column has a forecast line like Cloudy, -1° to 6°", observed.lines.every((line) => line !== null && forecastLine.test(line))],
+    ["each column's fill matches its condition", observed.conditions.every((condition, i) => condition in fills && observed.backgrounds[i] === fills[condition])],
     ["header weather reads Sofia, <t>° and <condition>", headerWeather.test(observed.header)],
     ["no Forecast unavailable line", observed.status.length === 0],
   ];

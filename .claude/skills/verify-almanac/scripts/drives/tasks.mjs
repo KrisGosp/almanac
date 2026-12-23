@@ -1,6 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { tabTo } from "../../../../../tests/support/keyboard.mjs";
+import { watchWrites } from "../../../../../tests/support/writes.mjs";
 
 const days = {
   Mon: ["Monday 21 December", "Mon 21", "2026-12-21"],
@@ -89,6 +90,28 @@ async function driveLocal(ctx) {
     seen = { mon: await titlesIn(drag, "Mon"), sat: await titlesIn(drag, "Sat"), stored: await stored(drag) };
     ctx.log(`- observed: ${JSON.stringify(seen)}`);
     checks.push(["drag: the task shows under Sat and its stored day is 2026-12-26", same(seen.mon, []) && same(seen.sat, ["Drag me"]) && seen.stored[0].day === days.Sat[2]]);
+
+    ctx.log("\n### drop on the day a task already shows on");
+    const still = await ctx.open({ scenario: "christmas-week", saved: seeded(["Late", "2026-12-19"], ["Stays on Tuesday", days.Tue[2]]) });
+    await goto(still);
+    const counts = await watchWrites(still);
+    const drop = async (title, from, to, drops) => {
+      ctx.log(`- action: drag \`${title}\` from the ${from} column onto the ${to} column`);
+      await rows(still, from).getByText(title).dragTo(column(still, to));
+      for (let wait = 0; wait < 20 && (await counts()).drops < drops; wait++) await still.waitForTimeout(100);
+      const result = { ...(await counts()), stored: await stored(still) };
+      ctx.log(`- observed: ${JSON.stringify(result)}`);
+      return result;
+    };
+    const before = await stored(still);
+    seen = await drop("Stays on Tuesday", "Tue", "Tue", 1);
+    checks.push(["own day: a task dropped on its own day gives 1 drop and 0 writes", seen.drops === 1 && seen.writes === 0 && same(seen.stored, before)]);
+    seen = await drop("Late", "Mon", "Mon", 2);
+    const carried = await rows(still, "Mon").getByText("Carried over").count();
+    await ctx.capture("own-day");
+    checks.push(["own day: a carried-over task dropped on today gives 1 more drop, still 0 writes, and stays carried over", seen.drops === 2 && seen.writes === 0 && carried === 1 && same(seen.stored, before)]);
+    seen = await drop("Late", "Mon", "Thu", 3);
+    checks.push(["other day: the same task dropped on Thu gives exactly 1 write", seen.drops === 3 && seen.writes === 1 && seen.stored[0].day === days.Thu[2]]);
   }
 
   ctx.log("\n### three tasks, reload, restart the browser (persistent profile)");

@@ -10,13 +10,28 @@ type Preset = {
   habits: number;
   tickedCells: number;
   longName?: string;
-  timerRunning?: boolean;
+  timer?: "running" | "paused";
   forecast?: { answers: Answers; pastMidnight: boolean; header: string; columns: number; status: string[] };
+  tick?: { title: string; nager: Answers; labels: number; summary: string };
 };
 const presets: Preset[] = [
   { saved: undefined, tasks: 0, habits: 0, tickedCells: 0 },
   { saved: "long-titles", tasks: 6, habits: 0, tickedCells: 0 },
-  { saved: "focus-running", tasks: 2, habits: 0, tickedCells: 0, timerRunning: true },
+  { saved: "focus-running", tasks: 2, habits: 0, tickedCells: 0, timer: "running" },
+  { saved: "focus-paused", tasks: 1, carried: 0, habits: 0, tickedCells: 0, timer: "paused" },
+  {
+    saved: "ticked-timer",
+    tasks: 4,
+    carried: 0,
+    habits: 0,
+    tickedCells: 0,
+    tick: {
+      title: "Finish the quarterly report for the neighbourhood association and email it to every board member",
+      nager: "nager/duplicate-2026.json",
+      labels: 4,
+      summary: "1 session today, 10 min",
+    },
+  },
   { saved: "long-habits", tasks: 0, habits: 10, tickedCells: 26, longName: "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit" },
   {
     name: "long-titles with an unknown current code",
@@ -47,7 +62,8 @@ async function setup(page: Page, preset: Preset) {
   errors = consoleErrors(page);
   expected = preset;
   const { answers, pastMidnight } = preset.forecast ?? {};
-  await stubApis(page, pastMidnight ? "overnight" : "christmas-week", answers ? { openMeteo: answers } : {}, { saved: preset.saved });
+  const overrides = { ...(answers && { openMeteo: answers }), ...(preset.tick && { nager: preset.tick.nager }) };
+  await stubApis(page, pastMidnight ? "overnight" : "christmas-week", overrides, { saved: preset.saved });
 }
 
 async function crossMidnight(page: Page) {
@@ -74,10 +90,21 @@ async function checkHabits(page: Page, view: string) {
 }
 
 async function checkFocus(page: Page, view: string) {
-  if (!expected.timerRunning || (view !== "Plan" && view !== "Focus")) return;
-  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  if (!expected.timer || (view !== "Plan" && view !== "Focus")) return;
+  await expect(page.getByRole("button", { name: expected.timer === "running" ? "Pause" : "Start", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Finish task" })).toBeEnabled();
+  if (view === "Focus") await expect(page.getByRole("button", { name: "Reset" })).toBeEnabled();
   await expect(page.getByRole("timer")).toHaveText(/^\d\d:\d\d$/);
   await expect(page.getByText("1 session today, 25 min", { exact: true })).toBeVisible();
+}
+
+async function checkTick(page: Page, view: string) {
+  if (!expected.tick || (view !== "Plan" && view !== "Focus")) return;
+  await expect(page.getByText(expected.tick.summary, { exact: true })).toBeVisible();
+  if (view === "Focus") return expect(page.getByRole("combobox", { name: "Task" })).toHaveValue("");
+  await expect(page.getByRole("checkbox", { name: expected.tick.title })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Choose a task" })).toBeVisible();
+  await expect(page.locator(".holiday")).toHaveCount(expected.tick.labels);
 }
 
 async function forEachView(page: Page, check: () => Promise<void>) {
@@ -86,6 +113,7 @@ async function forEachView(page: Page, check: () => Promise<void>) {
   if (expected.forecast?.pastMidnight) await crossMidnight(page);
   await expect(page.getByRole("checkbox")).toHaveCount(expected.tasks);
   if (expected.tasks > 0) await expect(page.getByText("Carried over")).toHaveCount(expected.carried ?? 1);
+  if (expected.tick) await page.getByRole("checkbox", { name: expected.tick.title }).check();
   const nav = page.getByRole("navigation", { name: "Views" });
   const views = await nav.getByRole("button").allInnerTexts();
   expect(views.length).toBeGreaterThan(0);
@@ -95,6 +123,7 @@ async function forEachView(page: Page, check: () => Promise<void>) {
     await checkHabits(page, view);
     await checkFocus(page, view);
     await checkForecast(page, view);
+    await checkTick(page, view);
     await check();
   }
 }

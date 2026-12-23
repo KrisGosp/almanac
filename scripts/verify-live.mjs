@@ -34,7 +34,7 @@ async function expectedHolidays(days) {
     if (!response.ok) throw new Error(`Nager.Date ${year} answered ${response.status}`);
     for (const { date, name } of await response.json()) names.get(date)?.push(name);
   }
-  return days.map((day) => names.get(day));
+  return days.map((day) => [...new Set(names.get(day))]);
 }
 
 const shownHolidays = (page) => week(page).evaluateAll((items) => items.map((item) => [...item.querySelectorAll(".holiday")].map((label) => label.textContent)));
