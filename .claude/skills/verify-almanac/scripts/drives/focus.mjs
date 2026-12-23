@@ -8,14 +8,16 @@ const picker = (page) => page.getByRole("combobox", { name: "Task" });
 const minute = 60_000;
 const cards = "Send Christmas cards";
 const letters = "Write the letters";
-const noTask = { kind: "idle", taskId: null };
+const noTask = { kind: "idle", task: null };
+const cardsRef = { kind: "task", id: "cards" };
 const task = (id, title, done = false) => ({ id, title, day: "2026-12-21", done });
-const savedWith = (tasks, timer = noTask) => ({ version: 1, tasks, habits: [], timer, sessions: [] });
+/** The MVP's format, so the drive also runs the migration. */
+const savedWith = (tasks, timer = { kind: "idle", taskId: null }) => ({ version: 1, tasks, habits: [], timer, sessions: [] });
 const saved = savedWith([task("cards", cards)]);
 
 async function look(page) {
   return page.evaluate(() => {
-    const data = JSON.parse(localStorage.getItem("almanac") ?? "null");
+    const data = JSON.parse(localStorage.getItem("almanac.v2") ?? "null");
     return {
       timer: document.querySelector('[role="timer"]')?.textContent,
       summary: document.querySelector(".focus-summary")?.textContent,
@@ -185,7 +187,7 @@ async function driveLocal(ctx) {
   await totals(page, "25 min");
   seen = await log(page, "hide the page, fast-forward 20:00, show it");
   const ended = running.startedAtMs + 25 * minute - running.bankedMs;
-  checks.push(["hidden: idle at 25:00, both totals read `25 min`, one 25 min session at the right end time", seen.timer === "25:00" && same(seen.totals, ["25 min", "25 min"]) && seen.buttons.includes("Start") && same(seen.sessions, [{ taskId: "cards", endedAtMs: ended, minutes: 25 }]) && same(seen.storedTimer, { kind: "idle", taskId: "cards" })]);
+  checks.push(["hidden: idle at 25:00, both totals read `25 min`, one 25 min session at the right end time", seen.timer === "25:00" && same(seen.totals, ["25 min", "25 min"]) && seen.buttons.includes("Start") && same(seen.sessions, [{ task: cardsRef, endedAtMs: ended, minutes: 25 }]) && same(seen.storedTimer, { kind: "idle", task: cardsRef })]);
   const afterCompletion = seen.sessions;
   await page.reload();
   await hydrated(page);

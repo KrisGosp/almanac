@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, webkit } from "@playwright/test";
 import playwrightConfig from "../../../../playwright.config.ts";
-import { consoleErrors, stubApis } from "../../../../tests/support/stub-apis.mjs";
+import { consoleErrors, seedSaved, stubApis } from "../../../../tests/support/stub-apis.mjs";
 import { arg, readState, root } from "./state.mjs";
 
 const drivesDir = join(dirname(fileURLToPath(import.meta.url)), "drives");
@@ -73,6 +73,7 @@ for (const { name: profile, use: device } of playwrightConfig.projects) {
       context.setDefaultTimeout(5000);
       errorLists.push(consoleErrors(page));
       if (scenario) await stubApis(page, scenario, overrides, { saved });
+      else if (saved) await seedSaved(page, saved);
       lastPage = page;
       return page;
     };

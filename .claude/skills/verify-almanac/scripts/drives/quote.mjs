@@ -192,6 +192,8 @@ async function driveLocal(ctx) {
 
 async function driveLive(ctx) {
   const { page, requests } = await openPlan(ctx);
+  const savedText = () => page.evaluate(() => localStorage.getItem("almanac.v2"));
+  const before = await savedText();
   await line(page).waitFor({ timeout: 10_000 });
   const first = await line(page).innerText();
   const firstRequests = requests.length;
@@ -200,12 +202,12 @@ async function driveLive(ctx) {
   await page.reload();
   await line(page).waitFor({ timeout: 10_000 });
   const second = await line(page).innerText();
-  const stored = await page.evaluate(() => localStorage.getItem("almanac"));
-  ctx.log(`- observed: ${JSON.stringify({ first, second, firstRequests, stored })}`);
+  const after = await savedText();
+  ctx.log(`- observed: ${JSON.stringify({ first, second, firstRequests, before, after })}`);
   return [
     ["live: a quote and its author show, from one request", /^“.*\S.*” \S/s.test(first) && firstRequests === 1],
     ["live: the line is the same after a reload", second === first],
-    ["live: the drive saved no data", stored === null],
+    ["live: `almanac.v2` holds the same text before and after the views and the reload", before !== null && after === before],
   ];
 }
 
