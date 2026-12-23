@@ -24,7 +24,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 | PR | Goal | Estimate (with buffer) | Actual | Verdict |
 |----|------|------------------------|--------|---------|
 | PR9 | Test and tool gaps | 25 min | 14 min (12, plus 2 for fix round 1) | VERIFIED at 10d7aab, merged a7beb62, live checks passed |
-| PR10 | Retry, midnight, unknown weather code | 35 min | | |
+| PR10 | Retry, midnight, unknown weather code | 35 min | 31 min | VERIFIED at eff52d1, merged 0443e41, live checks passed |
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | | |
 | PR12 | The `almanac.v2` format | 40 min | | |
 | PR13 | City | 45 min | | |
@@ -88,13 +88,16 @@ Found but not fixed.
 | MVP PR5 | No touch drag on phones. The `Move to day` select covers it. | MINOR | Log. |
 | MVP PR6 | Habit cells show no visible date. | MINOR | Log. |
 | Plan review r2 | A tab left open on a deploy from PR12 to PR15 can overwrite a running timer on a repeat, because it reads that timer as idle. No task or finished session is lost. | MINOR | Log. |
-| Plan review r3 | If the device clock runs ahead at midnight, the forecast may still start on yesterday, and the seventh column stays without a forecast until a reload. | MINOR | Log. |
+| Plan review r3 | If the device clock runs ahead at midnight, the forecast may still start on yesterday, and the seventh column stays without a forecast until a reload. The PR10 review reproduced it: that answer counts as a success, so it is not retried and no line shows. | MINOR | Log. |
 | Plan review, last check | A background tab that was frozen can give a second chime if the tab that signalled was closed before it wakes. | MINOR | Log. |
 | Plan review, last check | On Windows and Linux, arrow keys on the closed `Repeat` select apply each option on the way, so the row can leave the day before `Weekly` is reached. Opening the list first works. | MINOR | Log. |
 | PR9 review | The `page` drive reads console errors once the forecast settles, so it can miss a late error from the holidays or the quote. Their own drives and `verify:live` do wait for them. | MINOR | Log. |
 | PR9 review | A leftover `__probe_*` folder makes `npm run lint` fail, so `npm run verify` stops before `npm test` can remove it. `npm test` alone cleans up. | MINOR | Log. |
 | PR9 report | Each `tasks` drive run leaves four profile folders in `artifacts/`, and two `npm test` runs at once in one checkout can delete each other's probes. | MINOR | Log. |
 | PR9 review 2 | The PR9 body and report cite a log that does not show the whole claim in a few rows. The right logs exist in `artifacts/`. | MINOR | Log. Now part of the evidence condition. |
+| PR10 review | The PR10 report says that a test failed for each guard removed, without a saved log. The review removed eight guards or triggers itself and a test failed each time (`artifacts/review-pr10/`). | MINOR | Log. |
+| PR10 report | `verify:live` and the live `forecast` drive need `and <condition>` in the header, so they fail if Open-Meteo sends an unknown current code at that moment. | MINOR | Log. Run the check again if it happens. |
+| PR10 report | `focus.spec.ts` and `drives/focus.mjs` have their own copies of `setTabVisible`, and `SKILL.md` does not say that `overrides` takes lists and numeric statuses. | MINOR | Log. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -103,7 +106,8 @@ Things a person should judge (how it looks and feels), with what the manager alr
 
 | PR | Look at | Already checked |
 |----|---------|-----------------|
-| | | |
+| PR10 | A page first opened in a background tab loads the forecast, holidays and quote only when you look at it. Before, it loaded at once. | The review saw 0 requests in 60 s while hidden, then 1 per API once shown. The plan says that nothing is tried while the tab is hidden. |
+| PR10 | After a failed forecast the header shows only `Sofia`, also after midnight when six old forecasts stay in the columns. | Tests and a phone screenshot: nothing is cut off, and one `Forecast unavailable` line shows. |
 
 ## Cut or deferred
 
@@ -124,3 +128,7 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-22: PR9 VERIFIED (head 10d7aab, checked against main cea1817). Fix round 1 changed only `docs/reports/PR9.md` and the PR body. A fresh sonnet reviewer checked every quoted result against its log and ran `npm run verify` again: exit 0. No BLOCKING, 2 MINOR about which log a row cites (one line in the issue list).
 - 2026-12-22: PR9 merged (#9, a7beb62). After-merge box passed, run by a fresh sonnet subagent: Vercel `success`, `verify:live` `RESULT PASS`, live drives `page` and `tasks` `RESULT PASS` (`artifacts/pr9-live*.log`). The manager does not tick it in `docs/PLAN.md`; this line is the record.
 - 2026-12-22: Auto run. PR10 handed out to a lead (branch `pr10-retry`, worktree `../almanac-pr10`) with the every-PR conditions and the PR10 condition. No user input needed.
+- 2026-12-23: The auto run after PR10's lead failed on 2026-12-22 before any verdict (see `.kstack/loop.log`). This run did that review. The lead's worktree folder `../almanac-pr10` and its logs were gone, so the reviewer made all the evidence again.
+- 2026-12-23: PR10 VERIFIED (head eff52d1, checked against main 5980c57). A fresh sonnet reviewer ran every box except After merge, and both extra cases of the condition: all passed, with the same numbers as the report. No BLOCKING, 3 MINOR (issue list and "Look at when done"). Logs in `artifacts/review-pr10/`.
+- 2026-12-23: PR10 merged (#10, 0443e41). After-merge box passed, run by a fresh sonnet subagent: Vercel `success`, `verify:live` `RESULT PASS`, live drives `retry` and `forecast` `RESULT PASS` (`artifacts/pr10-live*.log`). The manager does not tick it in `docs/PLAN.md`; this line is the record.
+- 2026-12-23: Auto run. PR11 handed out to a lead (branch `pr11-task-timer-focus`, worktree `../almanac-pr11`) with the every-PR conditions. PR11 has no condition of its own. No user input needed.
