@@ -27,7 +27,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 | PR10 | Retry, midnight, unknown weather code | 35 min | 31 min | VERIFIED at eff52d1, merged 0443e41, live checks passed |
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | 15 min (11, plus 4 to finish) | VERIFIED (light) at bfb5144, merged acba3bf, live page opened |
 | PR11 redesign | New Habits and Focus views (items 21 and 22, `docs/fixes/PR11-try.md`) | 40 min | 8 min | VERIFIED (light) at 232933c, merged be6b92e, live page opened |
-| PR11 Plan view | Controls and columns of the Plan view (`docs/fixes/PR11-try-2.md`) | 15 min | | |
+| PR11 Plan view | Controls and columns of the Plan view (`docs/fixes/PR11-try-2.md`) | 15 min | 3 min | VERIFIED (light) at dd648ce, merged 5e35e92, live page opened |
 | PR12 | The `almanac.v2` format | 40 min | | |
 | PR13 | City | 45 min | | |
 | PR14 | Month view | 45 min | | |
@@ -100,6 +100,7 @@ The user tried PR11 on 2026-12-23 and all of it works. New since then, to try to
 1. Press Focus. The sessions you already recorded show as blocks at the right day and hour, and the two totals look right.
 2. Start a session of at least 1 minute and press Finish task. Both totals go up and the new block stands out for a minute.
 3. Press Habits. Tick today, then a day in one of the three paler weeks. The line under the name fits what you ticked.
+4. In Plan, add a task, move it to another day with its dropdown, tick it and delete it with the icon. The controls look right to you, also on your phone.
 
 ## Issue list
 
@@ -124,6 +125,8 @@ Found but not fixed.
 | PR11 report | In Playwright's Chromium a drag is lost if the page scrolls during it, so a new drag test must scroll first. The lead traced it to the test browser, not the page. | MINOR | Log. |
 | Redesign report | A saved session holds only its end and its length, so a session with a pause in it is drawn in the Focus map as one block that starts too late. A fix needs a new saved field, and PR12 fixes the format for batch 2. | MINOR | Log. |
 | Redesign report | Two tasks with the same title share one line in `Where the time went`, as in the prototype. | MINOR | Log. |
+| Plan view report | In a narrow column a long word in a task title can break in the middle, for example `neighbourho-od` at 1280 px. | MINOR | Log. |
+| Plan view report | On a phone the checkbox stays 18 px. The task's whole title is a tap target too. | MINOR | Log. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -170,3 +173,6 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-23: The redesign (`docs/reports/PR11-try.md`) VERIFIED, check level light (head 232933c). From the report and the diff stat: all three boxes passed, the diff is in scope, and the Plan panels only lost code that the old views used.
 - 2026-12-23: The redesign merged (GitHub #12, be6b92e; the plan's PR12 gets a higher number there). Vercel `success`, and the manager opened the live page once: status 200, Plan, Habits and Focus show, no console error.
 - 2026-12-23: Auto run. New user feedback: a design review of the Plan view, with its fixes in 8cadf95, wanted before PR12. Handed out as one light round (`docs/fixes/PR11-try-2.md`, branch `pr11-plan-view`, worktree `../almanac-pr11-plan-view`, report `docs/reports/PR11-try-2.md`). The Focus view's task picker is in it, because the user wants the same styles there. It does not count toward PR11's fix limit. New condition for every later PR: new controls use these styles. No stop for the redesign: it was a fix round, and its items are in "To try" for the next stop. No user input needed.
+- 2026-12-23: The Plan view round (`docs/reports/PR11-try-2.md`) VERIFIED, check level light (head dd648ce). From the report and the diff stat: both boxes passed and the diff is in scope. No Playwright spec or drive was run, as agreed: PR12 runs them all. 2 MINOR in the issue list.
+- 2026-12-23: The Plan view round merged (GitHub #13, 5e35e92). Vercel `success`, and the manager opened the live page once: status 200, Plan, Habits and Focus show, no console error.
+- 2026-12-23: Auto run. PR12 handed out to a lead (branch `pr12-data-v2`, worktree `../almanac-pr12`), check level thorough, with the every-PR conditions and all PR12 conditions. No stop for the Plan view round: it was a fix round, and its item is in "To try" for the next stop. No user input needed.
