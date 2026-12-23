@@ -7,21 +7,15 @@ type HabitGridProps = {
   habit: Habit;
   today: SofiaDate;
   onToggle: (day: SofiaDate) => void;
-  onDelete?: () => void;
 };
 
-export function HabitGrid({ habit, today, onToggle, onDelete }: HabitGridProps) {
+export function HabitGrid({ habit, today, onToggle }: HabitGridProps) {
   const done = new Set(habit.doneDays);
   return (
     <li className="habit">
       <div className="habit-head">
         <span className="habit-name">{habit.name}</span>
         <span className="habit-streak">{`${streak(habit, today)} day streak`}</span>
-        {onDelete && (
-          <button type="button" className="habit-delete" aria-label={`Delete ${habit.name}`} onClick={onDelete}>
-            Delete
-          </button>
-        )}
       </div>
       <div className="habit-cells">
         {habitDays(today).map((day) => {

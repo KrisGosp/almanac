@@ -85,7 +85,7 @@ async function exercisePage(ctx, page, label) {
   const habitField = page.getByRole("textbox", { name: "Add a habit" });
   await habitField.fill(habit);
   await habitField.press("Enter");
-  const today = button(page, `${habit}, Mon 21 December`);
+  const today = button(page, `${habit}, today`);
   await today.click();
   await nav(page, "Plan").click();
   await hydrated(page);

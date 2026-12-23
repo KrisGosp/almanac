@@ -1,4 +1,4 @@
-import { addDays, type SofiaDate } from "./dates";
+import { addDays, daysBetween, daysUntil, type SofiaDate } from "./dates";
 import type { AlmanacData, Habit, HabitId } from "./data";
 
 export const habitWindow = 28;
@@ -36,7 +36,12 @@ export function toggleHabitDay(data: AlmanacData, id: HabitId, day: SofiaDate): 
 }
 
 export function habitDays(today: SofiaDate): readonly SofiaDate[] {
-  return Array.from({ length: habitWindow }, (_, i) => addDays(today, i - (habitWindow - 1)));
+  return daysUntil(today, habitWindow);
+}
+
+/** The four weeks before today, newest week first. The days of a week are oldest first, so the weeks line up by weekday. */
+export function weeksBefore(today: SofiaDate): readonly (readonly SofiaDate[])[] {
+  return [1, 8, 15, 22].map((ago) => daysUntil(addDays(today, -ago), 7));
 }
 
 export function streak(habit: Habit, today: SofiaDate): number {
@@ -48,4 +53,16 @@ export function streak(habit: Habit, today: SofiaDate): number {
     day = addDays(day, -1);
   }
   return count;
+}
+
+/** One line that says where a habit stands. */
+export function habitStanding(habit: Habit, today: SofiaDate): string {
+  const count = streak(habit, today);
+  const earlier = habit.doneDays.findLast((day) => day < today);
+  if (habit.doneDays.includes(today)) {
+    if (count > 1) return `${count} days in a row`;
+    return earlier === undefined ? "Started today" : "Started again today";
+  }
+  if (count > 0) return `Tick today to make it ${count + 1} days`;
+  return earlier === undefined ? "Not started yet" : `Last done ${daysBetween(earlier, today)} days ago`;
 }

@@ -22,6 +22,15 @@ export function weekFrom(today: SofiaDate): readonly SofiaDate[] {
   return Array.from({ length: 7 }, (_, i) => addDays(today, i));
 }
 
+/** The `count` days that end with `last`, oldest first. */
+export function daysUntil(last: SofiaDate, count: number): readonly SofiaDate[] {
+  return Array.from({ length: count }, (_, i) => addDays(last, i - count + 1));
+}
+
+export function daysBetween(from: SofiaDate, to: SofiaDate): number {
+  return Math.round((utcMidnight(to).getTime() - utcMidnight(from).getTime()) / 86_400_000);
+}
+
 const partsFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const shortWeekdayFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" });
 
