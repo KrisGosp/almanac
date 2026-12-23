@@ -6,7 +6,7 @@ import "./focus.css";
 
 type Timer = ReturnType<typeof useTimer>;
 
-export function Readout({ view }: { view: Timer }) {
+function Readout({ view }: { view: Timer }) {
   return (
     <>
       <p className="focus-time" role="timer">

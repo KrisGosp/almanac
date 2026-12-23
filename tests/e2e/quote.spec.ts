@@ -134,11 +134,11 @@ async function tasksHabitsAndTimerWork(page: Page, round: string) {
   await tab(page, "Habits").click();
   await page.getByRole("textbox", { name: "Add a habit" }).fill(habit);
   await page.getByRole("textbox", { name: "Add a habit" }).press("Enter");
-  const today = button(page, `${habit}, Mon 21 December`);
+  const today = button(page, `${habit}, today`);
   await today.click();
   await expect(today).toHaveAttribute("aria-pressed", "true");
   await planWithoutApis(page);
-  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, `${habit}, Mon 21 December`)).toHaveAttribute("aria-pressed", "true");
 
   await tab(page, "Focus").click();
   await page.getByRole("combobox", { name: "Task" }).selectOption({ label: letters });

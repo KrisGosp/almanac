@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyData, type AlmanacData, type Habit, type HabitId } from "../src/domain/data";
 import type { SofiaDate } from "../src/domain/dates";
-import { addHabit, habitDays, removeHabit, streak, toggleHabitDay } from "../src/domain/habits";
+import { addHabit, habitDays, habitStanding, removeHabit, streak, toggleHabitDay, weeksBefore } from "../src/domain/habits";
 
 const day = (value: string) => value as SofiaDate;
 const id = (value: string) => value as HabitId;
@@ -80,6 +80,39 @@ describe("habitDays", () => {
     expect(days).toHaveLength(28);
     expect(days[0]).toBe("2026-11-24");
     expect(days[27]).toBe(today);
+  });
+});
+
+describe("weeksBefore", () => {
+  it("is the seven days before today, then the three weeks before that, each oldest first", () => {
+    const weeks = weeksBefore(today);
+    expect(weeks.map((week) => [week[0], week[6]])).toEqual([
+      ["2026-12-14", "2026-12-20"],
+      ["2026-12-07", "2026-12-13"],
+      ["2026-11-30", "2026-12-06"],
+      ["2026-11-23", "2026-11-29"],
+    ]);
+    expect(new Set(weeks.flat()).size).toBe(28);
+  });
+});
+
+describe("habitStanding", () => {
+  it.each([
+    ["3 days in a row", ["2026-12-19", "2026-12-20", "2026-12-21"]],
+    ["Started today", ["2026-12-21"]],
+    ["Started again today", ["2026-12-19", "2026-12-21"]],
+    ["Tick today to make it 3 days", ["2026-12-19", "2026-12-20"]],
+    ["Tick today to make it 2 days", ["2026-12-01", "2026-12-20"]],
+    ["Last done 2 days ago", ["2026-12-19"]],
+    ["Last done 51 days ago", ["2026-10-31"]],
+    ["Not started yet", []],
+  ])("reads %s", (text, doneDays) => {
+    expect(habitStanding(habit(...doneDays), today)).toBe(text);
+  });
+
+  it("leaves out a day after today", () => {
+    expect(habitStanding(habit("2026-12-18", "2026-12-22"), today)).toBe("Last done 3 days ago");
+    expect(habitStanding(habit("2026-12-21", "2026-12-22"), today)).toBe("Started today");
   });
 });
 

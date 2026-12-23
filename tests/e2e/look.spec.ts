@@ -12,7 +12,7 @@ type Preset = {
   longName?: string;
   timer?: "running" | "paused";
   forecast?: { answers: Answers; pastMidnight: boolean; header: string; columns: number; status: string[] };
-  tick?: { title: string; nager: Answers; labels: number; summary: string };
+  tick?: { title: string; nager: Answers; labels: number; summary: string; totals: string[] };
 };
 const presets: Preset[] = [
   { saved: undefined, tasks: 0, habits: 0, tickedCells: 0 },
@@ -30,6 +30,7 @@ const presets: Preset[] = [
       nager: "nager/duplicate-2026.json",
       labels: 4,
       summary: "1 session today, 10 min",
+      totals: ["10 min", "10 min"],
     },
   },
   { saved: "long-habits", tasks: 0, habits: 10, tickedCells: 26, longName: "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit" },
@@ -95,13 +96,17 @@ async function checkFocus(page: Page, view: string) {
   await expect(page.getByRole("button", { name: "Finish task" })).toBeEnabled();
   if (view === "Focus") await expect(page.getByRole("button", { name: "Reset" })).toBeEnabled();
   await expect(page.getByRole("timer")).toHaveText(/^\d\d:\d\d$/);
+  if (view === "Focus") return expect(page.locator(".focus-totals dd")).toHaveText(["25 min", "25 min"]);
   await expect(page.getByText("1 session today, 25 min", { exact: true })).toBeVisible();
 }
 
 async function checkTick(page: Page, view: string) {
   if (!expected.tick || (view !== "Plan" && view !== "Focus")) return;
+  if (view === "Focus") {
+    await expect(page.locator(".focus-totals dd")).toHaveText(expected.tick.totals);
+    return expect(page.getByRole("combobox", { name: "Task" })).toHaveValue("");
+  }
   await expect(page.getByText(expected.tick.summary, { exact: true })).toBeVisible();
-  if (view === "Focus") return expect(page.getByRole("combobox", { name: "Task" })).toHaveValue("");
   await expect(page.getByRole("checkbox", { name: expected.tick.title })).toBeChecked();
   await expect(page.getByRole("button", { name: "Choose a task" })).toBeVisible();
   await expect(page.locator(".holiday")).toHaveCount(expected.tick.labels);
