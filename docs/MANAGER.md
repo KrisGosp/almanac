@@ -40,6 +40,12 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 
 Blocking findings solved by hand-out order or command text instead of a replan. Apply each when handing out its PR.
 
+**Check level since 2026-12-23** (section 3 of PROJECT.md): light, thorough only for PR12 and PR18. For a light PR:
+
+- The behaviour that a condition describes still holds. The extra boxes and test cases it asks for do not apply, because a condition never adds a test.
+- Of the "Every PR" rows, only the first two (open a PR and do not merge, list files outside the file list) and the `rmSync` row apply. The rows about evidence, perf, `look.spec.ts` and after-merge checks are for PR12 and PR18.
+- After the merge, the manager opens the live page once. No drives and no `verify:live`.
+
 | PR | Condition |
 |----|-----------|
 | Every PR | Push the branch and open a PR to `main` when the bar passes. Do not merge. (Missed in MVP PR5 and PR6.) |
@@ -134,3 +140,5 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-23: Auto run. PR11 handed out to a lead (branch `pr11-task-timer-focus`, worktree `../almanac-pr11`) with the every-PR conditions. PR11 has no condition of its own. No user input needed.
 - 2026-12-23: Correction, added at the user's request. The PR11 hand-off above never ran: the user had the loop stop after PR10, before the lead session started. There is no PR11 branch, worktree or report, and that is not an error. PR11 is still next: hand it out again. The user freed disk space (about 11 GB free) by deleting old worktree folders.
 - 2026-12-23: Auto run. PR11 handed out again, because the first hand-off never ran (branch `pr11-task-timer-focus`, worktree `../almanac-pr11`, main at e58b22b, Vercel `success`). Same every-PR conditions. No user input needed.
+- 2026-12-23: The user set the check level to light, except PR12 and PR18 (61e8093). How that changes the Conditions is written above their table.
+- 2026-12-23: Auto run. The second PR11 session did run, and the user stopped it after 11 min to update the kstack plugin. It did not reach the time limit, so it does not count as a time-out. It left 3 pushed commits (head 9c7e856) and a Playwright run at that head with 216 passed, 4 skipped. Missing: the PR, the report and the ticked boxes. Handed out one session that finishes PR11 on the same branch and worktree, check level light. No user input needed.

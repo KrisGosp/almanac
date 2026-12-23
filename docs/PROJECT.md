@@ -51,6 +51,8 @@ Where batch 2 changes an item, batch 2 wins.
 10. **Live.** The page is live on Vercel.
 
 ## 3. How to verify
+Check level: light, thorough for PR12 (the `almanac.v2` format and the move of saved data into it) and PR18 (export and import), because a mistake there can lose the user's saved data.
+
 The MVP checks stay and must still pass, changed only where batch 2 changes the behaviour, the colour or the storage key. Script size, as before: at most 190,000 gzipped bytes, and at most 25,000 more than `main` for each PR. Commands run from the repo root.
 - `npm run verify` exits 0. It runs lint, types, unit tests, the build and Playwright in four profiles (Desktop Chrome, Pixel 7, Desktop Safari, iPhone 14), with all APIs stubbed from `fixtures/` and a mocked clock.
 - Every feature has a drive in the `verify-almanac` skill that runs in the four profiles and saves screenshots at desktop and phone width.
