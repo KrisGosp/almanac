@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { emptyData, type AlmanacData, type Session, type TaskId } from "../src/domain/data";
-import type { SofiaDate } from "../src/domain/dates";
+import { emptyData, type AlmanacData, type Session, type TaskId, type TaskRef } from "../src/domain/data";
+import type { Day } from "../src/domain/dates";
 import { durationText, focusWeek, isFresh, liveSpan, mapHours } from "../src/domain/focusWeek";
 
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 const id = (value: string) => value as TaskId;
+const ref = (value: string): TaskRef => ({ kind: "task", id: id(value) });
 const today = day("2026-12-21");
 const at = (text: string) => Date.parse(`${text}:00+02:00`);
-const session = (ended: string, minutes: number, taskId = "cards"): Session => ({ taskId: id(taskId), endedAtMs: at(ended), minutes });
-const task = (name: string, title: string) => ({ id: id(name), title, day: today, done: false });
+const session = (ended: string, minutes: number, taskId = "cards"): Session => ({ task: ref(taskId), endedAtMs: at(ended), minutes });
+const task = (name: string, title: string) => ({ id: id(name), title, day: today, time: null, done: false });
 const withSessions = (...sessions: Session[]): AlmanacData => ({ ...emptyData, tasks: [task("cards", "Send cards"), task("report", "Write the report"), task("cards-2", "Send cards")], sessions });
 const plain = (text: string) => text.replaceAll("\u00a0", " ");
 
@@ -57,14 +58,14 @@ describe("liveSpan", () => {
   const now = at("2026-12-21T09:20");
 
   it("ends now and is as long as the time on the timer, running or paused", () => {
-    expect(liveSpan({ kind: "running", taskId: id("cards"), startedAtMs: now - 5 * 60_000, bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 12, endMin: 9 * 60 + 20 });
-    expect(liveSpan({ kind: "paused", taskId: id("cards"), bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 17, endMin: 9 * 60 + 20 });
+    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: now - 5 * 60_000, bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 12, endMin: 9 * 60 + 20 });
+    expect(liveSpan({ kind: "paused", task: ref("cards"), bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 17, endMin: 9 * 60 + 20 });
   });
 
   it("starts at midnight when the session began the day before, and is null while idle", () => {
     const night = at("2026-12-21T00:05");
-    expect(liveSpan({ kind: "running", taskId: id("cards"), startedAtMs: night - 20 * 60_000, bankedMs: 0 }, night)).toEqual({ startMin: 0, endMin: 5 });
-    expect(liveSpan({ kind: "idle", taskId: null }, now)).toBeNull();
+    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: night - 20 * 60_000, bankedMs: 0 }, night)).toEqual({ startMin: 0, endMin: 5 });
+    expect(liveSpan({ kind: "idle", task: null }, now)).toBeNull();
   });
 });
 

@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { parseData, type AlmanacData, type Task, type TaskId } from "../src/domain/data";
-import type { SofiaDate } from "../src/domain/dates";
+import { emptyData, parseData, type AlmanacData, type Task, type TaskId, type TaskRef } from "../src/domain/data";
+import type { Day } from "../src/domain/dates";
 import { choose, complete, elapsedMs, finish, focusOf, pause, pickable, remainingMs, remainingText, reset, sessionMs, start, tickTask, todaySummary } from "../src/domain/focus";
 
 const min = 60_000;
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 const id = (value: string) => value as TaskId;
+const ref = (value: string): TaskRef => ({ kind: "task", id: id(value) });
 const today = day("2026-12-21");
 const t0 = Date.parse("2026-12-21T09:00:00+02:00");
-const task = (name: string, on: string, done = false): Task => ({ id: id(name), title: name, day: day(on), done });
+const task = (name: string, on: string, done = false): Task => ({ id: id(name), title: name, day: day(on), time: null, done });
 const cards = task("cards", "2026-12-21");
-const base = (...tasks: Task[]): AlmanacData => ({ version: 1, tasks, habits: [], timer: { kind: "idle", taskId: null }, sessions: [] });
+const base = (...tasks: Task[]): AlmanacData => ({ ...emptyData, tasks });
 const idleOn = (data: AlmanacData, name = "cards") => choose(data, id(name));
 const left = (data: AlmanacData, now: number) => remainingText(remainingMs(data.timer, now));
 
@@ -18,7 +19,7 @@ describe("the timer state machine", () => {
   it("start, pause at 10 minutes, wait an hour, start again, 5 more minutes leaves 10 minutes", () => {
     let data = start(idleOn(base(cards)), t0);
     data = pause(data, t0 + 10 * min);
-    expect(data.timer).toEqual({ kind: "paused", taskId: "cards", bankedMs: 10 * min });
+    expect(data.timer).toEqual({ kind: "paused", task: ref("cards"), bankedMs: 10 * min });
     data = start(data, t0 + 70 * min);
     expect(left(data, t0 + 75 * min)).toBe("10:00");
     expect(remainingMs(data.timer, t0 + 75 * min)).toBe(10 * min);
@@ -36,15 +37,15 @@ describe("the timer state machine", () => {
   it("completion at 25 minutes records one session that ended at the right time", () => {
     const data = start(idleOn(base(cards)), t0);
     const done = complete(data, t0 + 26 * min);
-    expect(done.sessions).toEqual([{ taskId: "cards", endedAtMs: t0 + 25 * min, minutes: 25 }]);
-    expect(done.timer).toEqual({ kind: "idle", taskId: "cards" });
+    expect(done.sessions).toEqual([{ task: ref("cards"), endedAtMs: t0 + 25 * min, minutes: 25 }]);
+    expect(done.timer).toEqual({ kind: "idle", task: ref("cards") });
   });
 
   it("the end time allows for banked time", () => {
     let data = pause(start(idleOn(base(cards)), t0), t0 + 10 * min);
     data = start(data, t0 + 60 * min);
     const done = complete(data, t0 + 90 * min);
-    expect(done.sessions).toEqual([{ taskId: "cards", endedAtMs: t0 + 75 * min, minutes: 25 }]);
+    expect(done.sessions).toEqual([{ task: ref("cards"), endedAtMs: t0 + 75 * min, minutes: 25 }]);
   });
 
   it("applying completion twice still gives one session, and the second call returns the same data", () => {
@@ -62,29 +63,29 @@ describe("the timer state machine", () => {
 
   it("pause after 25:00 records the full session", () => {
     const data = pause(start(idleOn(base(cards)), t0), t0 + 27 * min);
-    expect(data.sessions).toEqual([{ taskId: "cards", endedAtMs: t0 + 25 * min, minutes: 25 }]);
+    expect(data.sessions).toEqual([{ task: ref("cards"), endedAtMs: t0 + 25 * min, minutes: 25 }]);
     expect(data.timer.kind).toBe("idle");
   });
 
   it("finish at 12 minutes 40 seconds records 12 minutes and ticks the task", () => {
     const now = t0 + 12 * min + 40_000;
     const data = finish(start(idleOn(base(cards)), t0), now, today);
-    expect(data.sessions).toEqual([{ taskId: "cards", endedAtMs: now, minutes: 12 }]);
+    expect(data.sessions).toEqual([{ task: ref("cards"), endedAtMs: now, minutes: 12 }]);
     expect(data.tasks[0].done).toBe(true);
-    expect(data.timer).toEqual({ kind: "idle", taskId: null });
+    expect(data.timer).toEqual({ kind: "idle", task: null });
   });
 
   it("finish at 30 seconds records nothing and ticks the task", () => {
     const data = finish(start(idleOn(base(cards)), t0), t0 + 30_000, today);
     expect(data.sessions).toEqual([]);
     expect(data.tasks[0].done).toBe(true);
-    expect(data.timer).toEqual({ kind: "idle", taskId: null });
+    expect(data.timer).toEqual({ kind: "idle", task: null });
   });
 
   it("finish moves a carried-over task to today, and keeps an already done task done", () => {
     const old = task("old", "2026-12-19");
     const moved = finish(start(idleOn(base(old), "old"), t0), t0 + 2 * min, today);
-    expect(moved.tasks[0]).toEqual({ id: "old", title: "old", day: "2026-12-21", done: true });
+    expect(moved.tasks[0]).toEqual({ id: "old", title: "old", day: "2026-12-21", time: null, done: true });
     const finished = task("fin", "2026-12-21", true);
     expect(finish(idleOn(base(finished), "fin"), t0, today).tasks[0].done).toBe(true);
   });
@@ -96,7 +97,7 @@ describe("the timer state machine", () => {
 
   it("reset goes idle on the same task and records nothing", () => {
     const data = reset(start(idleOn(base(cards)), t0), t0 + 3 * min);
-    expect(data.timer).toEqual({ kind: "idle", taskId: "cards" });
+    expect(data.timer).toEqual({ kind: "idle", task: ref("cards") });
     expect(data.sessions).toEqual([]);
     expect(data.tasks[0].done).toBe(false);
     expect(remainingText(remainingMs(data.timer, t0 + 4 * min))).toBe("25:00");
@@ -107,7 +108,7 @@ describe("the timer state machine", () => {
     expect(choose(running, id("other"))).toBe(running);
     const idle = base(cards);
     expect(choose(idle, id("missing"))).toBe(idle);
-    expect(choose(idleOn(idle), null).timer).toEqual({ kind: "idle", taskId: null });
+    expect(choose(idleOn(idle), null).timer).toEqual({ kind: "idle", task: null });
   });
 
   it("start does nothing with no task, and nothing when already running", () => {
@@ -118,9 +119,9 @@ describe("the timer state machine", () => {
   });
 
   it("elapsed time is the banked time plus the time since the start", () => {
-    expect(elapsedMs({ kind: "idle", taskId: null }, t0)).toBe(0);
-    expect(elapsedMs({ kind: "paused", taskId: id("a"), bankedMs: 5 }, t0)).toBe(5);
-    expect(elapsedMs({ kind: "running", taskId: id("a"), startedAtMs: t0, bankedMs: 5 }, t0 + 10)).toBe(15);
+    expect(elapsedMs({ kind: "idle", task: null }, t0)).toBe(0);
+    expect(elapsedMs({ kind: "paused", task: ref("a"), bankedMs: 5 }, t0)).toBe(5);
+    expect(elapsedMs({ kind: "running", task: ref("a"), startedAtMs: t0, bankedMs: 5 }, t0 + 10)).toBe(15);
   });
 });
 
@@ -128,7 +129,7 @@ describe("a deleted task", () => {
   it("reads as idle with no task and records no session", () => {
     const running = start(idleOn(base(cards)), t0);
     const gone: AlmanacData = { ...running, tasks: [] };
-    expect(focusOf(gone)).toEqual({ kind: "idle", taskId: null });
+    expect(focusOf(gone)).toEqual({ kind: "idle", task: null });
     expect(complete(gone, t0 + 40 * min)).toBe(gone);
     expect(pause(gone, t0 + 10 * min)).toBe(gone);
     expect(finish(gone, t0 + 10 * min, today)).toBe(gone);
@@ -137,7 +138,7 @@ describe("a deleted task", () => {
 
   it("lets another task be chosen", () => {
     const gone: AlmanacData = { ...start(idleOn(base(cards)), t0), tasks: [task("next", "2026-12-21")] };
-    expect(choose(gone, id("next")).timer).toEqual({ kind: "idle", taskId: "next" });
+    expect(choose(gone, id("next")).timer).toEqual({ kind: "idle", task: ref("next") });
   });
 });
 
@@ -147,34 +148,34 @@ describe("tickTask", () => {
   it("ticking the running timer's task records the whole minutes, ticks it and leaves no task", () => {
     const now = t0 + 10 * min + 30_000;
     const data = tickTask(start(idleOn(base(cards, other)), t0), cards.id, now, today);
-    expect(data.sessions).toEqual([{ taskId: "cards", endedAtMs: now, minutes: 10 }]);
+    expect(data.sessions).toEqual([{ task: ref("cards"), endedAtMs: now, minutes: 10 }]);
     expect(data.tasks).toEqual([{ ...cards, done: true }, other]);
-    expect(data.timer).toEqual({ kind: "idle", taskId: null });
+    expect(data.timer).toEqual({ kind: "idle", task: null });
   });
 
   it("ticking the paused timer's task records the banked minutes", () => {
     const paused = pause(start(idleOn(base(cards)), t0), t0 + 10 * min);
     const data = tickTask(paused, cards.id, t0 + 40 * min, today);
-    expect(data.sessions).toEqual([{ taskId: "cards", endedAtMs: t0 + 40 * min, minutes: 10 }]);
+    expect(data.sessions).toEqual([{ task: ref("cards"), endedAtMs: t0 + 40 * min, minutes: 10 }]);
     expect(data.tasks[0].done).toBe(true);
-    expect(data.timer).toEqual({ kind: "idle", taskId: null });
+    expect(data.timer).toEqual({ kind: "idle", task: null });
   });
 
   it("ticking a running timer's task after 25 minutes records one full session", () => {
     const data = tickTask(start(idleOn(base(cards)), t0), cards.id, t0 + 40 * min, today);
-    expect(data.sessions).toEqual([{ taskId: "cards", endedAtMs: t0 + 25 * min, minutes: 25 }]);
+    expect(data.sessions).toEqual([{ task: ref("cards"), endedAtMs: t0 + 25 * min, minutes: 25 }]);
     expect(data.tasks[0].done).toBe(true);
-    expect(data.timer).toEqual({ kind: "idle", taskId: null });
+    expect(data.timer).toEqual({ kind: "idle", task: null });
   });
 
   it("ticking an idle timer's task records nothing and leaves no task, also after an untick", () => {
     const ticked = tickTask(idleOn(base(cards)), cards.id, t0, today);
     expect(ticked.sessions).toEqual([]);
     expect(ticked.tasks[0].done).toBe(true);
-    expect(ticked.timer).toEqual({ kind: "idle", taskId: null });
+    expect(ticked.timer).toEqual({ kind: "idle", task: null });
     const unticked = tickTask(ticked, cards.id, t0 + min, today);
     expect(unticked.tasks[0].done).toBe(false);
-    expect(focusOf(unticked)).toEqual({ kind: "idle", taskId: null });
+    expect(focusOf(unticked)).toEqual({ kind: "idle", task: null });
   });
 
   it("ticking the timer's carried-over task moves it to today", () => {
@@ -192,16 +193,16 @@ describe("tickTask", () => {
 
 describe("a timer that the MVP saved on a finished task", () => {
   const done = { ...cards, done: true };
-  const running = { kind: "running", taskId: cards.id, startedAtMs: t0, bankedMs: 0 } as const;
-  const paused = { kind: "paused", taskId: cards.id, bankedMs: 3 * min } as const;
+  const running = { kind: "running", task: ref(cards.id), startedAtMs: t0, bankedMs: 0 } as const;
+  const paused = { kind: "paused", task: ref(cards.id), bankedMs: 3 * min } as const;
 
   it("idle reads as no task, and stays without one after an untick", () => {
-    const data: AlmanacData = { ...base(done), timer: { kind: "idle", taskId: cards.id } };
-    expect(focusOf(data)).toEqual({ kind: "idle", taskId: null });
+    const data: AlmanacData = { ...base(done), timer: { kind: "idle", task: ref(cards.id) } };
+    expect(focusOf(data)).toEqual({ kind: "idle", task: null });
     expect(start(data, t0)).toBe(data);
     const unticked = tickTask(data, cards.id, t0, today);
     expect(unticked.tasks[0].done).toBe(false);
-    expect(focusOf(unticked)).toEqual({ kind: "idle", taskId: null });
+    expect(focusOf(unticked)).toEqual({ kind: "idle", task: null });
   });
 
   it.each([running, paused])("$kind keeps its task, also after an untick", (timer) => {
@@ -214,7 +215,7 @@ describe("a timer that the MVP saved on a finished task", () => {
   });
 
   it.each([running, paused])("$kind goes idle with no task after Reset", (timer) => {
-    expect(focusOf(reset({ ...base(done), timer }, t0 + min))).toEqual({ kind: "idle", taskId: null });
+    expect(focusOf(reset({ ...base(done), timer }, t0 + min))).toEqual({ kind: "idle", task: null });
   });
 });
 
@@ -284,7 +285,7 @@ describe("pickable", () => {
 });
 
 describe("todaySummary", () => {
-  const session = (endedAtMs: number, minutes: number) => ({ taskId: id("cards"), endedAtMs, minutes });
+  const session = (endedAtMs: number, minutes: number) => ({ task: ref("cards"), endedAtMs, minutes });
   it("reads No sessions today, one session, and two sessions", () => {
     const at = (text: string) => Date.parse(text);
     expect(todaySummary(base(), today)).toBe("No sessions today");

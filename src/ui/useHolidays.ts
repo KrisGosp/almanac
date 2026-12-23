@@ -1,4 +1,4 @@
-import type { SofiaDate } from "../domain/dates";
+import type { Day } from "../domain/dates";
 import { parseHolidays, yearsOf, type Holiday } from "../domain/holidays";
 import { useRemote, type ApiRequest } from "./remote";
 
@@ -8,7 +8,7 @@ const requestFor = (year: number): ApiRequest<readonly Holiday[]> => ({
   parse: parseHolidays,
 });
 
-export function useHolidays(week: readonly SofiaDate[]): readonly Holiday[] {
+export function useHolidays(week: readonly Day[]): readonly Holiday[] {
   const years = yearsOf(week);
   const first = useRemote(requestFor(years[0]));
   const last = useRemote(requestFor(years[years.length - 1]));

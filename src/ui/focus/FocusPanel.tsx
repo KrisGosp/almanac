@@ -22,7 +22,7 @@ function Readout({ view }: { view: Timer }) {
 export function StartPause({ view, ref }: { view: Timer; ref?: Ref<HTMLButtonElement> }) {
   const running = view.timer.kind === "running";
   return (
-    <button ref={ref} type="button" className="focus-primary" disabled={view.timer.taskId === null} onClick={running ? focusActions.pause : focusActions.start}>
+    <button ref={ref} type="button" className="focus-primary" disabled={view.timer.task === null} onClick={running ? focusActions.pause : focusActions.start}>
       {running ? "Pause" : "Start"}
     </button>
   );

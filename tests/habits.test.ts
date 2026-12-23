@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { emptyData, type AlmanacData, type Habit, type HabitId } from "../src/domain/data";
-import type { SofiaDate } from "../src/domain/dates";
+import type { Day } from "../src/domain/dates";
 import { addHabit, habitDays, habitStanding, removeHabit, streak, toggleHabitDay, weeksBefore } from "../src/domain/habits";
 
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 const id = (value: string) => value as HabitId;
 const today = day("2026-12-21");
 const habit = (...doneDays: string[]): Habit => ({ id: id("run"), name: "Run", doneDays: doneDays.map(day) });

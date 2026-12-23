@@ -213,7 +213,7 @@ test("with the real clock, the shown time stays within 1 s of 25:00 minus the re
   const gaps = await page.evaluate(
     () =>
       new Promise<number[]>((resolve) => {
-        const { startedAtMs } = JSON.parse(localStorage.getItem("almanac")!).timer;
+        const { startedAtMs } = JSON.parse(localStorage.getItem("almanac.v2")!).timer;
         const samples: number[] = [];
         const id = setInterval(() => {
           const [minutes, seconds] = document.querySelector('[role="timer"]')!.textContent!.split(":").map(Number);

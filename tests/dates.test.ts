@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dayParts, sofiaClock, sofiaDate, sofiaMinute, weekFrom, type SofiaDate } from "../src/domain/dates";
+import { dayParts, sofiaClock, sofiaDate, sofiaMinute, weekFrom, type Day } from "../src/domain/dates";
 
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 
 describe("sofiaDate", () => {
   it("reads the date in Sofia, not in UTC", () => {

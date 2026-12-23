@@ -1,4 +1,4 @@
-import type { SofiaDate } from "./dates";
+import type { Day } from "./dates";
 
 export type Condition = "clear" | "cloudy" | "rain" | "snow";
 
@@ -19,12 +19,12 @@ export function conditionOf(wmoCode: number): Condition | undefined {
   return wmoRanges.find(([, from, to]) => wmoCode >= from && wmoCode <= to)?.[0];
 }
 
-export type DayForecast = { day: SofiaDate; condition: Condition; minC: number; maxC: number };
+export type DayForecast = { day: Day; condition: Condition; minC: number; maxC: number };
 export type Forecast = { nowC: number; nowCondition: Condition | undefined; days: readonly DayForecast[] };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isTemperature = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
-const isDate = (value: unknown): value is SofiaDate => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isDate = (value: unknown): value is Day => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 export function parseForecast(json: unknown): Forecast | undefined {
   if (!isRecord(json) || !isRecord(json.current) || !isRecord(json.daily)) return undefined;

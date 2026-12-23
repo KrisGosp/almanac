@@ -1,7 +1,13 @@
-export const STORAGE_KEY = "almanac";
+export const STORAGE_KEY = "almanac.v2";
+const MVP_KEY = "almanac";
 
 export function readRaw(): string | null {
   return localStorage.getItem(STORAGE_KEY);
+}
+
+/** What the MVP saved. Nothing writes to its key, so a tab still open on the MVP keeps working and cannot damage the new data. */
+export function readMvpRaw(): string | null {
+  return localStorage.getItem(MVP_KEY);
 }
 
 export function writeRaw(value: string): void {

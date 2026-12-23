@@ -4,7 +4,7 @@ import { choose, finish, pause, reset, start } from "../../domain/focus";
 import { change } from "../useAlmanac";
 
 export const focusActions = {
-  choose: (taskId: TaskId | null) => change((data) => choose(data, taskId)),
+  choose: (id: TaskId | null) => change((data) => choose(data, id)),
   start: () => {
     const now = Date.now();
     change((data) => start(data, now));

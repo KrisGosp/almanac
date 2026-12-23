@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { weekFrom, type SofiaDate } from "../src/domain/dates";
+import { weekFrom, type Day } from "../src/domain/dates";
 import { holidayNames, parseHolidays, yearsOf, type Holiday } from "../src/domain/holidays";
 
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 
 function fixture(year: number | string): readonly Holiday[] {
   const parsed = parseHolidays(JSON.parse(readFileSync(new URL(`../fixtures/nager/${year}.json`, import.meta.url), "utf8")));

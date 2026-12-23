@@ -23,12 +23,15 @@ export function consoleErrors(page) {
   return state.errors;
 }
 
-function savedText(saved) {
-  if (typeof saved === "string") {
-    if (!savedPresets[saved]) throw new Error(`unknown saved preset ${saved}. Known: ${Object.keys(savedPresets).join(", ")}`);
-    return JSON.stringify(savedPresets[saved]);
-  }
-  return typeof saved.raw === "string" ? saved.raw : JSON.stringify(saved);
+export function savedPreset(name) {
+  if (!savedPresets[name]) throw new Error(`unknown saved preset ${name}. Known: ${Object.keys(savedPresets).join(", ")}`);
+  return structuredClone(savedPresets[name]);
+}
+
+function savedEntry(saved) {
+  if (typeof saved.raw === "string") return { key: saved.key ?? "almanac", text: saved.raw };
+  const data = typeof saved === "string" ? savedPreset(saved) : saved;
+  return { key: data.version === 2 ? "almanac.v2" : "almanac", text: JSON.stringify(data) };
 }
 
 export async function seedSaved(page, saved) {
@@ -40,7 +43,7 @@ export async function seedSaved(page, saved) {
         localStorage.setItem(key, text);
       } catch {}
     },
-    { key: "almanac", marker: "almanac.test-seeded", text: savedText(saved) },
+    { marker: "almanac.test-seeded", ...savedEntry(saved) },
   );
 }
 

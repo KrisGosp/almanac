@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { emptyData, type AlmanacData, type Task, type TaskId } from "../src/domain/data";
-import { weekFrom, type SofiaDate } from "../src/domain/dates";
+import { weekFrom, type Day } from "../src/domain/dates";
 import { addTask, columnTasks, moveTask, removeTask, toggleTask } from "../src/domain/tasks";
 
-const day = (value: string) => value as SofiaDate;
+const day = (value: string) => value as Day;
 const id = (value: string) => value as TaskId;
 const today = day("2026-12-21");
-const task = (value: string, on: string, done = false): Task => ({ id: id(value), title: value, day: day(on), done });
+const task = (value: string, on: string, done = false): Task => ({ id: id(value), title: value, day: day(on), time: null, done });
 const withTasks = (...tasks: Task[]): AlmanacData => ({ ...emptyData, tasks });
 const titles = (data: AlmanacData, on: string) => columnTasks(data, day(on), today).map(({ task: { title }, carried }) => (carried ? `${title} (carried)` : title));
 
@@ -33,7 +33,7 @@ describe("columnTasks", () => {
 describe("toggleTask", () => {
   it("ticking a carried-over task sets its day to today and done to true", () => {
     const next = toggleTask(withTasks(task("late", "2026-12-19")), id("late"), today);
-    expect(next.tasks).toEqual([{ id: "late", title: "late", day: "2026-12-21", done: true }]);
+    expect(next.tasks).toEqual([{ id: "late", title: "late", day: "2026-12-21", time: null, done: true }]);
     expect(titles(next, "2026-12-21")).toEqual(["late"]);
   });
 
@@ -48,7 +48,7 @@ describe("toggleTask", () => {
 
 describe("addTask, moveTask, removeTask", () => {
   it("adds a trimmed unfinished task on the day", () => {
-    expect(addTask(emptyData, "  Buy the tree ", day("2026-12-22"), id("n1")).tasks).toEqual([{ id: "n1", title: "Buy the tree", day: "2026-12-22", done: false }]);
+    expect(addTask(emptyData, "  Buy the tree ", day("2026-12-22"), id("n1")).tasks).toEqual([{ id: "n1", title: "Buy the tree", day: "2026-12-22", time: null, done: false }]);
   });
 
   it("adds nothing for an empty or whitespace title", () => {

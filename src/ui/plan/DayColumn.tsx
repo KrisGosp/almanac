@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { dayParts, type SofiaDate } from "../../domain/dates";
+import { dayParts, type Day } from "../../domain/dates";
 import type { ColumnTask } from "../../domain/tasks";
 import type { Condition, DayForecast } from "../../domain/weather";
 import { AddTask } from "./AddTask";
@@ -25,9 +25,9 @@ const words: Record<Condition, string> = {
 };
 
 type Props = {
-  day: SofiaDate;
-  today: SofiaDate;
-  week: readonly SofiaDate[];
+  day: Day;
+  today: Day;
+  week: readonly Day[];
   forecast: DayForecast | undefined;
   holidays: readonly string[];
   tasks: readonly ColumnTask[];

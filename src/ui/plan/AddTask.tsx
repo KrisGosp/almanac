@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { SofiaDate } from "../../domain/dates";
+import type { Day } from "../../domain/dates";
 
-export function AddTask({ day, label, onAdd }: { day: SofiaDate; label: string; onAdd: (title: string, day: SofiaDate) => void }) {
+export function AddTask({ day, label, onAdd }: { day: Day; label: string; onAdd: (title: string, day: Day) => void }) {
   const [title, setTitle] = useState("");
   return (
     <input

@@ -1,4 +1,4 @@
-import { addDays, daysBetween, daysUntil, type SofiaDate } from "./dates";
+import { addDays, daysBetween, daysUntil, type Day } from "./dates";
 import type { AlmanacData, Habit, HabitId } from "./data";
 
 export const habitWindow = 28;
@@ -23,7 +23,7 @@ export function removeHabit(data: AlmanacData, id: HabitId): AlmanacData {
   );
 }
 
-export function toggleHabitDay(data: AlmanacData, id: HabitId, day: SofiaDate): AlmanacData {
+export function toggleHabitDay(data: AlmanacData, id: HabitId, day: Day): AlmanacData {
   if (!hasHabit(data, id)) return data;
   return withHabits(
     data,
@@ -35,16 +35,16 @@ export function toggleHabitDay(data: AlmanacData, id: HabitId, day: SofiaDate): 
   );
 }
 
-export function habitDays(today: SofiaDate): readonly SofiaDate[] {
+export function habitDays(today: Day): readonly Day[] {
   return daysUntil(today, habitWindow);
 }
 
 /** The four weeks before today, newest week first. The days of a week are oldest first, so the weeks line up by weekday. */
-export function weeksBefore(today: SofiaDate): readonly (readonly SofiaDate[])[] {
+export function weeksBefore(today: Day): readonly (readonly Day[])[] {
   return [1, 8, 15, 22].map((ago) => daysUntil(addDays(today, -ago), 7));
 }
 
-export function streak(habit: Habit, today: SofiaDate): number {
+export function streak(habit: Habit, today: Day): number {
   const done = new Set(habit.doneDays);
   let day = done.has(today) ? today : addDays(today, -1);
   let count = 0;
@@ -56,7 +56,7 @@ export function streak(habit: Habit, today: SofiaDate): number {
 }
 
 /** One line that says where a habit stands. */
-export function habitStanding(habit: Habit, today: SofiaDate): string {
+export function habitStanding(habit: Habit, today: Day): string {
   const count = streak(habit, today);
   const earlier = habit.doneDays.findLast((day) => day < today);
   if (habit.doneDays.includes(today)) {

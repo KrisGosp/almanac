@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SofiaDate } from "../domain/dates";
+import type { Day } from "../domain/dates";
 import { parseForecast, type Forecast } from "../domain/weather";
 import { useRemote, type Remote } from "./remote";
 
@@ -8,7 +8,7 @@ const url =
 
 export type LatestForecast = { status: Remote<Forecast>["status"]; latest: Forecast | undefined };
 
-export function useForecast(today: SofiaDate | null): LatestForecast {
+export function useForecast(today: Day | null): LatestForecast {
   const remote = useRemote(today === null ? null : { key: `forecast ${today}`, url, parse: parseForecast });
   const [latest, setLatest] = useState<Forecast>();
   if (remote.status === "ok" && remote.value !== latest) setLatest(remote.value);
