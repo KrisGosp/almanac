@@ -54,18 +54,28 @@ describe("focusWeek", () => {
   });
 });
 
+describe("focusWeek in another city", () => {
+  it("moves a session to that city's day and hour and leaves the session as it was", () => {
+    const sofia = withSessions(session("2026-12-21T22:00", 25));
+    const tokyo: AlmanacData = { ...sofia, city: { ...sofia.city, name: "Tokyo", timeZone: "Asia/Tokyo" } };
+    expect(focusWeek(sofia, today).days[6].blocks[0]).toMatchObject({ startMin: 21 * 60 + 35, endMin: 22 * 60 });
+    expect(focusWeek(tokyo, day("2026-12-22")).days[6].blocks[0]).toMatchObject({ endedAtMs: at("2026-12-21T22:00"), startMin: 4 * 60 + 35, endMin: 5 * 60 });
+    expect(liveSpan({ kind: "paused", task: ref("cards"), bankedMs: 3 * 60_000 }, at("2026-12-21T22:00"), "Asia/Tokyo")).toEqual({ startMin: 4 * 60 + 57, endMin: 5 * 60 });
+  });
+});
+
 describe("liveSpan", () => {
   const now = at("2026-12-21T09:20");
 
   it("ends now and is as long as the time on the timer, running or paused", () => {
-    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: now - 5 * 60_000, bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 12, endMin: 9 * 60 + 20 });
-    expect(liveSpan({ kind: "paused", task: ref("cards"), bankedMs: 3 * 60_000 }, now)).toEqual({ startMin: 9 * 60 + 17, endMin: 9 * 60 + 20 });
+    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: now - 5 * 60_000, bankedMs: 3 * 60_000 }, now, "Europe/Sofia")).toEqual({ startMin: 9 * 60 + 12, endMin: 9 * 60 + 20 });
+    expect(liveSpan({ kind: "paused", task: ref("cards"), bankedMs: 3 * 60_000 }, now, "Europe/Sofia")).toEqual({ startMin: 9 * 60 + 17, endMin: 9 * 60 + 20 });
   });
 
   it("starts at midnight when the session began the day before, and is null while idle", () => {
     const night = at("2026-12-21T00:05");
-    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: night - 20 * 60_000, bankedMs: 0 }, night)).toEqual({ startMin: 0, endMin: 5 });
-    expect(liveSpan({ kind: "idle", task: null }, now)).toBeNull();
+    expect(liveSpan({ kind: "running", task: ref("cards"), startedAtMs: night - 20 * 60_000, bankedMs: 0 }, night, "Europe/Sofia")).toEqual({ startMin: 0, endMin: 5 });
+    expect(liveSpan({ kind: "idle", task: null }, now, "Europe/Sofia")).toBeNull();
   });
 });
 

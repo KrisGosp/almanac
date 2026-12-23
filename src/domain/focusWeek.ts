@@ -1,5 +1,5 @@
 import type { AlmanacData, Session, Timer } from "./data";
-import { daysUntil, sofiaDate, sofiaMinute, type Day } from "./dates";
+import { dayIn, daysUntil, minuteIn, type Day } from "./dates";
 import { elapsedMs, taskOf } from "./focus";
 
 /** Minutes since midnight on the day the block belongs to. */
@@ -16,11 +16,12 @@ const sum = (entries: readonly { minutes: number }[]) => entries.reduce((total, 
 
 /** The finished sessions of the seven days that end today. Tasks with the same title share one line, longest time first. */
 export function focusWeek(data: AlmanacData, today: Day): FocusWeek {
-  const byDay = Map.groupBy(data.sessions, (session) => sofiaDate(session.endedAtMs));
+  const { timeZone } = data.city;
+  const byDay = Map.groupBy(data.sessions, (session) => dayIn(timeZone, session.endedAtMs));
   const days = daysUntil(today, 7).map((day): FocusDay => {
     const blocks = (byDay.get(day) ?? []).map((session) => ({
       ...session,
-      ...spanUntil(sofiaMinute(session.endedAtMs), session.minutes),
+      ...spanUntil(minuteIn(timeZone, session.endedAtMs), session.minutes),
       title: taskOf(data, session.task)?.title ?? "Deleted task",
     }));
     return { day, minutes: sum(blocks), blocks };
@@ -34,8 +35,8 @@ export function focusWeek(data: AlmanacData, today: Day): FocusWeek {
 }
 
 /** Where the running or paused session would sit if it ended now. */
-export function liveSpan(timer: Timer, nowMs: number): Span | null {
-  return timer.kind === "idle" ? null : spanUntil(sofiaMinute(nowMs), elapsedMs(timer, nowMs) / 60_000);
+export function liveSpan(timer: Timer, nowMs: number, timeZone: string): Span | null {
+  return timer.kind === "idle" ? null : spanUntil(minuteIn(timeZone, nowMs), elapsedMs(timer, nowMs) / 60_000);
 }
 
 /** The whole hours the map shows: 8 to 18, and more when a session or now needs it. */

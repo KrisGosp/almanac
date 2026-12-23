@@ -1,4 +1,4 @@
-import { addDays, sofiaDate, type Day } from "./dates";
+import { addDays, dayIn, type Day } from "./dates";
 import type { AlmanacData, Task, TaskId, TaskRef, Timer } from "./data";
 import { toggleTask } from "./tasks";
 
@@ -94,7 +94,7 @@ export function pickable(data: AlmanacData, today: Day): readonly Task[] {
 }
 
 export function todaySummary(data: AlmanacData, today: Day): string {
-  const todays = data.sessions.filter((session) => sofiaDate(session.endedAtMs) === today);
+  const todays = data.sessions.filter((session) => dayIn(data.city.timeZone, session.endedAtMs) === today);
   if (todays.length === 0) return "No sessions today";
   const minutes = todays.reduce((sum, session) => sum + session.minutes, 0);
   return `${todays.length} ${todays.length === 1 ? "session" : "sessions"} today, ${minutes} min`;

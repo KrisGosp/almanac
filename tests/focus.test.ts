@@ -306,4 +306,9 @@ describe("todaySummary", () => {
     expect(todaySummary(data, today)).toBe("1 session today, 25 min");
     expect(todaySummary(data, day("2026-12-20"))).toBe("No sessions today");
   });
+
+  it("counts a session on the chosen city's day", () => {
+    const data = { ...base(), city: { ...emptyData.city, timeZone: "Asia/Tokyo" }, sessions: [session(Date.parse("2026-12-20T22:00:00+02:00"), 25)] };
+    expect(todaySummary(data, today)).toBe("1 session today, 25 min");
+  });
 });

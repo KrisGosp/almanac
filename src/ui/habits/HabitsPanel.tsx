@@ -1,14 +1,12 @@
-import { sofiaDate } from "../../domain/dates";
 import { useAlmanac } from "../useAlmanac";
-import { useNow } from "../useNow";
 import { useQuote } from "../useQuote";
+import { useToday } from "../useToday";
 import { HabitGrid } from "./HabitGrid";
 import { habitActions } from "./habitActions";
 
 export function HabitsPanel() {
   const data = useAlmanac();
-  const now = useNow();
-  const today = now === null ? null : sofiaDate(now);
+  const today = useToday();
   const quote = useQuote(today);
   return (
     <section className="habits-panel">

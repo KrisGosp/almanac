@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { devices, expect, test, type Page, type Response } from "@playwright/test";
-import { sofiaDate, weekFrom } from "../../src/domain/dates";
+import { dayIn, weekFrom } from "../../src/domain/dates";
 import { savedWith } from "../support/almanac";
 import { seedSaved, stubApis } from "../support/stub-apis.mjs";
 
@@ -27,7 +27,7 @@ async function stubNager(page: Page) {
 async function stubForecast(page: Page) {
   await page.route("https://api.open-meteo.com/**", (route) =>
     route.fulfill({
-      json: { ...forecastFixture, daily: { ...forecastFixture.daily, time: weekFrom(sofiaDate(Date.now())) } },
+      json: { ...forecastFixture, daily: { ...forecastFixture.daily, time: weekFrom(dayIn("Europe/Sofia", Date.now())) } },
       headers: { "access-control-allow-origin": "*" },
     }),
   );
@@ -130,7 +130,7 @@ test("in new-year-week each of two loads asks Nager.Date once for 2026 and once 
 
 test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of Enter", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
-  const today = sofiaDate(Date.now());
+  const today = dayIn("Europe/Sofia", Date.now());
   const week = weekFrom(today);
   const saved = savedWith(Array.from({ length: 200 }, (_, index) => ({ title: `Saved task number ${index + 1}`, day: week[index % 7] })));
   await stubForecast(page);
@@ -165,7 +165,7 @@ test("with 200 tasks saved, each of 20 adds shows in its column within 100 ms of
 
 test("with 10 habits saved, each of 20 cell clicks changes its aria-pressed within 100 ms", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
-  const today = sofiaDate(Date.now());
+  const today = dayIn("Europe/Sofia", Date.now());
   const saved = { ...savedWith([]), habits: Array.from({ length: 10 }, (_, index) => ({ id: `habit-${index}`, name: `Perf habit ${index + 1}`, doneDays: [] })) };
   await stubForecast(page);
   await stubNager(page);
@@ -199,7 +199,7 @@ test("with 10 habits saved, each of 20 cell clicks changes its aria-pressed with
 test("with the real clock, the shown time stays within 1 s of 25:00 minus the real elapsed time, sampled every second for 60 s", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "Desktop Chrome", "measured in Desktop Chrome only");
   test.setTimeout(120_000);
-  const today = sofiaDate(Date.now());
+  const today = dayIn("Europe/Sofia", Date.now());
   await stubForecast(page);
   await stubNager(page);
   await stubQuotes(page);

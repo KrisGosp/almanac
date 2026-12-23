@@ -1,0 +1,91 @@
+.city {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.city-toggle {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+
+.city-search {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.city-search form {
+  display: flex;
+  gap: 8px;
+}
+
+.city-search form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.city-search form button {
+  flex: none;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.city-search p {
+  margin: 0;
+}
+
+.city-search p:empty {
+  display: none;
+}
+
+.city-search ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.city-search li button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.city-search li span {
+  color: var(--sub);
+}
+
+@media (max-width: 640px) {
+  .city {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  .city-toggle,
+  .city-search form button {
+    height: 40px;
+  }
+
+  .city-toggle,
+  .city-search button {
+    font-size: 16px;
+  }
+
+  .city-search .text-field {
+    height: 40px;
+  }
+}

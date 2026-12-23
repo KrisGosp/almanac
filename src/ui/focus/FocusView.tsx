@@ -1,7 +1,7 @@
 import { useMemo, useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import type { TaskId } from "../../domain/data";
-import { sofiaDate } from "../../domain/dates";
+import { dayIn } from "../../domain/dates";
 import { durationText, focusWeek, isFresh, liveSpan } from "../../domain/focusWeek";
 import { useAlmanac } from "../useAlmanac";
 import { useNow } from "../useNow";
@@ -22,7 +22,8 @@ function FocusPage({ picker, now }: { picker: Picker; now: number }) {
   const data = useAlmanac();
   const view = useTimer();
   const { timer, task, choices } = view;
-  const today = sofiaDate(now);
+  const { timeZone } = data.city;
+  const today = dayIn(timeZone, now);
   const { days, minutes, tasks } = useMemo(() => focusWeek(data, today), [data, today]);
   const todays = days[days.length - 1];
   const idle = timer.kind === "idle";
@@ -78,7 +79,7 @@ function FocusPage({ picker, now }: { picker: Picker; now: number }) {
             </button>
           </div>
         </section>
-        <FocusMap days={days} now={now} live={liveSpan(timer, now)} task={task} />
+        <FocusMap days={days} now={now} live={liveSpan(timer, now, timeZone)} timeZone={timeZone} task={task} />
         <section className="focus-tasks">
           <h2>Where the time went</h2>
           {tasks.length === 0 && <p>Your finished sessions will show here by task.</p>}

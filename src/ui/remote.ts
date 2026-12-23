@@ -6,14 +6,20 @@ import { isTabVisible, onTabWake } from "../platform/tab";
 import { refreshNow } from "./useNow";
 
 export type Remote<T> = { status: "loading" } | { status: "ok"; value: T } | { status: "failed" };
-export type ApiRequest<T> = { key: string; url: string; parse: (json: unknown) => T | undefined };
+export type ApiRequest<T> = {
+  key: string;
+  url: string;
+  parse: (json: unknown) => T | undefined;
+  /** What a 204 or 404 means. Without it, such an answer is a failure and is tried again. */
+  whenEmpty?: T;
+};
 type Entry<T> = { subscribe: (listener: () => void) => () => void; snapshot: () => Remote<T> };
 
 const loading: Remote<never> = { status: "loading" };
 const getLoading = () => loading;
 const idle: Entry<never> = { subscribe: () => () => {}, snapshot: getLoading };
 
-function createEntry<T>({ url, parse }: ApiRequest<T>): Entry<T> {
+function createEntry<T>({ url, parse, whenEmpty }: ApiRequest<T>): Entry<T> {
   const listeners = new Set<() => void>();
   let remote: Remote<T> = loading;
   let failures = 0;
@@ -25,8 +31,9 @@ function createEntry<T>({ url, parse }: ApiRequest<T>): Entry<T> {
     if (inFlight || remote.status === "ok" || listeners.size === 0 || !isTabVisible()) return;
     clearTimeout(timer);
     inFlight = true;
-    const value = parse(await getJson(url));
+    const answer = await getJson(url);
     inFlight = false;
+    const value = answer.status === "ok" ? parse(answer.json) : answer.status === "empty" ? whenEmpty : undefined;
     if (value === undefined) {
       failures++;
       remote = { status: "failed" };

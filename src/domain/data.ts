@@ -132,7 +132,7 @@ function parseTimer(value: unknown): Timer | undefined {
   return undefined;
 }
 
-function parseCity(value: unknown): City | undefined {
+export function parseCity(value: unknown): City | undefined {
   if (!isObj(value)) return undefined;
   const { name, region, country, countryCode, latitude, longitude, timeZone } = value;
   if (typeof name !== "string" || (region !== null && typeof region !== "string") || typeof country !== "string" || typeof countryCode !== "string") return undefined;

@@ -2,23 +2,36 @@ export type Day = string & { readonly brand: "Day" }; // "YYYY-MM-DD", a day tha
 export type Time = string & { readonly brand: "Time" }; // "HH:MM", "00:00" to "23:59"
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7; // Monday is 1
 
-const sofiaFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sofia", year: "numeric", month: "2-digit", day: "2-digit" });
+/** Building a format is slow, and a page of sessions asks for the same zone many times a second. */
+function perZone(options: Intl.DateTimeFormatOptions): (timeZone: string) => Intl.DateTimeFormat {
+  const formats = new Map<string, Intl.DateTimeFormat>();
+  return (timeZone) => {
+    const format = formats.get(timeZone) ?? new Intl.DateTimeFormat("en-GB", { ...options, timeZone });
+    formats.set(timeZone, format);
+    return format;
+  };
+}
 
-export function sofiaDate(nowMs: number): Day {
-  const parts = Object.fromEntries(sofiaFormat.formatToParts(nowMs).map(({ type, value }) => [type, value]));
+const dayFormat = perZone({ year: "numeric", month: "2-digit", day: "2-digit" });
+const clockFormat = perZone({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+export function dayIn(timeZone: string, nowMs: number): Day {
+  const parts = Object.fromEntries(
+    dayFormat(timeZone)
+      .formatToParts(nowMs)
+      .map(({ type, value }) => [type, value]),
+  );
   return `${parts.year}-${parts.month}-${parts.day}` as Day;
 }
 
-const sofiaClockFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sofia", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-/** The time of day in Sofia, such as `09:05`. */
-export function sofiaClock(nowMs: number): string {
-  return sofiaClockFormat.format(nowMs);
+/** The time of day in a time zone, such as `09:05`. */
+export function clockIn(timeZone: string, nowMs: number): string {
+  return clockFormat(timeZone).format(nowMs);
 }
 
-/** Minutes since midnight on the clock in Sofia. */
-export function sofiaMinute(nowMs: number): number {
-  const [hours, minutes] = sofiaClock(nowMs).split(":").map(Number);
+/** Minutes since midnight on the clock in a time zone. */
+export function minuteIn(timeZone: string, nowMs: number): number {
+  const [hours, minutes] = clockIn(timeZone, nowMs).split(":").map(Number);
   return hours * 60 + minutes;
 }
 

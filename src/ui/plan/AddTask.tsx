@@ -5,7 +5,7 @@ export function AddTask({ day, label, onAdd }: { day: Day; label: string; onAdd:
   const [title, setTitle] = useState("");
   return (
     <input
-      className="add-task"
+      className="text-field add-task"
       type="text"
       aria-label={label}
       placeholder="Add a task"

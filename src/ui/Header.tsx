@@ -1,3 +1,4 @@
+import { CityPicker } from "./city/CityPicker";
 import type { LatestForecast } from "./useForecast";
 
 const views = [
@@ -8,15 +9,21 @@ const views = [
 
 export type View = (typeof views)[number]["id"];
 
-type HeaderProps = { view: View; onView: (view: View) => void; forecast: LatestForecast };
+type HeaderProps = {
+  view: View;
+  onView: (view: View) => void;
+  /** Null until the saved city is known, so another city's name never shows first. */
+  cityName: string | null;
+  forecast: LatestForecast;
+};
 
-function weatherText({ status, latest }: LatestForecast) {
-  if (status === "failed" || !latest) return "Sofia";
-  const temperature = `Sofia, ${Math.round(latest.nowC)}°`;
+function weatherText(cityName: string, { status, latest }: LatestForecast) {
+  if (status === "failed" || !latest) return cityName;
+  const temperature = `${cityName}, ${Math.round(latest.nowC)}°`;
   return latest.nowCondition ? `${temperature} and ${latest.nowCondition}` : temperature;
 }
 
-export function Header({ view, onView, forecast }: HeaderProps) {
+export function Header({ view, onView, cityName, forecast }: HeaderProps) {
   return (
     <header className="header">
       <div className="brand">Almanac</div>
@@ -27,7 +34,7 @@ export function Header({ view, onView, forecast }: HeaderProps) {
           </button>
         ))}
       </nav>
-      <div className="weather">{weatherText(forecast)}</div>
+      <CityPicker weather={cityName === null ? "" : weatherText(cityName, forecast)} />
     </header>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { sofiaDate } from "../../domain/dates";
+import { dayIn } from "../../domain/dates";
 import { complete, elapsedMs, focusOf, pickable, remainingMs, remainingText, sessionMs, taskOf, todaySummary } from "../../domain/focus";
 import { changeQuietly, useAlmanac } from "../useAlmanac";
 import { useNow } from "../useNow";
@@ -16,7 +16,7 @@ export function useTimer() {
     if (finished) changeQuietly((current) => complete(current, Date.now()));
   }, [finished]);
 
-  const today = now === null ? null : sofiaDate(now);
+  const today = now === null ? null : dayIn(data.city.timeZone, now);
   const remaining = now === null ? sessionMs : remainingMs(timer, now);
   return {
     timer,

@@ -1,6 +1,6 @@
 # Almanac
 
-One page that holds a week of tasks, the Sofia forecast and Bulgarian holidays for each day, a habit tracker, and a focus timer. See `docs/PROJECT.md` for the goal and `docs/PLAN.md` for the plan.
+One page that holds a week of tasks, the forecast and public holidays of a city you choose for each day, a habit tracker, and a focus timer. See `docs/PROJECT.md` for the goal and `docs/PLAN.md` for the plan.
 
 ## Setup
 

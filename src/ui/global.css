@@ -22,7 +22,9 @@ button {
 }
 
 select,
-.task-tools button {
+.task-tools button,
+.city-toggle,
+.city-search button {
   box-sizing: border-box;
   border: 0;
   border-radius: 8px;
@@ -32,7 +34,9 @@ select,
 }
 
 select:hover,
-.task-tools button:hover {
+.task-tools button:hover,
+.city-toggle:hover,
+.city-search button:hover {
   background-color: rgb(27 34 53 / 0.16);
 }
 
@@ -118,6 +122,8 @@ main {
 }
 
 .weather {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 
@@ -328,21 +334,24 @@ main {
   padding: 0;
 }
 
-.add-task::placeholder {
+.text-field::placeholder {
   color: var(--sub);
   opacity: 1;
 }
 
-.add-task {
+.text-field {
   box-sizing: border-box;
   width: 100%;
-  margin-top: auto;
   padding: 8px 10px;
   border: 1px solid var(--sub);
   border-radius: 10px;
   background: var(--card);
   color: var(--ink);
   font: inherit;
+}
+
+.add-task {
+  margin-top: auto;
 }
 
 .panels {
@@ -377,7 +386,7 @@ main {
   }
 
   /* iOS Safari zooms the page into a field whose text is smaller than 16 px. */
-  .add-task,
+  .text-field,
   .task-tools select,
   .focus-dock select {
     font-size: 16px;

@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { dayParts, sofiaDate } from "../../domain/dates";
+import { dayParts } from "../../domain/dates";
 import { useAlmanac } from "../useAlmanac";
-import { useNow } from "../useNow";
+import { useToday } from "../useToday";
 import { HabitRow } from "./HabitRow";
 import { habitActions } from "./habitActions";
 import "./habits.css";
 
 export function HabitsView() {
   const { habits } = useAlmanac();
-  const now = useNow();
+  const today = useToday();
   const [name, setName] = useState("");
-  if (now === null) return <h1>Habits</h1>;
-  const today = sofiaDate(now);
+  if (today === null) return <h1>Habits</h1>;
   const { weekday, date, month } = dayParts(today);
   const left = habits.filter((habit) => !habit.doneDays.includes(today)).length;
   return (

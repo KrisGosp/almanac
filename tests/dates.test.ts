@@ -1,29 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { dayParts, sofiaClock, sofiaDate, sofiaMinute, weekFrom, type Day } from "../src/domain/dates";
+import { clockIn, dayIn, dayParts, minuteIn, weekFrom, type Day } from "../src/domain/dates";
 
 const day = (value: string) => value as Day;
 
-describe("sofiaDate", () => {
-  it("reads the date in Sofia, not in UTC", () => {
-    expect(sofiaDate(Date.parse("2026-12-20T22:30Z"))).toBe("2026-12-21");
-    expect(sofiaDate(Date.parse("2026-12-20T21:30Z"))).toBe("2026-12-20");
+describe("dayIn", () => {
+  it.each([
+    ["2026-12-20T22:30Z", "Europe/Sofia", "2026-12-21"],
+    ["2026-12-20T21:30Z", "Europe/Sofia", "2026-12-20"],
+    ["2026-12-22T20:00Z", "Europe/Sofia", "2026-12-22"],
+    ["2026-12-22T20:00Z", "Asia/Tokyo", "2026-12-23"],
+    ["2026-12-22T03:00Z", "America/Los_Angeles", "2026-12-21"],
+    ["2026-12-31T18:29Z", "Asia/Kolkata", "2026-12-31"],
+    ["2026-12-31T18:30Z", "Asia/Kolkata", "2027-01-01"],
+  ])("%s in %s is %s", (text, timeZone, day) => {
+    expect(dayIn(timeZone, Date.parse(text))).toBe(day);
   });
 
   it("follows the October 2026 clock change", () => {
-    expect(sofiaDate(Date.parse("2026-10-24T21:30Z"))).toBe("2026-10-25");
-    expect(sofiaDate(Date.parse("2026-10-25T21:30Z"))).toBe("2026-10-25");
-    expect(sofiaDate(Date.parse("2026-10-25T22:30Z"))).toBe("2026-10-26");
+    expect(dayIn("Europe/Sofia", Date.parse("2026-10-24T21:30Z"))).toBe("2026-10-25");
+    expect(dayIn("Europe/Sofia", Date.parse("2026-10-25T21:30Z"))).toBe("2026-10-25");
+    expect(dayIn("Europe/Sofia", Date.parse("2026-10-25T22:30Z"))).toBe("2026-10-26");
   });
 });
 
-describe("sofiaClock and sofiaMinute", () => {
+describe("clockIn and minuteIn", () => {
   it.each([
-    ["2026-12-20T22:30Z", "00:30", 30],
-    ["2026-12-21T21:59Z", "23:59", 1439],
-    ["2026-07-01T06:05Z", "09:05", 545],
-  ])("%s is %s in Sofia", (text, clock, minute) => {
-    expect(sofiaClock(Date.parse(text))).toBe(clock);
-    expect(sofiaMinute(Date.parse(text))).toBe(minute);
+    ["2026-12-20T22:30Z", "Europe/Sofia", "00:30", 30],
+    ["2026-12-21T21:59Z", "Europe/Sofia", "23:59", 1439],
+    ["2026-07-01T06:05Z", "Europe/Sofia", "09:05", 545],
+    ["2026-12-22T20:00Z", "Asia/Tokyo", "05:00", 300],
+    ["2026-12-22T20:00Z", "Asia/Kathmandu", "01:45", 105],
+  ])("%s in %s is %s", (text, timeZone, clock, minute) => {
+    expect(clockIn(timeZone, Date.parse(text))).toBe(clock);
+    expect(minuteIn(timeZone, Date.parse(text))).toBe(minute);
   });
 });
 

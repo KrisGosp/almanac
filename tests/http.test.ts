@@ -7,27 +7,32 @@ afterEach(() => {
 });
 
 describe("getJson", () => {
-  it("returns the parsed body of a 200 JSON response", async () => {
+  it("gives the parsed body of a 200 JSON response", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"ok":true}', { status: 200 })));
-    expect(await getJson("https://example.test/")).toEqual({ ok: true });
+    expect(await getJson("https://example.test/")).toEqual({ status: "ok", json: { ok: true } });
   });
 
-  it("returns undefined for a 500", async () => {
+  it.each([204, 404])("is empty for a %i", async (status) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status })));
+    expect(await getJson("https://example.test/")).toEqual({ status: "empty" });
+  });
+
+  it("fails for a 500", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"ok":true}', { status: 500 })));
-    expect(await getJson("https://example.test/")).toBeUndefined();
+    expect(await getJson("https://example.test/")).toEqual({ status: "failed" });
   });
 
-  it("returns undefined for invalid JSON", async () => {
+  it("fails for invalid JSON", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 200 })));
-    expect(await getJson("https://example.test/")).toBeUndefined();
+    expect(await getJson("https://example.test/")).toEqual({ status: "failed" });
   });
 
-  it("returns undefined when the network fails", async () => {
+  it("fails when the network fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
-    expect(await getJson("https://example.test/")).toBeUndefined();
+    expect(await getJson("https://example.test/")).toEqual({ status: "failed" });
   });
 
-  it("returns undefined after 8,000 ms of no answer, and not before", async () => {
+  it("fails after 8,000 ms of no answer, and not before", async () => {
     vi.useFakeTimers();
     vi.stubGlobal(
       "fetch",
@@ -42,7 +47,7 @@ describe("getJson", () => {
     await vi.advanceTimersByTimeAsync(7_999);
     expect(settled).toBe("pending");
     await vi.advanceTimersByTimeAsync(1);
-    expect(settled).toBeUndefined();
+    expect(settled).toEqual({ status: "failed" });
   });
 
   it("times out a body that never finishes, not only a missing response", async () => {
@@ -64,6 +69,6 @@ describe("getJson", () => {
     await vi.advanceTimersByTimeAsync(999);
     expect(settled).toBe("pending");
     await vi.advanceTimersByTimeAsync(1);
-    expect(settled).toBeUndefined();
+    expect(settled).toEqual({ status: "failed" });
   });
 });

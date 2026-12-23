@@ -1,5 +1,5 @@
 import type { TaskId } from "../../domain/data";
-import { sofiaDate } from "../../domain/dates";
+import { dayIn } from "../../domain/dates";
 import { choose, finish, pause, reset, start } from "../../domain/focus";
 import { change } from "../useAlmanac";
 
@@ -19,6 +19,6 @@ export const focusActions = {
   },
   finish: () => {
     const now = Date.now();
-    change((data) => finish(data, now, sofiaDate(now)));
+    change((data) => finish(data, now, dayIn(data.city.timeZone, now)));
   },
 };

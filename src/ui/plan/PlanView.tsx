@@ -13,8 +13,8 @@ import { DayColumn } from "./DayColumn";
 export function PlanView({ today, forecast, onChooseTask }: { today: Day; forecast: LatestForecast; onChooseTask: () => void }) {
   const { weekday, date, month } = dayParts(today);
   const week = useMemo(() => weekFrom(today), [today]);
-  const holidays = useHolidays(week);
   const data = useAlmanac();
+  const { holidays, isCovered } = useHolidays(data.city.countryCode, week);
   const byDay = new Map<Day, DayForecast>(forecast.latest?.days.map((day) => [day.day, day]));
   return (
     <>
@@ -23,6 +23,7 @@ export function PlanView({ today, forecast, onChooseTask }: { today: Day; foreca
         <p>{`${weekday} ${date} ${month}.`}</p>
       </div>
       {forecast.status === "failed" && <p role="status">Forecast unavailable</p>}
+      {!isCovered && <p role="status">{`No holiday data for ${data.city.country}`}</p>}
       <ol className="week" aria-label="This week">
         {week.map((day) => (
           <DayColumn

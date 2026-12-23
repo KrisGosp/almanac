@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { sofiaDate, type Day } from "../src/domain/dates";
+import { dayIn, type Day } from "../src/domain/dates";
 import { parseQuotes, quoteOfDay } from "../src/domain/quote";
 
 const body = JSON.parse(readFileSync(new URL("../fixtures/dummyjson/quotes.json", import.meta.url), "utf8"));
@@ -12,7 +12,7 @@ function fixture() {
   return parsed;
 }
 
-const at = (time: string) => quoteOfDay(fixture(), sofiaDate(Date.parse(time)));
+const at = (time: string) => quoteOfDay(fixture(), dayIn("Europe/Sofia", Date.parse(time)));
 
 describe("quoteOfDay with the 5-quote fixture", () => {
   const aristotle = { text: "The Roots Of Education Are Bitter, But The Fruit Is Sweet.", author: "Aristotle" };

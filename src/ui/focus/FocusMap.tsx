@@ -1,12 +1,12 @@
 import type { Task } from "../../domain/data";
-import { dayParts, sofiaClock, sofiaMinute } from "../../domain/dates";
+import { clockIn, dayParts, minuteIn } from "../../domain/dates";
 import { durationText, isFresh, mapHours, type FocusDay, type Span } from "../../domain/focusWeek";
 import "./focus.css";
 
-type FocusMapProps = { days: readonly FocusDay[]; now: number; live: Span | null; task: Task | undefined };
+type FocusMapProps = { days: readonly FocusDay[]; now: number; live: Span | null; timeZone: string; task: Task | undefined };
 
-export function FocusMap({ days, now, live, task }: FocusMapProps) {
-  const nowMin = sofiaMinute(now);
+export function FocusMap({ days, now, live, timeZone, task }: FocusMapProps) {
+  const nowMin = minuteIn(timeZone, now);
   const { from, to } = mapHours(days, nowMin);
   const hours = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const percent = (minutes: number) => (minutes / 60 / (to - from)) * 100;
@@ -34,7 +34,7 @@ export function FocusMap({ days, now, live, task }: FocusMapProps) {
             <div className="focus-track" style={{ backgroundSize: `100% ${percent(60)}%` }}>
               <ul aria-label={`Sessions, ${weekday} ${date} ${month}`}>
                 {blocks.map((block) => {
-                  const text = `${block.title}, ${sofiaClock(block.endedAtMs - block.minutes * 60_000)}, ${durationText(block.minutes)}`;
+                  const text = `${block.title}, ${clockIn(timeZone, block.endedAtMs - block.minutes * 60_000)}, ${durationText(block.minutes)}`;
                   return (
                     <li key={`${block.endedAtMs}-${block.task.id}`} className="focus-block" data-fresh={isFresh(block, now)} style={place(block)} title={text}>
                       <span className="focus-block-title" aria-hidden="true">
