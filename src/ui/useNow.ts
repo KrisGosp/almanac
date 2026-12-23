@@ -1,6 +1,11 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 const minute = 60_000;
+const refreshes = new Set<() => void>();
+
+export function refreshNow() {
+  for (const refresh of refreshes) refresh();
+}
 
 function sourceFor(stepMs: number, phaseMs: number) {
   const snapshot = () => phaseMs + Math.floor((Date.now() - phaseMs) / stepMs) * stepMs;
@@ -14,9 +19,11 @@ function sourceFor(stepMs: number, phaseMs: number) {
       }, stepMs - sinceBoundary);
     };
     schedule();
+    refreshes.add(onChange);
     document.addEventListener("visibilitychange", onChange);
     return () => {
       clearTimeout(id);
+      refreshes.delete(onChange);
       document.removeEventListener("visibilitychange", onChange);
     };
   };

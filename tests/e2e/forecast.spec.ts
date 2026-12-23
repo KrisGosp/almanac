@@ -97,6 +97,15 @@ test("a forecast that misses the week's days leaves those columns blank, matched
   await expect(page.getByRole("status")).toHaveCount(0);
 });
 
+test("an unknown current code leaves the condition out of the header and keeps the 7 forecasts", async ({ page }) => {
+  await stubApis(page, "christmas-week", { openMeteo: "open-meteo/unknown-now.json" });
+  await page.goto("/");
+
+  await expect(header(page).getByText(/^Sofia/)).toHaveText("Sofia, 5°");
+  await expect(forecastLines(page)).toHaveText(weekLines);
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
 test("a failed forecast leaves the 7 columns, one Forecast unavailable line and a bare header", async ({ page }) => {
   await stubApis(page, "christmas-week", { openMeteo: "fail" });
   await page.goto("/");

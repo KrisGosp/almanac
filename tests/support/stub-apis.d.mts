@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
 
-export type ApiResponses = Partial<Record<"openMeteo" | "nager" | "dummyjson", string | Record<string, string>>>;
+export type Answer = string | number;
+/** One answer for every request, or a list: request n to a URL gets item n, and the last item repeats. */
+export type Answers = Answer | readonly Answer[];
+export type ApiResponses = { openMeteo?: Answers; nager?: Answers | Record<string, Answers>; dummyjson?: Answers };
 
 export function consoleErrors(page: Page): string[];
 export type Saved = string | { raw: string } | object;

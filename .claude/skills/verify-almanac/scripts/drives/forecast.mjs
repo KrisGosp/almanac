@@ -64,6 +64,16 @@ async function driveLocal(ctx) {
     ["christmas-week 7 icons are aria-hidden and no Forecast unavailable shows", ok.iconsHidden === 7 && ok.status.length === 0],
   );
 
+  const unknown = await openWeek(ctx, "christmas-week", { openMeteo: "open-meteo/unknown-now.json" });
+  await week(unknown).getByRole("listitem").nth(6).getByRole("paragraph").waitFor();
+  const short = await observe(unknown);
+  log(`- observed: ${JSON.stringify(short)}`);
+  await ctx.capture("unknown-code");
+  checks.push(
+    ["unknown code: header reads exactly Sofia, 5°", short.header === "Sofia, 5°"],
+    ["unknown code: the 7 forecast lines show and no Forecast unavailable", same(short.lines, lines) && short.status.length === 0],
+  );
+
   const failed = await openWeek(ctx, "christmas-week", { openMeteo: "fail" });
   await failed.getByRole("status").waitFor();
   const bad = await observe(failed);

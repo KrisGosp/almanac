@@ -1,13 +1,40 @@
 import { expect, test, type Page } from "@playwright/test";
 import { tabKey } from "../support/keyboard.mjs";
-import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
+import { consoleErrors, stubApis, type Answers } from "../support/stub-apis.mjs";
 
-type Preset = { saved: string | undefined; tasks: number; habits: number; tickedCells: number; longName?: string; timerRunning?: boolean };
+type Preset = {
+  name?: string;
+  saved: string | undefined;
+  tasks: number;
+  carried?: number;
+  habits: number;
+  tickedCells: number;
+  longName?: string;
+  timerRunning?: boolean;
+  forecast?: { answers: Answers; pastMidnight: boolean; header: string; columns: number; status: string[] };
+};
 const presets: Preset[] = [
   { saved: undefined, tasks: 0, habits: 0, tickedCells: 0 },
   { saved: "long-titles", tasks: 6, habits: 0, tickedCells: 0 },
   { saved: "focus-running", tasks: 2, habits: 0, tickedCells: 0, timerRunning: true },
   { saved: "long-habits", tasks: 0, habits: 10, tickedCells: 26, longName: "Supercalifragilisticexpialidocious_Pneumonoultramicroscopic_habit" },
+  {
+    name: "long-titles with an unknown current code",
+    saved: "long-titles",
+    tasks: 6,
+    habits: 0,
+    tickedCells: 0,
+    forecast: { answers: "open-meteo/unknown-now.json", pastMidnight: false, header: "Sofia, 5°", columns: 7, status: [] },
+  },
+  {
+    name: "long-titles after midnight with a failed forecast",
+    saved: "long-titles",
+    tasks: 5,
+    carried: 2,
+    habits: 0,
+    tickedCells: 0,
+    forecast: { answers: ["open-meteo/2026-12-21.json", 503], pastMidnight: true, header: "Sofia", columns: 6, status: ["Forecast unavailable"] },
+  },
 ];
 
 let errors: string[];
@@ -19,7 +46,23 @@ test.afterEach(() => {
 async function setup(page: Page, preset: Preset) {
   errors = consoleErrors(page);
   expected = preset;
-  await stubApis(page, "christmas-week", {}, { saved: preset.saved });
+  const { answers, pastMidnight } = preset.forecast ?? {};
+  await stubApis(page, pastMidnight ? "overnight" : "christmas-week", answers ? { openMeteo: answers } : {}, { saved: preset.saved });
+}
+
+async function crossMidnight(page: Page) {
+  await expect(page.locator(".forecast")).toHaveCount(7);
+  await expect(page.locator(".holiday")).toHaveCount(3);
+  await expect(page.locator(".habits-quote")).toHaveCount(1);
+  await page.clock.fastForward("02:00");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Week of 22 December");
+}
+
+async function checkForecast(page: Page, view: string) {
+  if (!expected.forecast || view !== "Plan") return;
+  await expect(page.getByRole("banner").getByText(/^Sofia/)).toHaveText(expected.forecast.header);
+  await expect(page.getByRole("status")).toHaveText(expected.forecast.status);
+  await expect(page.locator(".forecast")).toHaveCount(expected.forecast.columns);
 }
 
 async function checkHabits(page: Page, view: string) {
@@ -40,8 +83,9 @@ async function checkFocus(page: Page, view: string) {
 async function forEachView(page: Page, check: () => Promise<void>) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (expected.forecast?.pastMidnight) await crossMidnight(page);
   await expect(page.getByRole("checkbox")).toHaveCount(expected.tasks);
-  if (expected.tasks > 0) await expect(page.getByText("Carried over")).toHaveCount(1);
+  if (expected.tasks > 0) await expect(page.getByText("Carried over")).toHaveCount(expected.carried ?? 1);
   const nav = page.getByRole("navigation", { name: "Views" });
   const views = await nav.getByRole("button").allInnerTexts();
   expect(views.length).toBeGreaterThan(0);
@@ -50,6 +94,7 @@ async function forEachView(page: Page, check: () => Promise<void>) {
     await expect(nav.getByRole("button", { pressed: true })).toHaveText([view]);
     await checkHabits(page, view);
     await checkFocus(page, view);
+    await checkForecast(page, view);
     await check();
   }
 }
@@ -62,7 +107,7 @@ type Stop = {
 } | null;
 
 for (const preset of presets) {
-  const name = preset.saved ?? "no saved data";
+  const name = preset.name ?? preset.saved ?? "no saved data";
   test(`${name}: at 390 px wide nothing is cut off and every control scrolls into view`, async ({ page }) => {
     await setup(page, preset);
     await page.setViewportSize({
