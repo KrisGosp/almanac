@@ -2,7 +2,7 @@
 
 Owner: manager. Nobody else edits this file.
 
-The MVP (PR1-PR8) is done and live. Its plan, log and reports are in `docs/mvp/`. A "plan approved" line there is about the MVP, not about this batch. In this batch "MVP" in the kstack skills means batch 2: section 2, items 1 to 20 of PROJECT.md.
+The MVP (PR1-PR8) is done and live. Its plan, log and reports are in `docs/mvp/`. A "plan approved" line there is about the MVP, not about this batch. In this batch "MVP" in the kstack skills means batch 2: section 2, items 1 to 22 of PROJECT.md.
 
 ## Directive for planning
 
@@ -26,6 +26,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 | PR9 | Test and tool gaps | 25 min | 14 min (12, plus 2 for fix round 1) | VERIFIED at 10d7aab, merged a7beb62, live checks passed |
 | PR10 | Retry, midnight, unknown weather code | 35 min | 31 min | VERIFIED at eff52d1, merged 0443e41, live checks passed |
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | 15 min (11, plus 4 to finish) | VERIFIED (light) at bfb5144, merged acba3bf, live page opened |
+| PR11 redesign | New Habits and Focus views (items 21 and 22, `docs/fixes/PR11-try.md`) | 40 min | | |
 | PR12 | The `almanac.v2` format | 40 min | | |
 | PR13 | City | 45 min | | |
 | PR14 | Month view | 45 min | | |
@@ -34,7 +35,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 | PR17 | Session-end signal | 45 min | | |
 | PR18 | Export and import | 40 min | | |
 | PR19 | Background, closing checks | 45 min | | |
-| Total | Lead time only, reviews not included | 440 min | | |
+| Total | Lead time only, reviews not included | 480 min | | |
 
 ## Conditions
 
@@ -59,6 +60,11 @@ Blocking findings solved by hand-out order or command text instead of a replan. 
 | PR9 | The timing tests in `perf.spec.ts` run on the real clock with a forecast that starts on 2026-12-21, so from 2026-12-28 on they find no forecast for today and fail. Serve them a forecast whose 7 days start today in Sofia, and keep the real clock. Extra box: the timing tests pass, `perf.spec.ts` no longer serves `2026-12-21.json` as it is, and the first day it serves equals today in Sofia. |
 | PR10 | Only a request that the page is using now is retried. A failed request for a day (or, from PR13, a city) that is no longer shown is not tried again. When a failed request is used again, for example after a switch to another view and back, it is tried at once. Extra case for each: a failed forecast of a past day is not requested again; holidays fail, switch to Habits and back, and one new request starts. |
 | PR12 | Start with the two gaps PR11 left. Before changing any code, run the existing `npx playwright test tests/e2e/saved.spec.ts` on `main` (acba3bf or later): PR11 rewrote `change()` in `useAlmanac.ts`, which backs up unreadable saved data, and that file was not run on it. If it fails, fix that first and say so in the report. Also measure the script size of `main` for the Size box, because PR11 skipped it. |
+| PR12 to PR19 | The Habits and Focus views were rebuilt before PR12 (items 21 and 22), after `docs/PLAN.md` was written. Read the new views first. Where a box quotes `1 session today, 10 min` or `3 day streak`, that text is now only in the Plan panels; the Focus view shows totals for today and the last seven days. Files of the new views count as in the file list. |
+| PR12 | Run the whole Playwright set and the `habits` and `focus` drives. The redesign ran only the spec files it changed, in Desktop Chrome, and did not run the drives. |
+| PR13 | The map in the Focus view and the days in the Habits view follow the chosen city's time zone: a session's day, its hour and the line for now. |
+| PR16 | A session of a repeat shows the repeat's title in the Focus map and in the time per task, not `Deleted task`. |
+| PR17 | The switch goes in the Focus view's timer dock. |
 | PR12 | The rename also touches `tests/dates`, `holidays`, `tasks`, `habits`, `quote`, `focus` (`.test.ts`) and `tests/e2e/perf.spec.ts`. They count as in the file list, for the rename only. |
 | PR12 | Data safety, a must-fix. When `almanac.v2` is absent, every read and every write starts from the migrated MVP data, never from empty data. Today `change()` in `useAlmanac.ts` starts from `emptyData`. Extend the box on a failing first `setItem`: then let writes work and add a task, and `almanac.v2` holds all of `mvp-full` plus that task. |
 | PR12 | Checks that prove nothing was saved must read `almanac.v2` and compare its text before and after the action. This covers the `quote` live drive, `habits.spec.ts` and `tasks.spec.ts`, which now read the old key. |
@@ -87,13 +93,7 @@ MINOR findings from reviewing PROJECT.md that the plan should settle. The plan r
 
 ## To try
 
-Live at https://almanac-tan.vercel.app, in the browser that has your data.
-
-| PR | Do | Should happen |
-|----|----|---------------|
-| PR11 | Open the page. | Your tasks, habits and sessions are all still there. |
-| PR11 | Look at a rain column (several days this week). | The slightly darker fill looks right and the white text is easy to read. |
-| PR11 | Start the timer for a task, wait at least 1 minute, then tick that task in its day column. | The task is done, the timer is empty, and the session is counted. |
+Nothing right now. The user tried PR11 on 2026-12-23 and all of it works.
 
 ## Issue list
 
@@ -157,3 +157,5 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-23: PR11 VERIFIED, check level light (head bfb5144). From the report and the diff stat only: every box passed or is marked skipped (light), and the diff is in scope. Skipped and still unknown: 8 of the 13 Playwright files, among them `saved.spec.ts`, and the script size. Both are now a PR12 condition.
 - 2026-12-23: PR11 merged (#11, acba3bf). Vercel `success`, and the manager opened the live page once: status 200, the forecast, holidays and quote show, no console error. The manager does not tick the After merge box in `docs/PLAN.md`; this line is the record.
 - 2026-12-23: Auto run. Stopped with `try`: PR11 changed things the user can see. Next: PR12, thorough, with its conditions.
+- 2026-12-23: The user tried PR11: everything works, the list is cleared. They found the Habits and Focus views too weak, chose a prototype for each, and want both built before PR12 (items 21 and 22, added to PROJECT.md in 4128bcb).
+- 2026-12-23: Auto run. The redesign handed out as one round after PR11 (`docs/fixes/PR11-try.md`, branch `pr11-redesign`, worktree `../almanac-pr11-redesign`, report `docs/reports/PR11-try.md`), check level light. The plan has no PR for it, so its bar is in that file. It does not count toward PR11's fix limit. The manager settled five small gaps between the prototype and PROJECT.md there. New conditions for PR12, PR13, PR16 and PR17. No user input needed.
