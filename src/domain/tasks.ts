@@ -3,6 +3,9 @@ import type { AlmanacData, Task, TaskId } from "./data";
 
 export type ColumnTask = { task: Task; carried: boolean };
 
+const isCarried = (task: Task, today: SofiaDate) => task.day < today && !task.done;
+const hasTask = (data: AlmanacData, id: TaskId) => data.tasks.some((task) => task.id === id);
+
 function withTasks(data: AlmanacData, tasks: readonly Task[]): AlmanacData {
   return { ...data, tasks };
 }
@@ -14,6 +17,7 @@ export function addTask(data: AlmanacData, title: string, day: SofiaDate, id: Ta
 }
 
 export function toggleTask(data: AlmanacData, id: TaskId, today: SofiaDate): AlmanacData {
+  if (!hasTask(data, id)) return data;
   return withTasks(
     data,
     data.tasks.map((task) => {
@@ -25,16 +29,19 @@ export function toggleTask(data: AlmanacData, id: TaskId, today: SofiaDate): Alm
 }
 
 export function removeTask(data: AlmanacData, id: TaskId): AlmanacData {
+  if (!hasTask(data, id)) return data;
   return withTasks(
     data,
     data.tasks.filter((task) => task.id !== id),
   );
 }
 
-export function moveTask(data: AlmanacData, id: TaskId, day: SofiaDate): AlmanacData {
+export function moveTask(data: AlmanacData, id: TaskId, day: SofiaDate, today: SofiaDate): AlmanacData {
+  const moved = data.tasks.find((task) => task.id === id);
+  if (!moved || (isCarried(moved, today) ? today : moved.day) === day) return data;
   return withTasks(
     data,
-    data.tasks.map((task) => (task.id === id ? { ...task, day } : task)),
+    data.tasks.map((task) => (task === moved ? { ...task, day } : task)),
   );
 }
 
@@ -43,7 +50,7 @@ export function columnTasks(data: AlmanacData, day: SofiaDate, today: SofiaDate)
   const own: ColumnTask[] = [];
   for (const task of data.tasks) {
     if (task.day === day) own.push({ task, carried: false });
-    else if (day === today && task.day < today && !task.done) carried.push({ task, carried: true });
+    else if (day === today && isCarried(task, today)) carried.push({ task, carried: true });
   }
   return day < today ? [] : [...carried, ...own];
 }

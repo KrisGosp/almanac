@@ -3,6 +3,8 @@ import type { AlmanacData, Habit, HabitId } from "./data";
 
 export const habitWindow = 28;
 
+const hasHabit = (data: AlmanacData, id: HabitId) => data.habits.some((habit) => habit.id === id);
+
 function withHabits(data: AlmanacData, habits: readonly Habit[]): AlmanacData {
   return { ...data, habits };
 }
@@ -14,6 +16,7 @@ export function addHabit(data: AlmanacData, name: string, id: HabitId): AlmanacD
 }
 
 export function removeHabit(data: AlmanacData, id: HabitId): AlmanacData {
+  if (!hasHabit(data, id)) return data;
   return withHabits(
     data,
     data.habits.filter((habit) => habit.id !== id),
@@ -21,6 +24,7 @@ export function removeHabit(data: AlmanacData, id: HabitId): AlmanacData {
 }
 
 export function toggleHabitDay(data: AlmanacData, id: HabitId, day: SofiaDate): AlmanacData {
+  if (!hasHabit(data, id)) return data;
   return withHabits(
     data,
     data.habits.map((habit) => {

@@ -57,10 +57,14 @@ describe("addTask, moveTask, removeTask", () => {
   });
 
   it("moving sets day and leaves done alone", () => {
-    expect(moveTask(withTasks(task("a", "2026-12-22", true), task("b", "2026-12-22")), id("a"), day("2026-12-24")).tasks).toEqual([
+    expect(moveTask(withTasks(task("a", "2026-12-22", true), task("b", "2026-12-22")), id("a"), day("2026-12-24"), today).tasks).toEqual([
       task("a", "2026-12-24", true),
       task("b", "2026-12-22"),
     ]);
+  });
+
+  it("moving a carried-over task to a later day sets its day", () => {
+    expect(moveTask(withTasks(task("late", "2026-12-19")), id("late"), day("2026-12-23"), today).tasks).toEqual([task("late", "2026-12-23")]);
   });
 
   it("removes only the named task and leaves the rest of the data alone", () => {
@@ -68,5 +72,35 @@ describe("addTask, moveTask, removeTask", () => {
     const next = removeTask(data, id("a"));
     expect(next.tasks).toEqual([task("b", "2026-12-22")]);
     expect(next.habits).toBe(data.habits);
+  });
+});
+
+describe("actions that change nothing return the same data", () => {
+  const data = withTasks(task("late", "2026-12-19"), task("a", "2026-12-22"), task("fin", "2026-12-23", true));
+
+  it("addTask with a blank title", () => {
+    expect(addTask(data, " \t ", today, id("n1"))).toBe(data);
+  });
+
+  it("toggleTask for a missing task", () => {
+    expect(toggleTask(data, id("missing"), today)).toBe(data);
+  });
+
+  it("removeTask for a missing task", () => {
+    expect(removeTask(data, id("missing"))).toBe(data);
+  });
+
+  it("moveTask to the day the task is on", () => {
+    expect(moveTask(data, id("a"), day("2026-12-22"), today)).toBe(data);
+    expect(moveTask(data, id("fin"), day("2026-12-23"), today)).toBe(data);
+  });
+
+  it("moveTask of a carried-over task to today, which keeps its saved day", () => {
+    expect(moveTask(data, id("late"), today, today)).toBe(data);
+    expect(data.tasks[0].day).toBe("2026-12-19");
+  });
+
+  it("moveTask for a missing task", () => {
+    expect(moveTask(data, id("missing"), today, today)).toBe(data);
   });
 });

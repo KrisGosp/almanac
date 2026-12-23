@@ -1,6 +1,8 @@
 const week = (page) => page.getByRole("list", { name: "This week" });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const christmas = [[], [], [], ["Christmas Eve"], ["Christmas Day"], ["Second day of Christmas"], []];
+const longName = "Day of the Bulgarian Enlighteners, Teachers, Librarians and Community Centre Volunteers";
+const duplicate = [[], [], [], ["Christmas Eve"], ["Christmas Day"], ["Second day of Christmas"], [longName]];
 const newYear = [["Second day of Christmas"], [], [], [], [], [], ["New Year's Day"]];
 const url = (year) => `https://date.nager.at/api/v3/PublicHolidays/${year}/BG`;
 
@@ -42,6 +44,13 @@ async function driveLocal(ctx) {
     ["christmas-week made one request, for 2026", same(ok.requests, [url(2026)])],
   );
 
+  const d = await openWeek(ctx, "christmas-week", { nager: "nager/duplicate-2026.json" });
+  await d.page.locator(".holiday").first().waitFor();
+  const dup = await observe(d.page, d.requests);
+  ctx.log(`- observed: ${JSON.stringify(dup)}`);
+  await ctx.capture("duplicate");
+  checks.push(["duplicate names: Christmas Day twice on 25 and one long name twice on 27 show one label each", same(dup.labels, duplicate)]);
+
   const b = await openWeek(ctx, "new-year-week");
   await b.page.locator(".holiday").nth(1).waitFor();
   const ny = await observe(b.page, b.requests);
@@ -79,7 +88,7 @@ async function driveLive(ctx) {
     const response = await fetch(url(year), { signal: AbortSignal.timeout(15_000) });
     for (const { date, name } of await response.json()) names.get(date)?.push(name);
   }
-  const expected = days.map((day) => names.get(day));
+  const expected = days.map((day) => [...new Set(names.get(day))]);
   let shown = await labels(page);
   for (let wait = 0; wait < 20 && !same(shown, expected); wait++) {
     await page.waitForTimeout(500);

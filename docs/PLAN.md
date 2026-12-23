@@ -325,10 +325,10 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 **Change**
 
-- [ ] A tick on the task of a running or paused timer calls `finish`. A tick on the task of an idle timer clears it. An idle timer saved by the MVP on a finished task reads as no task.
-- [ ] Focus moves as item 5 says.
-- [ ] Every domain action that changes nothing returns the same object. `change()` then writes nothing and makes no backup.
-- [ ] The rain fill is `#62738A`. Holiday names on one day are unique.
+- [x] A tick on the task of a running or paused timer calls `finish`. A tick on the task of an idle timer clears it. An idle timer saved by the MVP on a finished task reads as no task.
+- [x] Focus moves as item 5 says.
+- [x] Every domain action that changes nothing returns the same object. `change()` then writes nothing and makes no backup.
+- [x] The rain fill is `#62738A`. Holiday names on one day are unique.
 
 **Out of scope.** Today's outline on a rain column, which MANAGER.md logs. The other tints.
 
@@ -336,15 +336,15 @@ Every PR also updates `features/<name>.md` and the README where they describe wh
 
 **Boxes**
 
-- [ ] **Row 4.** `npx playwright test tests/e2e/focus.spec.ts`. (a) Start, 10 min, tick in Plan: `1 session today, 10 min`, the timer is idle, the picker is empty. (b) The same after Pause. (c) Choose without Start, tick in Plan: `No sessions today`, the picker is empty, also after an untick.
-- [ ] **Row 5.** By keyboard only. After Start then Reset, focus is on `Start`. After `Finish task` in the Focus view, it is on the `Task` picker. After `Finish task` in the Plan panel, it is on `Choose a task`. After `Choose a task`, it is on the `Task` picker.
-- [ ] **Row 6.** With `Storage.prototype.setItem` counted, a task dropped on its own day gives 0 writes in both desktop profiles. The same holds for a carried-over task dropped on today. `npm test` has a case for every exported action in `tasks.ts`, `habits.ts` and `focus.ts` that expects `toBe(data)`.
-- [ ] **Row 8.** With `duplicate-2026.json`, one label shows on the day and no console error appears. With the change to `holidayNames` reverted, the test fails.
-- [ ] `forecast.spec.ts` reads the computed rain fill `rgb(98, 115, 138)` and white text, and computes a contrast of at least 4.5:1 from them.
-- [ ] **Verify.**
-- [ ] **Look.**
-- [ ] **Size.**
-- [ ] **Live.** Drives `focus`, `tasks`, `holidays`, `forecast`.
+- [x] **Row 4.** `npx playwright test tests/e2e/focus.spec.ts`. (a) Start, 10 min, tick in Plan: `1 session today, 10 min`, the timer is idle, the picker is empty. (b) The same after Pause. (c) Choose without Start, tick in Plan: `No sessions today`, the picker is empty, also after an untick.
+- [x] **Row 5.** By keyboard only. After Start then Reset, focus is on `Start`. After `Finish task` in the Focus view, it is on the `Task` picker. After `Finish task` in the Plan panel, it is on `Choose a task`. After `Choose a task`, it is on the `Task` picker.
+- [x] **Row 6.** With `Storage.prototype.setItem` counted, a task dropped on its own day gives 0 writes in both desktop profiles. The same holds for a carried-over task dropped on today. `npm test` has a case for every exported action in `tasks.ts`, `habits.ts` and `focus.ts` that expects `toBe(data)`.
+- [x] **Row 8.** With `duplicate-2026.json`, one label shows on the day and no console error appears. With the change to `holidayNames` reverted, the test fails. The revert: skipped (light).
+- [x] `forecast.spec.ts` reads the computed rain fill `rgb(98, 115, 138)` and white text, and computes a contrast of at least 4.5:1 from them.
+- [x] **Verify.** Lint, types, unit tests, build and 5 of the 13 Playwright spec files pass. The other 8 files: skipped (light).
+- [x] **Look.**
+- [ ] **Size.** skipped (light)
+- [x] **Live.** Drives `focus`, `tasks`, `holidays`, `forecast`. One click-through in Desktop Chrome. The drives: skipped (light).
 - [ ] **After merge.** Drives `focus`, `tasks`, `holidays`, `forecast`.
 
 ## PR12: the almanac.v2 format

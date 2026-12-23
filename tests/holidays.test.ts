@@ -5,7 +5,7 @@ import { holidayNames, parseHolidays, yearsOf, type Holiday } from "../src/domai
 
 const day = (value: string) => value as SofiaDate;
 
-function fixture(year: number): readonly Holiday[] {
+function fixture(year: number | string): readonly Holiday[] {
   const parsed = parseHolidays(JSON.parse(readFileSync(new URL(`../fixtures/nager/${year}.json`, import.meta.url), "utf8")));
   if (!parsed) throw new Error(`fixture ${year} did not parse`);
   return parsed;
@@ -40,6 +40,24 @@ describe("holidayNames with both fixtures", () => {
 
   it("uses the English name, not the local one", () => {
     expect(holidayNames(both, day("2026-12-25"))).toEqual(["Christmas Day"]);
+  });
+});
+
+describe("holidayNames with two holidays of one name on a day", () => {
+  const duplicate = fixture("duplicate-2026");
+  const long = "Day of the Bulgarian Enlighteners, Teachers, Librarians and Community Centre Volunteers";
+
+  it("gives each name once", () => {
+    expect(duplicate.filter((holiday) => holiday.day === "2026-12-25")).toHaveLength(2);
+    expect(duplicate.filter((holiday) => holiday.day === "2026-12-27")).toHaveLength(2);
+    expect(holidayNames(duplicate, day("2026-12-25"))).toEqual(["Christmas Day"]);
+    expect(holidayNames(duplicate, day("2026-12-27"))).toEqual([long]);
+  });
+
+  it("keeps the source order of the names that stay", () => {
+    const on = day("2026-12-25");
+    const names = ["B", "A", "B", "C", "A"].map((name) => ({ day: on, name }));
+    expect(holidayNames(names, on)).toEqual(["B", "A", "C"]);
   });
 });
 

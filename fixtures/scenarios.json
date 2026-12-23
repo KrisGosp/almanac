@@ -224,6 +224,67 @@
           "minutes": 25
         }
       ]
+    },
+    "ticked-timer": {
+      "version": 1,
+      "tasks": [
+        {
+          "id": "report",
+          "title": "Finish the quarterly report for the neighbourhood association and email it to every board member",
+          "day": "2026-12-21",
+          "done": false
+        },
+        {
+          "id": "rain-1",
+          "title": "Carry the folding chairs, the big board game and the leftover cake back to grandmother before dinner",
+          "day": "2026-12-27",
+          "done": false
+        },
+        {
+          "id": "rain-2",
+          "title": "Supercalifragilisticexpialidocious_Pneumonoultramicroscopicsilicovolcanoconiosis_unbroken_token_title",
+          "day": "2026-12-27",
+          "done": false
+        },
+        {
+          "id": "rain-done",
+          "title": "Return the borrowed umbrella to the neighbour on the third floor and thank her for the loan",
+          "day": "2026-12-27",
+          "done": true
+        }
+      ],
+      "habits": [],
+      "timer": {
+        "kind": "running",
+        "taskId": "report",
+        "startedAtMs": 1797835800000,
+        "bankedMs": 0
+      },
+      "sessions": []
+    },
+    "focus-paused": {
+      "version": 1,
+      "tasks": [
+        {
+          "id": "report",
+          "title": "Finish the quarterly report for the neighbourhood association and email it to every board member",
+          "day": "2026-12-21",
+          "done": false
+        }
+      ],
+      "habits": [],
+      "timer": {
+        "kind": "paused",
+        "taskId": "report",
+        "bankedMs": 378000
+      },
+      "sessions": [
+        {
+          "taskId": "report",
+          "endedAtMs": 1797832800000,
+          "minutes": 25
+        }
+      ]
     }
   }
 }

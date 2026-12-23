@@ -1,5 +1,6 @@
 import { chromium, expect, test, webkit, type Page } from "@playwright/test";
 import type { AlmanacData } from "../../src/domain/data";
+import { tabTo } from "../support/keyboard.mjs";
 import { consoleErrors, stubApis } from "../support/stub-apis.mjs";
 import { addField, savedWith, stored, tasksIn } from "../support/almanac";
 
@@ -133,6 +134,132 @@ test("choose, start, pause, resume, hidden tab, reset, finish, panel and delete,
   await tab(page, "Focus").click();
   await expect(page.getByRole("combobox", { name: "Task" })).toHaveValue("");
   await expect(button(page, "Start")).toBeDisabled();
+});
+
+const letters = { title: "Write the letters", day: "2026-12-21" };
+const picker = (page: Page) => page.getByRole("combobox", { name: "Task" });
+const noTask = { kind: "idle", taskId: null };
+
+async function openFocus(page: Page, saved: AlmanacData) {
+  await stubApis(page, "christmas-week", {}, { saved });
+  await page.goto("/");
+  await hydrated(page);
+  await tab(page, "Focus").click();
+}
+
+async function expectNoTask(page: Page, text: string) {
+  await tab(page, "Plan").click();
+  await summary(page, text);
+  await expect(button(page, "Choose a task")).toBeVisible();
+  await tab(page, "Focus").click();
+  await summary(page, text);
+  await expect(picker(page)).toBeEnabled();
+  await expect(picker(page)).toHaveValue("");
+  await expect(timer(page)).toHaveText("25:00");
+  await expect(button(page, "Start")).toBeDisabled();
+}
+
+for (const paused of [false, true]) {
+  test(`ticking the task of a ${paused ? "paused" : "running"} timer in the Plan view records the session and leaves no task`, async ({ page }) => {
+    await openFocus(page, savedWith([cards, letters]));
+    await picker(page).selectOption({ label: cards.title });
+    await button(page, "Start").click();
+    await page.clock.fastForward("10:00");
+    if (paused) {
+      await button(page, "Pause").click();
+      await page.clock.fastForward("05:00");
+    }
+    await tab(page, "Plan").click();
+    await page.getByRole("checkbox", { name: cards.title }).check();
+
+    await expect(page.getByRole("checkbox", { name: cards.title })).toBeChecked();
+    await expectNoTask(page, "1 session today, 10 min");
+    const data = await stored(page);
+    expect(data.timer).toEqual(noTask);
+    expect(data.sessions).toEqual([{ taskId: "seed-0", endedAtMs: expect.any(Number), minutes: 10 }]);
+    await expect(picker(page).locator("option")).toHaveText(["Choose a task", letters.title]);
+  });
+}
+
+test("ticking a chosen task that was never started records nothing and leaves no task, also after an untick", async ({ page }) => {
+  await openFocus(page, savedWith([cards]));
+  await picker(page).selectOption({ label: cards.title });
+  await expect(button(page, "Start")).toBeEnabled();
+
+  await tab(page, "Plan").click();
+  await page.getByRole("checkbox", { name: cards.title }).check();
+  await expectNoTask(page, "No sessions today");
+
+  await tab(page, "Plan").click();
+  await page.getByRole("checkbox", { name: cards.title }).uncheck();
+  await expect(page.getByRole("checkbox", { name: cards.title })).not.toBeChecked();
+  await expectNoTask(page, "No sessions today");
+  expect((await stored(page)).sessions).toEqual([]);
+});
+
+test("an idle timer saved on a finished task shows no task, also after an untick", async ({ page }) => {
+  await openFocus(page, { ...savedWith([{ ...cards, done: true }]), timer: { kind: "idle", taskId: "seed-0" as never } });
+  await expectNoTask(page, "No sessions today");
+
+  await tab(page, "Plan").click();
+  await page.getByRole("checkbox", { name: cards.title }).uncheck();
+  await expect(page.getByRole("checkbox", { name: cards.title })).not.toBeChecked();
+  await expectNoTask(page, "No sessions today");
+});
+
+test("with the keyboard only, focus moves on after Choose a task, Reset and Finish task", async ({ page }) => {
+  await stubApis(page, "christmas-week", {}, { saved: savedWith([cards, letters]) });
+  await page.goto("/");
+  await hydrated(page);
+  const press = async (name: string) => {
+    await tabTo(page, button(page, name));
+    await page.keyboard.press("Enter");
+  };
+
+  await press("Choose a task");
+  await expect(picker(page)).toBeFocused();
+
+  await picker(page).selectOption({ label: cards.title });
+  await press("Start");
+  await expect(button(page, "Pause")).toBeFocused();
+  await press("Reset");
+  await expect(button(page, "Start")).toBeFocused();
+  await expect(timer(page)).toHaveText("25:00");
+
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Pause")).toBeFocused();
+  await press("Finish task");
+  await expect(picker(page)).toBeFocused();
+  await expect(picker(page)).toHaveValue("");
+
+  await picker(page).selectOption({ label: letters.title });
+  await press("Plan");
+  await press("Start");
+  await press("Finish task");
+  await expect(button(page, "Choose a task")).toBeFocused();
+  await expect(page.getByRole("checkbox", { name: letters.title })).toBeChecked();
+
+  await press("Focus");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Focus");
+  await expect(tab(page, "Focus")).toBeFocused();
+});
+
+test("Reset of a running timer saved on a finished task moves focus to the picker, because Start is disabled", async ({ page }) => {
+  const startedAtMs = at("2026-12-21T08:55:00+02:00");
+  await stubApis(page, "christmas-week", {}, { saved: { ...savedWith([{ ...cards, done: true }]), timer: { kind: "running", taskId: "seed-0", startedAtMs, bankedMs: 0 } } });
+  await page.goto("/");
+  await hydrated(page);
+  await tabTo(page, tab(page, "Focus"));
+  await page.keyboard.press("Enter");
+  await expect(picker(page)).toBeDisabled();
+  await expect(picker(page).locator("option:checked")).toHaveText(cards.title);
+
+  await tabTo(page, button(page, "Reset"));
+  await page.keyboard.press("Enter");
+  await expect(picker(page)).toBeFocused();
+  await expect(picker(page)).toHaveValue("");
+  await expect(button(page, "Start")).toBeDisabled();
+  expect((await stored(page)).sessions).toEqual([]);
 });
 
 test("a session that ended while the page was closed is recorded once, even with two pages open", async ({ context, page }) => {

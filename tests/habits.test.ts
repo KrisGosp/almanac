@@ -82,3 +82,19 @@ describe("habitDays", () => {
     expect(days[27]).toBe(today);
   });
 });
+
+describe("actions that change nothing return the same data", () => {
+  const data = withHabits(habit("2026-12-20"));
+
+  it("addHabit with a blank name", () => {
+    expect(addHabit(data, "   ", id("a"))).toBe(data);
+  });
+
+  it("removeHabit for a missing habit", () => {
+    expect(removeHabit(data, id("missing"))).toBe(data);
+  });
+
+  it("toggleHabitDay for a missing habit", () => {
+    expect(toggleHabitDay(data, id("missing"), today)).toBe(data);
+  });
+});
