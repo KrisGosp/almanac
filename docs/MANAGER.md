@@ -28,7 +28,7 @@ Estimates are the manager's own, with 20-30% buffer. MVP leads took about 4 to 2
 | PR11 | Task, timer and keyboard fixes, rain colour | 35 min | 15 min (11, plus 4 to finish) | VERIFIED (light) at bfb5144, merged acba3bf, live page opened |
 | PR11 redesign | New Habits and Focus views (items 21 and 22, `docs/fixes/PR11-try.md`) | 40 min | 8 min | VERIFIED (light) at 232933c, merged be6b92e, live page opened |
 | PR11 Plan view | Controls and columns of the Plan view (`docs/fixes/PR11-try-2.md`) | 15 min | 3 min | VERIFIED (light) at dd648ce, merged 5e35e92, live page opened |
-| PR12 | The `almanac.v2` format | 40 min | | |
+| PR12 | The `almanac.v2` format | 40 min | 28 min so far | NOT VERIFIED at 9edbc97, fix round 1 open |
 | PR13 | City | 45 min | | |
 | PR14 | Month view | 45 min | | |
 | PR15 | Task times and quick add | 35 min | | |
@@ -127,6 +127,9 @@ Found but not fixed.
 | Redesign report | Two tasks with the same title share one line in `Where the time went`, as in the prototype. | MINOR | Log. |
 | Plan view report | In a narrow column a long word in a task title can break in the middle, for example `neighbourho-od` at 1280 px. | MINOR | Log. |
 | Plan view report | On a phone the checkbox stays 18 px. The task's whole title is a tap target too. | MINOR | Log. |
+| PR12 review | If a finished session cannot be saved because storage is full, it is recorded only at the next reload or timer button, not at the next write as the comment on `changeQuietly` in `useAlmanac.ts` says. The timer stays saved, so nothing is lost. | MINOR | Log. |
+| PR12 report | If the MVP data fills about half of the browser's storage (estimate: 20,000 tasks), its copy does not fit. All of it still shows, but new changes are not saved and no message says so. | MINOR | Log. |
+| PR12 report | With the laptop's lid closed or the display off, Playwright's WebKit clicks can miss, on `main` too. Runs need the lid open or the display kept awake. | MINOR | Log. Tell each lead and reviewer that runs WebKit. |
 | Batch 2 scope | A task's title or time cannot be edited after adding it. The manager suggested adding this; the user approved the spec without it. | MINOR | First candidate for the later list. |
 
 ## Look at when done
@@ -176,3 +179,5 @@ One line per event: plan approved, verdict for a PR, fix round opened, cut.
 - 2026-12-23: The Plan view round (`docs/reports/PR11-try-2.md`) VERIFIED, check level light (head dd648ce). From the report and the diff stat: both boxes passed and the diff is in scope. No Playwright spec or drive was run, as agreed: PR12 runs them all. 2 MINOR in the issue list.
 - 2026-12-23: The Plan view round merged (GitHub #13, 5e35e92). Vercel `success`, and the manager opened the live page once: status 200, Plan, Habits and Focus show, no console error.
 - 2026-12-23: Auto run. PR12 handed out to a lead (branch `pr12-data-v2`, worktree `../almanac-pr12`), check level thorough, with the every-PR conditions and all PR12 conditions. No stop for the Plan view round: it was a fix round, and its item is in "To try" for the next stop. No user input needed.
+- 2026-12-23: PR12 NOT VERIFIED, check level thorough (head 9edbc97, GitHub #14, checked against main 0e8f3c1). A fresh sonnet reviewer ran every box except After merge. All passed except Verify: 1 of the new tests in `saved.spec.ts` reads storage before the page has rendered, and failed once in Desktop Safari. The manager read the test and the failure and agrees: the test is at fault, not the page. No fault found in the migration or the storage code. 3 MINOR in the issue list. Logs in the worktree, `artifacts/review-pr12/`.
+- 2026-12-23: Auto run. Fix round 1 opened for PR12 (`docs/fixes/PR12-1.md`), for that test only. If it changes only specs, `docs/` and the PR body, the next review needs to check only that diff, the Verify box and its evidence. No user input needed.
