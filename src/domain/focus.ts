@@ -11,10 +11,11 @@ function withTimer(data: AlmanacData, timer: Timer): AlmanacData {
   return { ...data, timer };
 }
 
-/** The timer as the page sees it. A timer whose task was deleted reads as idle with no task. */
+/** The timer as the page sees it. A timer whose task was deleted, or an idle timer whose task is done, reads as idle with no task. */
 export function focusOf(data: AlmanacData): Timer {
-  const { taskId } = data.timer;
-  return taskId !== null && !data.tasks.some((task) => task.id === taskId) ? noTask : data.timer;
+  const { timer } = data;
+  const task = data.tasks.find((entry) => entry.id === timer.taskId);
+  return !task || (task.done && timer.kind === "idle") ? noTask : timer;
 }
 
 export function elapsedMs(timer: Timer, nowMs: number): number {
@@ -31,8 +32,9 @@ export function complete(data: AlmanacData, nowMs: number): AlmanacData {
 }
 
 export function choose(data: AlmanacData, taskId: TaskId | null): AlmanacData {
-  if (focusOf(data).kind !== "idle") return data;
-  if (taskId !== null && !data.tasks.some((task) => task.id === taskId)) return data;
+  const timer = focusOf(data);
+  if (timer.kind !== "idle" || timer.taskId === taskId) return data;
+  if (taskId !== null && !data.tasks.some((task) => task.id === taskId && !task.done)) return data;
   return withTimer(data, { kind: "idle", taskId });
 }
 
@@ -66,6 +68,15 @@ export function finish(data: AlmanacData, nowMs: number, today: SofiaDate): Alma
   const task = done.tasks.find((entry) => entry.id === timer.taskId);
   const ticked = task?.done ? done : toggleTask(done, timer.taskId, today);
   return { ...ticked, timer: noTask, sessions };
+}
+
+/** What a task's checkbox does. Ticking the timer's task is the same as Finish task. */
+export function tickTask(data: AlmanacData, id: TaskId, nowMs: number, today: SofiaDate): AlmanacData {
+  if (data.timer.taskId !== id) return toggleTask(data, id, today);
+  const task = data.tasks.find((entry) => entry.id === id);
+  if (!task?.done) return finish(data, nowMs, today);
+  const unticked = toggleTask(data, id, today);
+  return data.timer.kind === "idle" ? withTimer(unticked, noTask) : unticked;
 }
 
 /** Unfinished tasks of the week, carried-over ones included. */

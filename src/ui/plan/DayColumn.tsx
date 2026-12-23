@@ -49,7 +49,7 @@ export function DayColumn({ day, today, week, forecast, holidays, tasks, actions
         const id = droppedTaskId(event);
         if (!id) return;
         event.preventDefault();
-        actions.move(id, day);
+        actions.move(id, day, today);
       }}
     >
       <h2>

@@ -16,7 +16,7 @@ export type TaskActions = {
   add: (title: string, day: SofiaDate) => void;
   toggle: (id: TaskId, today: SofiaDate) => void;
   remove: (id: TaskId) => void;
-  move: (id: TaskId, day: SofiaDate) => void;
+  move: (id: TaskId, day: SofiaDate, today: SofiaDate) => void;
 };
 
 export const TaskItem = memo(function TaskItem({
@@ -50,7 +50,7 @@ export const TaskItem = memo(function TaskItem({
       </label>
       {carried && <span className="carried">Carried over</span>}
       <div className="task-tools">
-        <select aria-label="Move to day" value={shownOn} onChange={(event) => actions.move(task.id, event.target.value as SofiaDate)}>
+        <select aria-label="Move to day" value={shownOn} onChange={(event) => actions.move(task.id, event.target.value as SofiaDate, today)}>
           {week.map((day) => {
             const { weekdayShort, date } = dayParts(day);
             return (

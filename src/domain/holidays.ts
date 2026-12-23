@@ -22,5 +22,5 @@ export function parseHolidays(json: unknown): readonly Holiday[] | undefined {
 }
 
 export function holidayNames(holidays: readonly Holiday[], day: SofiaDate): readonly string[] {
-  return holidays.filter((holiday) => holiday.day === day).map((holiday) => holiday.name);
+  return [...new Set(holidays.filter((holiday) => holiday.day === day).map((holiday) => holiday.name))];
 }
