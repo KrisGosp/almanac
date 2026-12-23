@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayParts, sofiaDate, weekFrom, type SofiaDate } from "../src/domain/dates";
+import { dayParts, sofiaClock, sofiaDate, sofiaMinute, weekFrom, type SofiaDate } from "../src/domain/dates";
 
 const day = (value: string) => value as SofiaDate;
 
@@ -13,6 +13,17 @@ describe("sofiaDate", () => {
     expect(sofiaDate(Date.parse("2026-10-24T21:30Z"))).toBe("2026-10-25");
     expect(sofiaDate(Date.parse("2026-10-25T21:30Z"))).toBe("2026-10-25");
     expect(sofiaDate(Date.parse("2026-10-25T22:30Z"))).toBe("2026-10-26");
+  });
+});
+
+describe("sofiaClock and sofiaMinute", () => {
+  it.each([
+    ["2026-12-20T22:30Z", "00:30", 30],
+    ["2026-12-21T21:59Z", "23:59", 1439],
+    ["2026-07-01T06:05Z", "09:05", 545],
+  ])("%s is %s in Sofia", (text, clock, minute) => {
+    expect(sofiaClock(Date.parse(text))).toBe(clock);
+    expect(sofiaMinute(Date.parse(text))).toBe(minute);
   });
 });
 

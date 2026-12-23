@@ -89,7 +89,7 @@ async function exercisePage(ctx, page, label) {
   await today.click();
   await nav(page, "Plan").click();
   await hydrated(page);
-  const pressedInPlan = await today.getAttribute("aria-pressed");
+  const pressedInPlan = await button(page, `${habit}, Mon 21 December`).getAttribute("aria-pressed");
 
   ctx.log(`- action: Focus view, choose \`${letters}\`, Start, fast-forward 2 s, Pause, fast-forward 2 s, Reset, open the Plan view`);
   await nav(page, "Focus").click();
